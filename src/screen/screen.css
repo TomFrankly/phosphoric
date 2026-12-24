@@ -53,8 +53,10 @@
 	--parasol-type-page-h1: 2.1rem;
 	--parasol-type-page-h2: 1.5rem;
 	--parasol-type-page-h3: 1.15rem;
-	--parasol-leading-page-body: 1.2rem;
-	--parasol-leading-page-heading: 1.05;
+	/* One row of the terminal. Every block below is a whole number of them (rows.ts). */
+	--row: var(--row-px, 29px);
+	--parasol-leading-page-body: var(--row);
+	--parasol-leading-page-heading: var(--row);
 }
 :root:root[data-phosphor='color'] {
 	--bar: #5fc9d6;
@@ -100,7 +102,7 @@ body {
 }
 .pm-doc h2 {
 	border-bottom: 2px solid #4c4c4c;
-	padding-bottom: 0.1em;
+	margin-bottom: -2px;
 }
 .pm-doc em {
 	color: #ddd;
@@ -122,9 +124,6 @@ body {
 	padding-left: 0.8rem;
 	color: #a9a9a9;
 }
-.pm-doc > .flat-list-item.pm-after-row {
-	margin-top: 0;
-}
 .pm-doc .flat-list-item[data-kind='todo'] {
 	padding-left: 2.1rem;
 }
@@ -134,6 +133,93 @@ body {
 	width: 1.6rem;
 	height: var(--pm-line);
 }
+
+/* The row grid. */
+.pm-doc.pm-doc > :not(:first-child) {
+	margin-top: var(--row);
+}
+.pm-doc.pm-doc > :is(.flat-list-item.pm-after-row, .pm-nested.pm-after-row, .flat-list-item.pm-after-nested, .pm-after-heading):not(h1, h2, h3) {
+	margin-top: 0;
+}
+.pm-doc.pm-doc > h2 + * {
+	margin-top: var(--row) !important;
+}
+.pm-doc.pm-doc :is(h1, h2) {
+	line-height: calc(var(--row) * 2);
+}
+.pm-doc.pm-doc :is(.pm-toggle-content, .pm-callout-body, .pm-column) > :not(:first-child) {
+	margin-top: 0;
+}
+.pm-doc.pm-doc blockquote {
+	margin-bottom: var(--row);
+}
+.pm-doc.pm-doc blockquote[data-size='large'] {
+	line-height: calc(var(--row) * 2);
+}
+.pm-doc.pm-doc .pm-table {
+	padding-block: 0;
+	margin-bottom: var(--row);
+}
+.pm-doc.pm-doc .pm-table table {
+	outline: 1px solid var(--border);
+	outline-offset: -1px;
+}
+.pm-doc.pm-doc .pm-table :is(td, th) {
+	border-block-width: 0;
+	padding-block: 0;
+}
+.pm-doc.pm-doc .pm-code-head,
+.pm-doc.pm-doc .pm-code-language {
+	height: var(--row);
+	font-size: 1rem;
+}
+.pm-doc.pm-doc .pm-code-block > pre {
+	padding-bottom: 0;
+	font-size: 1rem;
+	line-height: var(--row);
+}
+.pm-doc.pm-doc .pm-code-block[data-collapsed] > pre {
+	max-height: calc(var(--row) * 12);
+}
+.pm-doc.pm-doc hr {
+	height: var(--row);
+	margin-bottom: 0;
+	background: none;
+}
+.pm-doc.pm-doc .pm-callout {
+	padding-block: 0;
+	border-block-width: 0;
+	outline: 1px solid var(--pm-callout-edge);
+	outline-offset: -1px;
+}
+.pm-doc.pm-doc.pm-doc .pm-callout[data-callout] > .pm-callout-head {
+	top: 0;
+	margin-bottom: 0;
+}
+.pm-doc.pm-doc .pm-callout-body {
+	margin-top: 0;
+	padding-top: 0;
+}
+.pm-doc.pm-doc .pm-footnote {
+	font-size: 1rem;
+}
+.pm-doc.pm-doc > .pm-footnote:not(.pm-after-footnote) {
+	padding-top: calc(var(--row) - 1px);
+}
+/* What sits in a line never makes it taller. */
+.pm-doc.pm-doc :is(sup, .pm-footnote-ref) {
+	position: relative;
+	top: -0.3em;
+	line-height: 0;
+	vertical-align: baseline;
+}
+.pm-doc.pm-doc :not(pre) > code {
+	line-height: 1;
+}
+.cm-editor .cm-line {
+	line-height: var(--row);
+}
+
 /* What floats over the page needs an edge, with no shadow to lift it. */
 .pm-float,
 [data-bits-floating-content-wrapper] > *,

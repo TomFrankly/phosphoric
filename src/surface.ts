@@ -7,6 +7,8 @@ export type Surface = {
 	canvas: HTMLCanvasElement
 	/** Draws what changed. True when the canvas has a new picture. */
 	frame(now: number, scale: number): boolean
+	/** When it last scrolled, on `frame`'s clock. */
+	readonly scrolled: number
 	focus(): void
 }
 
@@ -18,6 +20,8 @@ export type Monitor = {
 	attach(surface: Surface): void
 	phosphor: Phosphor
 	setPhosphor(phosphor: Phosphor): void
+	/** How loud the keyboard is, from 0 to 1. */
+	readonly volume: number
 	/** Puts every knob back to where it came from the factory. */
 	reset(): void
 	power(): void

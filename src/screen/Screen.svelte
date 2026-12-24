@@ -7,14 +7,16 @@
 	import { type Monitor, PHOSPHORS } from '../surface'
 	import Commands, { type Ask, type Command } from './Commands.svelte'
 	import { LocalPages, type PageInfo, type PageStore, toDoc, toText } from './pages'
+	import { KeySounds } from './keys'
 	import { shrink } from './pictures'
+	import { byRows } from './rows'
 
 	let { monitor, store = new LocalPages() }: { monitor: Monitor; store?: PageStore } = $props()
 
 	const VIEW = 'phosphoric:view'
 	const SIZES = [18, 20, 22, 24, 28, 32]
-	type View = { page?: string; files: boolean; face: 'vt323' | '3270'; size: number }
-	const view: View = $state({ files: window.innerWidth > 900, face: 'vt323', size: 24, ...remembered() })
+	type View = { page?: string; files: boolean; face: 'vt323' | '3270'; size: number; rows: boolean; sound: boolean }
+	const view: View = $state({ files: window.innerWidth > 900, face: 'vt323', size: 24, rows: true, sound: false, ...remembered() })
 	function remembered(): Partial<View> {
 		try {
 			return JSON.parse(localStorage.getItem(VIEW) ?? '{}')
@@ -25,6 +27,7 @@
 	$effect(() => {
 		document.documentElement.dataset.face = view.face
 		document.documentElement.style.setProperty('--text', `${view.size}px`)
+		document.documentElement.style.setProperty('--row-px', `${Math.round(view.size * 1.2)}px`)
 		try {
 			localStorage.setItem(VIEW, JSON.stringify(view))
 		} catch {
@@ -127,6 +130,14 @@
 		if (last) await show(last)
 	}
 
+	const keyboard = new KeySounds(() => (view.sound ? monitor.volume : 0))
+	const toggleSound = (): void => {
+		view.sound = !view.sound
+		status = `Key sounds ${view.sound ? 'on' : 'off'}`
+	}
+	const toggleRows = (): void => {
+		view.rows = !view.rows
+	}
 	const nextPhosphor = (): void => monitor.setPhosphor(PHOSPHORS[(PHOSPHORS.indexOf(monitor.phosphor) + 1) % PHOSPHORS.length])
 	const changeFace = (): void => {
 		view.face = view.face === 'vt323' ? '3270' : 'vt323'
@@ -145,6 +156,8 @@
 		{ label: 'Next phosphor', hint: 'F8', run: nextPhosphor },
 		...PHOSPHORS.map((p) => ({ label: `Phosphor: ${p}`, run: () => monitor.setPhosphor(p) })),
 		{ label: view.face === 'vt323' ? 'Typeface: IBM 3270' : 'Typeface: VT323', run: changeFace },
+		{ label: view.sound ? 'Turn key sounds off' : 'Turn key sounds on', hint: 'F9', run: toggleSound },
+		{ label: view.rows ? 'Scroll smoothly' : 'Scroll by line', run: toggleRows },
 		{ label: 'Larger text', run: () => resize(1) },
 		{ label: 'Smaller text', run: () => resize(-1) },
 		{ label: 'Reset the monitor’s knobs', run: () => monitor.reset() },
@@ -161,8 +174,11 @@
 		{ key: 'F3', label: 'New', run: create },
 		{ key: 'F4', label: 'Markdown', run: toggleSource },
 		{ key: 'F8', label: 'Phosphor', run: nextPhosphor },
+		{ key: 'F9', label: 'Sound', run: toggleSound },
 	]
 	function key(e: KeyboardEvent) {
+		// A key held down sounds once.
+		if (!e.repeat) keyboard.play(e.code, true)
 		if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return
 		const found = KEYS.find((k) => k.key === e.key)
 		if (!found) return
@@ -185,7 +201,7 @@
 	})
 </script>
 
-<svelte:window onkeydowncapture={key} />
+<svelte:window onkeydowncapture={key} onkeyupcapture={(e) => keyboard.play(e.code, false)} />
 
 <div class="screen">
 	<header>
@@ -203,7 +219,7 @@
 				<button type="button" class="new" onclick={create}>+ New page</button>
 			</nav>
 		{/if}
-		<main data-scroller bind:this={scroller}>
+		<main data-scroller bind:this={scroller} {@attach byRows(() => view.rows)}>
 			{#if open}
 				{#key open.turn}
 					<div class="page">
@@ -307,12 +323,14 @@
 		min-width: 0;
 		overflow-y: auto;
 		scrollbar-gutter: stable;
-		padding: 1.2rem 0.6rem 0 2.4rem;
+		/* A whole number of rows, so none is cut at the foot. */
+		height: round(down, 100%, var(--row));
+		padding: var(--row) 0.6rem 0 2.4rem;
 	}
 	.page {
 		max-width: 36rem;
 		margin: 0 auto;
-		padding-bottom: 6rem;
+		padding-bottom: calc(var(--row) * 5);
 	}
 	footer {
 		display: flex;
@@ -362,7 +380,7 @@
 		}
 		/* Taps, not keys: the pages are in Commands, and the phosphors are on the case. */
 		footer b,
-		footer button:is(:nth-child(2), :nth-child(5)) {
+		footer button:is(:nth-child(2), :nth-child(5), :nth-child(6)) {
 			display: none;
 		}
 		footer {

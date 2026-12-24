@@ -100,6 +100,109 @@ test('a page is made, renamed and deleted from the keyboard', async ({ page }) =
 	await expect(screen.locator('.ProseMirror')).toBeVisible()
 })
 
+const EVERY_BLOCK = `# One
+
+Text with \`code\`, a [link](https://example.com) and a note.[^1]
+
+## Two
+
+### Three
+
+- a
+- b
+  - c
+
+1. one
+2. two
+
+- [ ] to do
+
+> A quote
+
+> [!NOTE]
+> A callout
+
+---
+
+| A | B |
+| --- | --- |
+| 1 | 2 |
+
+\`\`\`js
+let a = 1
+let b = 2
+\`\`\`
+
+<details open>
+<summary>More</summary>
+
+Inside
+
+</details>
+
+The end.
+
+[^1]: The note.
+`
+
+test('every block starts on a row, at every size of text', async ({ page }) => {
+	await page.addInitScript((text) => {
+		localStorage['phosphoric:pages'] = JSON.stringify([{ id: 'all', name: 'all.md', edited: 1 }])
+		localStorage['phosphoric:page:all'] = text
+	}, EVERY_BLOCK)
+	const { screen } = await open(page)
+	for (const size of [18, 24, 32]) {
+		await screen.evaluate((s) => {
+			document.documentElement.style.setProperty('--text', `${s}px`)
+			document.documentElement.style.setProperty('--row-px', `${Math.round(s * 1.2)}px`)
+		}, size)
+		const off = await screen.evaluate((s) => {
+			const row = Math.round(s * 1.2)
+			const main = document.querySelector('main')!
+			const top = main.getBoundingClientRect().top - main.scrollTop
+			const from = (n: number) => Math.abs(n / row - Math.round(n / row)) * row
+			return [...document.querySelectorAll('.ProseMirror > *')].filter((el) => from(el.getBoundingClientRect().top - top) > 0.6).map((el) => `${el.tagName}.${el.className}`).concat(from(main.clientHeight) > 0.6 ? ['main'] : [])
+		}, size)
+		expect(off, `${size}px`).toEqual([])
+	}
+})
+
+test('the wheel scrolls by whole rows', async ({ page }) => {
+	const { screen } = await open(page)
+	await page.mouse.move(600, 300)
+	await page.mouse.wheel(0, 100)
+	const top = () => screen.evaluate(() => document.querySelector('main')!.scrollTop)
+	await expect.poll(top).toBe(29 * 3)
+	await page.mouse.wheel(0, 40)
+	await expect.poll(top).toBe(29 * 4)
+})
+
+test('keys sound only when they’re switched on, and once when held', async ({ page }) => {
+	await page.addInitScript(() => {
+		const real = AudioBufferSourceNode.prototype.start
+		AudioBufferSourceNode.prototype.start = function (...a) {
+			;(window as unknown as { strokes: number }).strokes = ((window as unknown as { strokes?: number }).strokes ?? 0) + 1
+			return real.apply(this, a)
+		}
+	})
+	const { screen, errors } = await open(page)
+	const strokes = () => screen.evaluate(() => (window as unknown as { strokes?: number }).strokes ?? 0)
+	await page.keyboard.type('ab')
+	expect(await strokes()).toBe(0)
+	// F9 is heard coming up, once it has switched the sound on.
+	await page.keyboard.press('F9')
+	expect(await strokes()).toBe(1)
+	await page.keyboard.down('a')
+	await page.keyboard.down('a')
+	await page.keyboard.up('a')
+	expect(await strokes()).toBe(3)
+	await page.keyboard.press('F9')
+	const heard = await strokes()
+	await page.keyboard.type('ab')
+	expect(await strokes()).toBe(heard)
+	expect(errors).toEqual([])
+})
+
 test('it runs under a Notion block’s policy', async ({ page }) => {
 	const { screen, errors } = await open(page, 'http://localhost:5435/host', 3)
 	await expect(page.frames()[1].locator('body.flat')).toHaveCount(0)

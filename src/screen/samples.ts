@@ -11,7 +11,7 @@ A Markdown editor behind **curved glass**. Every word is live: click anywhere, s
 - [ ] Turn a knob below the screen
 - [ ] Press **F1** for every command
 
-> The beam lights the phosphor, and the phosphor remembers it for a moment. Scroll quickly and watch the old light fade.
+> The beam lights the phosphor, and the phosphor remembers it for a moment. Turn **Trail** up and it remembers for longer.
 
 ## It's a real document
 
@@ -21,6 +21,7 @@ A Markdown editor behind **curved glass**. Every word is live: click anywhere, s
 | F2  | Pages           |
 | F4  | Markdown source |
 | F8  | Next phosphor   |
+| F9  | Key sounds      |
 
 \`\`\`js
 const glow = (beam) => beam.map((light) => light * 0.62)
@@ -38,7 +39,7 @@ A CRT has no pixels of its own. An electron beam sweeps the back of the glass, l
 ## Three things to look for
 
 1. **Scan lines.** The beam is wider when it's brighter, so bold strokes close the gaps.
-2. **Persistence.** The coating goes on glowing after the beam has moved on. Green P1 phosphor was slow; white P4 was quick.
+2. **Persistence.** The coating goes on glowing after the beam has moved on. Green P1 phosphor was slow; white P4 was quick. That's the Trail knob.
 3. **Halation.** Light bounces inside the thick glass and spreads into a halo.
 
 ---

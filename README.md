@@ -12,7 +12,9 @@ A Markdown editor inside a CRT. The curved glass, glow, scan lines and fading ph
 
 - **Editing:** a slash menu, a formatting bar, drag handles, tables, footnotes, code blocks, find and replace, undo, and Markdown shortcuts and paste.
 - **Pages:** kept as Markdown in your browser's storage. Clearing your browsing data deletes them, so copy out what you want to keep.
-- **The monitor:** amber, green, white and color phosphors, and knobs for brightness, glow, scan lines, curve and room light. It also switches off.
+- **The monitor:** amber, green, white and color phosphors, and knobs for brightness, glow, trail, scan lines, curve, room light and volume. It also switches off.
+- **Scrolling by line:** everything but pictures is a whole number of rows tall, so the page moves a row at a time, as a terminal's does. You can switch to smooth scrolling in Commands.
+- **Key sounds:** a clicky buckling-spring keyboard, synthesized as you type (`src/screen/keys.ts`). Off until you turn it on.
 
 | Key | Does |
 | --- | --- |
@@ -21,6 +23,7 @@ A Markdown editor inside a CRT. The curved glass, glow, scan lines and fading ph
 | F3 | New page |
 | F4 | Markdown source |
 | F8 | Next phosphor |
+| F9 | Key sounds on or off |
 
 On a Mac, hold `fn` for these, or click them at the bottom of the screen.
 

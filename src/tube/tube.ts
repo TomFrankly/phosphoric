@@ -14,12 +14,16 @@ import { bow, bulge, pictureSize } from './geometry'
 import { Tube } from './gl'
 import { DEFAULTS, loadKnobs, saveKnobs } from './knobs'
 
+/** `fade` is how many milliseconds light lasts, until it is a third as bright, with Trail all the way up. */
 const COATINGS: Record<Phosphor, { color: number[]; fade: number }> = {
-	amber: { color: [1, 0.62, 0.13], fade: 75 },
-	green: { color: [0.26, 1, 0.42], fade: 95 },
-	white: { color: [0.86, 0.94, 1], fade: 45 },
-	color: { color: [1, 1, 1], fade: 25 },
+	amber: { color: [1, 0.62, 0.13], fade: 150 },
+	green: { color: [0.26, 1, 0.42], fade: 190 },
+	white: { color: [0.86, 0.94, 1], fade: 90 },
+	color: { color: [1, 1, 1], fade: 50 },
 }
+
+/** While the page scrolls, old lines would smear over new ones, so their light goes this much sooner. */
+const SCROLLING = 0.12
 
 /** Warming up: a bright line that opens into the picture. Going off: the same, backwards and quicker. */
 const WARM = 900
@@ -121,6 +125,9 @@ export function start(script: string) {
 			knobs.phosphor = phosphor
 			change()
 		},
+		get volume() {
+			return knobs.volume
+		},
 		reset() {
 			Object.assign(knobs, DEFAULTS)
 			change()
@@ -158,6 +165,7 @@ export function start(script: string) {
 		const gone = Math.min(100, now - last)
 		last = now
 		const { color, fade } = COATINGS[knobs.phosphor]
+		const lasts = fade * knobs.trail * (now - surface.scrolled < 150 ? SCROLLING : 1)
 		const { side, swell } = bow(knobs.curve)
 		tube.draw({
 			dpr,
@@ -173,7 +181,7 @@ export function start(script: string) {
 			time: (now / 1000) % 1000,
 			motion: still.matches ? 0 : 1,
 			raster: raster(now),
-			keep: Math.exp(-gone / fade),
+			keep: lasts > 1 ? Math.exp(-gone / lasts) : 0,
 		})
 	}
 

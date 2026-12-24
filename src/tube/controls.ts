@@ -5,9 +5,11 @@ import { DEFAULTS, type Knobs } from './knobs'
 const DIALS = [
 	['bright', 'Bright'],
 	['glow', 'Glow'],
+	['trail', 'Trail'],
 	['lines', 'Lines'],
 	['curve', 'Curve'],
 	['room', 'Room'],
+	['volume', 'Volume'],
 ] as const
 
 const make = <K extends keyof HTMLElementTagNameMap>(tag: K, className: string, text = '') => Object.assign(document.createElement(tag), { className, textContent: text })

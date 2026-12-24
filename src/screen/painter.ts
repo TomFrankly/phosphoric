@@ -27,6 +27,10 @@ export class Painter implements Surface {
 	#lit = true
 	/** When someone last typed or moved the caret: it stays lit for a moment after. */
 	#touched = 0
+	/** Set by events, and given a time by the next frame: this document's clock isn't the monitor's. */
+	#touch = false
+	#scroll = false
+	scrolled = -Infinity
 	#laid = new WeakMap<Text, Laid>()
 	#ascents = new Map<string, { up: number; down: number; char: number }>()
 	#range = document.createRange()
@@ -35,12 +39,13 @@ export class Painter implements Surface {
 	constructor(readonly focus: () => void) {
 		const redraw = () => (this.#dirty = true)
 		const touch = () => {
-			this.#touched = performance.now()
+			this.#touch = true
 			this.#dirty = true
 		}
 		new MutationObserver(redraw).observe(document.documentElement, { subtree: true, childList: true, characterData: true, attributes: true })
 		for (const kind of ['scroll', 'pointerover', 'pointerout', 'load', 'transitionend', 'toggle']) document.addEventListener(kind, redraw, { capture: true, passive: true })
 		for (const kind of ['selectionchange', 'input', 'keydown', 'focusin', 'focusout', 'pointerdown', 'pointerup']) document.addEventListener(kind, touch, { capture: true, passive: true })
+		document.addEventListener('scroll', () => (this.#scroll = true), { capture: true, passive: true })
 		window.addEventListener('resize', redraw)
 		window.addEventListener('blur', redraw)
 		document.fonts.addEventListener('loadingdone', () => {
@@ -51,6 +56,9 @@ export class Painter implements Surface {
 	}
 
 	frame(now: number, scale: number): boolean {
+		if (this.#touch) this.#touched = now
+		if (this.#scroll) this.scrolled = now
+		this.#touch = this.#scroll = false
 		const lit = now - this.#touched < BLINK || Math.floor((now - this.#touched) / BLINK) % 2 === 0
 		if (lit !== this.#lit) this.#dirty = true
 		if (scale !== this.#scale) this.#dirty = true
@@ -169,6 +177,10 @@ export class Painter implements Surface {
 			this.#ctx.textAlign = end ? 'right' : 'left'
 			this.#ctx.fillText(text, x, box.top + px(style.paddingTop) + (line + up - down) / 2)
 			this.#ctx.textAlign = 'left'
+		}
+		if (el instanceof HTMLHRElement) {
+			this.#ctx.fillStyle = '#6a6a6a'
+			this.#ctx.fillRect(box.left, Math.round(box.top + box.height / 2) - 1, box.width, 2)
 		}
 		if (el.classList.contains('flat-list-item')) {
 			const { char } = this.#font(style)
