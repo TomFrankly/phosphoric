@@ -13,7 +13,7 @@ const DIALS = [
 
 const make = <K extends keyof HTMLElementTagNameMap>(tag: K, className: string, text = '') => Object.assign(document.createElement(tag), { className, textContent: text })
 
-export function controls(knobs: Knobs, { change, power, done }: { change: () => void; power: () => void; done: () => void }) {
+export function controls(knobs: Knobs, { change, power, pressed, done }: { change: () => void; power: () => void; pressed: () => void; done: () => void }) {
 	const element = make('div', 'chin')
 	element.setAttribute('role', 'group')
 	element.setAttribute('aria-label', 'Monitor controls')
@@ -29,6 +29,7 @@ export function controls(knobs: Knobs, { change, power, done }: { change: () => 
 		cap.type = 'button'
 		cap.title = cap.ariaLabel = `${phosphor[0].toUpperCase()}${phosphor.slice(1)} phosphor`
 		cap.onclick = () => {
+			pressed()
 			knobs.phosphor = phosphor
 			change()
 			done()

@@ -152,6 +152,23 @@ float relief(vec2 px) {
 	return sum / 8.0;
 }
 
+/** How much of the badge's paint years of sleeves and cleaning have left, most of it lost along its edges. */
+float paint(vec2 px, float thick) {
+	vec2 p = px - uBadge.xy;
+	float chip = 0.52 * value(p * 0.31 + 5.0) + 0.31 * value(p * 0.83 + 31.0) + 0.17 * value(p * 2.3 + 11.0);
+	// The lower corner toward the hand has had the most of it.
+	float handled = 0.11 * smoothstep(0.35, 1.0, 0.45 * p.x / uBadge.z + 0.65 * p.y / uBadge.w);
+	float left_ = smoothstep(-0.01, 0.06, 0.445 + 0.36 * thick - handled - chip);
+	// Fine scratches, nearly along one line, each fading out where the pressure did.
+	for (int i = 0; i < 3; i++) {
+		float a = -0.42 + float(i) * 0.21;
+		vec2 q = vec2(p.x * cos(a) + p.y * sin(a), p.y * cos(a) - p.x * sin(a));
+		float off = abs(q.y - uBadge.w * (0.42 + 0.17 * float(i)) - 1.2 * value(vec2(q.x * 0.05, float(i) * 7.0)));
+		left_ *= 1.0 - 0.75 * smoothstep(0.75, 0.15, off) * smoothstep(0.50, 0.66, value(vec2(q.x * 0.06 + float(i) * 13.0, 3.0)));
+	}
+	return left_;
+}
+
 /** A knob: a black ribbed skirt, and a cap of spun metal with a line cut in it. */
 vec4 knob(vec2 p, float r, float turn) {
 	float l = length(p);
@@ -237,10 +254,19 @@ void main() {
 		ink = mix(vec3(0.050, 0.046, 0.042), vec3(0.98, 0.50, 0.05), k.g / max(k.r + k.g, 0.001));
 		if (badge) {
 			vec2 bevel = vec2(relief(px - e.xy) - relief(px + e.xy), relief(px - e.yx) - relief(px + e.yx));
-			n = normalize(n + vec3(bevel * 1.5 * inked, 0.0));
 			float here = relief(px);
+			float left_ = paint(px, here);
+			// Where paint is gone the plastic shows, a little stained, and a chip's rim catches the light.
+			vec2 rim = vec2(paint(px - e.xy, here) - paint(px + e.xy, here), paint(px - e.yx, here) - paint(px + e.yx, here));
+			plastic *= 1.0 - 0.20 * inked;
+			// The orange has gone chalky in patches, and thin where it has been rubbed.
+			float rubbed = smoothstep(0.42, 0.78, value((px - uBadge.xy) * vec2(0.055, 0.11) + 2.0));
+			ink = mix(ink, mix(ink, vec3(0.80, 0.52, 0.26), 0.62), rubbed * k.g);
+			ink *= 0.93 + 0.14 * value(px * 1.3 + 60.0);
+			inked *= left_;
+			n = normalize(n + vec3((bevel * 1.5 + rim * 0.5) * min(1.0, k.r + k.g), 0.0));
 			sun *= 1.0 - 0.45 * max(0.0, relief(px - CAST * 0.9) - here);
-			gloss = mix(gloss, 0.17, inked);
+			gloss = mix(gloss, mix(0.17, 0.07, rubbed), inked);
 		}
 		plastic = mix(plastic, ink, inked);
 	}

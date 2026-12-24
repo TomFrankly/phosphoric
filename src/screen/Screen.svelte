@@ -228,6 +228,7 @@
 				},
 			},
 			...(view.sound ? [amount('Sound', 'Key volume', 'volume')] : []),
+			amount('Sound', 'Switch and buttons', 'clicks'),
 			{ group: 'Sound', label: 'Ambiance', value: view.ambiance ? 'On' : 'Off', step: toggleAmbiance },
 			...(view.ambiance ? [amount('Sound', 'Light hum', 'lights'), amount('Sound', 'Monitor hum', 'hum')] : []),
 			amount('Tube', 'Brightness', 'bright'),

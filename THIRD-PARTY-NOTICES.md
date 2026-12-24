@@ -24,6 +24,16 @@ Cut from these recordings on Freesound, filtered and leveled. All are [CC0 1.0](
 | `src/sounds/blue.wav` | [Typing on a keyboard](https://freesound.org/people/SamsterBirdies/sounds/489424/) by SamsterBirdies: Cherry MX Blue |
 | `src/sounds/brown.wav` | [Keyboard - Press down](https://freesound.org/people/Foxfire-/sounds/570754/) and [Keyboard - Key release](https://freesound.org/people/Foxfire-/sounds/570755/) by Foxfire-: Cherry MX Brown |
 
+## Case sounds
+
+`src/sounds/case.wav` is mixed from these recordings by Joseph Sardin on [BigSoundBank](https://bigsoundbank.com), filtered and leveled. All are [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/).
+
+| Sound | Recordings |
+| --- | --- |
+| The power switch | [Industrial switch 1](https://bigsoundbank.com/industrial-switch-1-s3061.html) and [2](https://bigsoundbank.com/industrial-switch-2-s3062.html), [Switch on a power strip](https://bigsoundbank.com/switch-on-a-power-strip-s0027.html) |
+| The tube coming on and going off | [Thermostat 1](https://bigsoundbank.com/thermostat-1-s2191.html), [Cathode screen off 3](https://bigsoundbank.com/cathode-screen-off-3-s1785.html), [Vinyl disc end](https://bigsoundbank.com/vinyl-disc-end-s0588.html) |
+| The phosphor buttons | [Cassette player: play and pause](https://bigsoundbank.com/cassette-player-play-and-pause-s0570.html), [Cassette player: play](https://bigsoundbank.com/cassette-player-play-s0565.html) |
+
 ## Everything else
 
 The npm packages in `package.json` keep their own licenses.

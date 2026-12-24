@@ -10,6 +10,7 @@
 import './tube.css'
 import { type Monitor, SCREEN_ID, type Surface } from '../surface'
 import { inked, measure, type Plan, print } from './case'
+import { Clicks } from './clicks'
 import { controls } from './controls'
 import { bow, bulge, pictureSize } from './geometry'
 import { Tube } from './gl'
@@ -106,9 +107,11 @@ export function start(script: string) {
 	// A press on the case leaves the keyboard with the page.
 	canvas.addEventListener('mousedown', (e) => e.preventDefault())
 
+	const clicks = new Clicks()
 	const power = () => {
 		on = !on
 		switched = performance.now()
+		clicks.power(on, knobs.clicks)
 		panel.power(on)
 		plot()
 		frame.inert = !on
@@ -146,8 +149,9 @@ export function start(script: string) {
 		power,
 	}
 	window.phosphoric = monitor
-	const panel = controls(knobs, { change, power, done: () => surface?.focus() })
+	const panel = controls(knobs, { change, power, pressed: () => clicks.button(knobs.clicks), done: () => surface?.focus() })
 	document.body.append(panel.element)
+	panel.element.addEventListener('pointerenter', () => void clicks.load(), { once: true })
 
 	/** The picture's opening across and down, and how much it flashes. */
 	function raster(now: number): number[] {

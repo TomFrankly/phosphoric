@@ -21,6 +21,7 @@ A Markdown editor inside a CRT. The curved glass, glow, scan lines and fading ph
 - **Typefaces:** DEC VT320 and VT220, IBM 3270, the IBM PC's VGA and MDA, Departure Mono and IBM Plex Mono, or any font installed on your computer. If that font has Powerline symbols, they work.
 - **Scrolling by line:** everything but pictures is a whole number of rows tall, so the page moves a row at a time, as a terminal's does. Smooth scrolling is a setting.
 - **Key sounds:** recordings of an IBM buckling-spring keyboard, Cherry MX Blue and Cherry MX Brown. Off until you turn them on.
+- **Case sounds:** the power switch, the tube coming on and going off, and the phosphor buttons, all from recordings. Settings has their volume.
 - **Ambiance:** the hum of the office lights and of the monitor, each with its own volume. Also off until you turn it on.
 
 | Key | Does |

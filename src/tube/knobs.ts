@@ -6,7 +6,7 @@ export type Phosphor = (typeof PHOSPHORS)[number]
 export const SCENES = ['none', 'window', 'blinds', 'office', 'lamp'] as const
 export type Scene = (typeof SCENES)[number]
 
-export const AMOUNTS = ['bright', 'glow', 'trail', 'lines', 'curve', 'room', 'mirror', 'volume', 'lights', 'hum', 'lit', 'snow', 'jitter', 'flicker', 'roll'] as const
+export const AMOUNTS = ['bright', 'glow', 'trail', 'lines', 'curve', 'room', 'mirror', 'volume', 'clicks', 'lights', 'hum', 'lit', 'snow', 'jitter', 'flicker', 'roll'] as const
 export type Amount = (typeof AMOUNTS)[number]
 
 export type Knobs = { phosphor: Phosphor; scene: Scene } & Record<Amount, number>
@@ -22,6 +22,7 @@ export const DEFAULTS: Readonly<Knobs> = {
 	room: 0.5,
 	mirror: 0.5,
 	volume: 0.6,
+	clicks: 0.6,
 	lights: 0.5,
 	hum: 0.4,
 	lit: 0.1,
@@ -32,7 +33,7 @@ export const DEFAULTS: Readonly<Knobs> = {
 }
 
 const look = (part: Partial<Knobs>): Partial<Knobs> => {
-	const { volume: _v, lights: _l, hum: _h, ...all } = DEFAULTS
+	const { volume: _v, clicks: _c, lights: _l, hum: _h, ...all } = DEFAULTS
 	return { ...all, ...part }
 }
 /** Whole looks to start from. None of them touches the sound. */

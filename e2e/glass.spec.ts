@@ -1,5 +1,6 @@
 import { FACES } from '../src/screen/faces'
 import { expect, type Frame, type Page, test } from '@playwright/test'
+import { TAKES } from '../src/tube/clicks'
 import { bulge, pictureSize } from '../src/tube/geometry'
 
 const CURVE = 1
@@ -208,6 +209,31 @@ test('keys sound only when they’re switched on, and once when held', async ({ 
 	const heard = await strokes()
 	await page.keyboard.type('ab')
 	expect(await strokes()).toBe(heard)
+	expect(errors).toEqual([])
+})
+
+test('the switch and the phosphor buttons are heard, until they’re turned down', async ({ page }) => {
+	await page.addInitScript(() => {
+		const real = AudioBufferSourceNode.prototype.start
+		AudioBufferSourceNode.prototype.start = function (...a) {
+			;((window as unknown as { from?: number[] }).from ??= []).push(a[1] ?? 0)
+			return real.apply(this, a)
+		}
+	})
+	const { errors } = await open(page)
+	const heard = () => page.evaluate(() => (window as unknown as { from?: number[] }).from ?? [])
+	const button = page.getByRole('button', { name: 'Green phosphor' })
+	await button.click()
+	await expect.poll(async () => (await heard()).length).toBe(1)
+	expect(TAKES.button.map(([from]) => from)).toContain((await heard())[0])
+	await page.getByRole('button', { name: 'Power' }).click()
+	await expect.poll(heard).toEqual([expect.any(Number), TAKES.off[0][0], TAKES.cool[0][0]])
+	await page.getByRole('button', { name: 'Power' }).click()
+	await expect.poll(async () => (await heard()).slice(3)).toEqual([TAKES.on[0][0], TAKES.warm[0][0]])
+	await page.evaluate(() => window.phosphoric!.set({ clicks: 0 }))
+	await button.click()
+	await page.waitForTimeout(300)
+	expect(await heard()).toHaveLength(5)
 	expect(errors).toEqual([])
 })
 

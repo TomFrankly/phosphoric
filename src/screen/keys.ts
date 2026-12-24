@@ -1,3 +1,5 @@
+import { decoded } from '../sound'
+
 /**
  * The sound of a mechanical keyboard, from recordings of real ones (THIRD-PARTY-NOTICES.md). Each board is
  * one file of takes, SLOT seconds apart: keys going down, then the long keys, then keys coming up.
@@ -11,7 +13,6 @@ export type Board = keyof typeof BOARDS
 export type Kind = 'down' | 'wide' | 'up'
 
 const SLOT = 0.125
-const RATE = 44100
 
 /** Which takes a board has for a kind of stroke: the first, and how many. */
 export function takesOf(board: Board, kind: Kind): { from: number; count: number } {
@@ -46,8 +47,7 @@ export class KeySounds {
 		if (!loading) {
 			loading = (async () => {
 				const { default: url } = await BOARDS[board].load()
-				const bytes = Uint8Array.from(atob(url.slice(url.indexOf(',') + 1)), (c) => c.charCodeAt(0))
-				this.#ready.set(board, await new OfflineAudioContext(1, 1, RATE).decodeAudioData(bytes.buffer))
+				this.#ready.set(board, await decoded(url))
 			})().catch((e) => console.warn('The keyboard can’t be heard.', e))
 			this.#boards.set(board, loading)
 		}
