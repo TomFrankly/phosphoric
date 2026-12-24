@@ -1,3 +1,5 @@
+import { createServer } from 'node:http'
+import type { AddressInfo } from 'node:net'
 import { FACES } from '../src/screen/faces'
 import { expect, type Frame, type Page, test } from '@playwright/test'
 import { TAKES } from '../src/tube/clicks'
@@ -308,19 +310,63 @@ test('the phosphor buttons are in the middle, and the scroll bar is clear of the
 	expect(gap).toBeGreaterThan(6)
 })
 
-test('switched off, nothing on the glass is lit', async ({ page }) => {
-	await page.addInitScript(() => (localStorage['phosphoric:monitor'] = JSON.stringify({ scene: 'none', room: 0, mirror: 0 })))
-	await open(page)
-	await page.locator('.power').click()
-	await page.waitForTimeout(1200)
-	const shot = await page.screenshot({ clip: { x: 540, y: 270, width: 200, height: 160 } })
-	const brightest = await page.evaluate(async (data) => {
+/** The brightest any color gets in a part of the window. */
+async function brightest(page: Page, clip: { x: number; y: number; width: number; height: number }) {
+	const shot = await page.screenshot({ clip })
+	return page.evaluate(async (data) => {
 		const img = await createImageBitmap(await (await fetch(`data:image/png;base64,${data}`)).blob())
 		const ctx = Object.assign(document.createElement('canvas'), { width: img.width, height: img.height }).getContext('2d')!
 		ctx.drawImage(img, 0, 0)
 		return ctx.getImageData(0, 0, img.width, img.height).data.reduce((most, v, i) => (i % 4 === 3 ? most : Math.max(most, v)), 0)
 	}, shot.toString('base64'))
-	expect(brightest).toBeLessThan(12)
+}
+
+test('a picture from another site is drawn if the site lets it be copied, and framed if not', async ({ page }) => {
+	// Like the storage Notion keeps pictures in: it gives leave only to a request that asks, and either answer is cached.
+	const site = createServer((request, response) => {
+		if (request.url === '/lent.svg' && request.headers.origin) response.setHeader('access-control-allow-origin', '*')
+		response.setHeader('content-type', 'image/svg+xml').setHeader('cache-control', 'max-age=3600')
+		response.end('<svg xmlns="http://www.w3.org/2000/svg" width="600" height="300"><rect width="600" height="300" fill="#fff"/></svg>')
+	}).listen(0)
+	try {
+		const { port } = site.address() as AddressInfo
+		await page.addInitScript(() => (localStorage['phosphoric:monitor'] = JSON.stringify({ curve: 0, scene: 'none', room: 0, mirror: 0, glow: 0 })))
+		for (const [name, drawn] of [['lent', true], ['kept', false]] as const) {
+			await page.addInitScript(([src]) => {
+				localStorage['phosphoric:pages'] = JSON.stringify([{ id: 'one', name: 'one.md', edited: 1 }])
+				localStorage['phosphoric:page:one'] = `![A picture](${src})\n`
+			}, [`http://localhost:${port}/${name}.svg`])
+			const { screen, errors } = await open(page)
+			// Pictures load lazily, a frame or two after the page shows, and frames are slow without a graphics card.
+			const SLOW = { message: name, timeout: 20_000 }
+			const img = screen.locator('.ProseMirror img')
+			await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth), SLOW).toBe(600)
+			// Its middle, clear of the frame's line and the name in its corner.
+			const at = await screen.evaluate(() => {
+				const r = document.querySelector('.ProseMirror img')!.getBoundingClientRect()
+				const f = window.frameElement as HTMLElement
+				return { x: f.offsetLeft + r.x + r.width / 2, y: f.offsetTop + r.y + r.height / 2 }
+			})
+			const middle = () => brightest(page, { x: at.x - 20, y: at.y - 20, width: 40, height: 40 })
+			if (drawn) await expect.poll(middle, SLOW).toBeGreaterThan(150)
+			else {
+				await page.waitForTimeout(1500)
+				expect(await middle(), name).toBeLessThan(90)
+			}
+			expect(errors).toEqual([])
+		}
+	} finally {
+		site.closeAllConnections()
+		site.close()
+	}
+})
+
+test('switched off, nothing on the glass is lit', async ({ page }) => {
+	await page.addInitScript(() => (localStorage['phosphoric:monitor'] = JSON.stringify({ scene: 'none', room: 0, mirror: 0 })))
+	await open(page)
+	await page.locator('.power').click()
+	await page.waitForTimeout(1200)
+	expect(await brightest(page, { x: 540, y: 270, width: 200, height: 160 })).toBeLessThan(12)
 })
 
 test('it runs under a Notion block’s policy', async ({ page }) => {

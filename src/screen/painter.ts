@@ -19,6 +19,23 @@ const empty = (b: Box) => b.right <= b.left || b.bottom <= b.top
 const clear = (color: string) => color === 'transparent' || /^rgba\(.*, 0\)$/.test(color) || /\/ 0\)$/.test(color)
 const px = (value: string) => parseFloat(value) || 0
 
+/** From another site, whose leave a canvas needs. */
+const foreign = (src: string) => /^(https?:)?\/\//.test(src) && new URL(src, document.baseURI).origin !== location.origin
+/** Pictures whose site doesn't let a canvas have them. They still load, which gives the frame its shape. */
+const refused = new WeakSet<HTMLImageElement>()
+/**
+ * Has a picture ask its site's leave with its own first request. A second request would be too late: the
+ * browser can answer it from its cache, with the first answer, which gives no leave as none was asked.
+ */
+function borrow(node: Node) {
+	if (node instanceof HTMLImageElement && node.crossOrigin === null && !refused.has(node) && foreign(node.src)) node.crossOrigin = 'anonymous'
+}
+function giveBack(img: EventTarget | null) {
+	if (!(img instanceof HTMLImageElement) || img.crossOrigin === null || !foreign(img.src)) return
+	refused.add(img)
+	img.removeAttribute('crossorigin')
+}
+
 export class Painter implements Surface {
 	readonly canvas = document.createElement('canvas')
 	#ctx = this.canvas.getContext('2d', { alpha: false })!
@@ -42,7 +59,17 @@ export class Painter implements Surface {
 			this.#touch = true
 			this.#dirty = true
 		}
-		new MutationObserver(redraw).observe(document.documentElement, { subtree: true, childList: true, characterData: true, attributes: true })
+		new MutationObserver((changes) => {
+			for (const { type, target, addedNodes } of changes) {
+				if (type === 'attributes') borrow(target)
+				for (const node of addedNodes) {
+					borrow(node)
+					if (node instanceof Element) node.querySelectorAll('img').forEach(borrow)
+				}
+			}
+			redraw()
+		}).observe(document.documentElement, { subtree: true, childList: true, characterData: true, attributes: true })
+		document.addEventListener('error', (e) => (giveBack(e.target), redraw()), { capture: true })
 		for (const kind of ['scroll', 'pointerover', 'pointerout', 'load', 'transitionend', 'toggle']) document.addEventListener(kind, redraw, { capture: true, passive: true })
 		for (const kind of ['selectionchange', 'input', 'keydown', 'focusin', 'focusout', 'pointerdown', 'pointerup']) document.addEventListener(kind, touch, { capture: true, passive: true })
 		document.addEventListener('scroll', () => (this.#scroll = true), { capture: true, passive: true })
@@ -427,33 +454,14 @@ export class Painter implements Surface {
 		}
 	}
 
-	#copies = new Map<string, HTMLImageElement>()
-	/** The same picture, asked for in the way that lets a canvas have it. */
-	#lent(src: string): HTMLImageElement | undefined {
-		if (!src) return
-		// The address of a private file is signed anew each time, and it is the same file.
-		const name = src.split('?')[0]
-		let copy = this.#copies.get(name)
-		if (!copy) {
-			copy = new Image()
-			copy.crossOrigin = 'anonymous'
-			copy.onload = () => (this.#dirty = true)
-			copy.src = src
-			this.#copies.set(name, copy)
-		}
-		return copy
-	}
-
 	#image(img: HTMLImageElement, style: CSSStyleDeclaration, box: DOMRect, clip: Box) {
 		if (box.bottom < clip.top || box.top > clip.bottom || box.width < 4) return
 		const ctx = this.#ctx
 		// A picture from another site would lock the canvas. Where the site doesn't allow a copy, it shows as a frame with its name.
-		const ours = /^(data|blob):/.test(img.currentSrc) || (img.currentSrc && new URL(img.currentSrc, document.baseURI).origin === location.origin)
-		const from = ours ? img : this.#lent(img.currentSrc)
-		if (from?.complete && from.naturalWidth) {
+		if (img.complete && img.naturalWidth && (img.crossOrigin !== null || !foreign(img.currentSrc))) {
 			ctx.save()
 			ctx.imageSmoothingQuality = 'high'
-			ctx.drawImage(from, box.left, box.top, box.width, box.height)
+			ctx.drawImage(img, box.left, box.top, box.width, box.height)
 			ctx.restore()
 			return
 		}
