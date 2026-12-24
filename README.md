@@ -7,8 +7,8 @@ A Markdown editor inside a CRT. The curved glass, glow, scan lines and fading ph
 | Green snow | Deep blue |
 | --- | --- |
 | ![A green screen with static](docs/green.jpg) | ![A screen lit bright blue behind white text](docs/blue.jpg) |
-| **Color** | **Settings, with a city in the glass** |
-| ![The color tube](docs/color.jpg) | ![The settings over a green page, with city lights reflected](docs/settings.jpg) |
+| **Color** | **Settings, with an office ceiling in the glass** |
+| ![The color tube](docs/color.jpg) | ![The settings over a page, with an office ceiling reflected](docs/settings.jpg) |
 
 ## What it does
 
@@ -16,11 +16,12 @@ A Markdown editor inside a CRT. The curved glass, glow, scan lines and fading ph
 - **Pages:** kept as Markdown in your browser's storage. Clearing your browsing data deletes them, so copy out what you want to keep.
 - **The monitor:** amber, green, blue, white and color phosphors, and knobs for brightness, glow, trail, scan lines, curve, room light and volume. It also switches off.
 - **Effects:** a lit background, snow, jitter, flicker and a rolling band, each from none to too much.
-- **Reflections:** a window, blinds, office lights, a desk lamp, a city at night, or nothing.
+- **Reflections:** a window, blinds, an office ceiling, a lamp, or nothing, as strong as you like.
 - **Looks:** seven presets to start from, such as Green snow and Deep blue.
 - **Typefaces:** DEC VT320 and VT220, IBM 3270, the IBM PC's VGA and MDA, Departure Mono and IBM Plex Mono, or any font installed on your computer. If that font has Powerline symbols, they work.
 - **Scrolling by line:** everything but pictures is a whole number of rows tall, so the page moves a row at a time, as a terminal's does. Smooth scrolling is a setting.
 - **Key sounds:** recordings of an IBM buckling-spring keyboard, Cherry MX Blue and Cherry MX Brown. Off until you turn them on.
+- **Ambiance:** the hum of the office lights and of the monitor, each with its own volume. Also off until you turn it on.
 
 | Key | Does |
 | --- | --- |

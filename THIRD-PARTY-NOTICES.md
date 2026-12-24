@@ -10,6 +10,7 @@
 | [Departure Mono](https://departuremono.com) by Helena Zhang | from `@fontsource/departure-mono` | SIL Open Font License 1.1 |
 | [IBM Plex Mono](https://github.com/IBM/plex) by IBM | from `@fontsource/ibm-plex-mono` | SIL Open Font License 1.1 |
 | [Orbitron](https://github.com/theleagueof/orbitron) by Matt McInerney | from `@fontsource/orbitron`, for the badge | SIL Open Font License 1.1 |
+| [IBM Plex Sans Condensed](https://github.com/IBM/plex) by IBM | from `@fontsource/ibm-plex-sans-condensed`, for the labels on the case | SIL Open Font License 1.1 |
 
 The two IBM PC fonts stay under CC BY-SA 4.0 here, not this project's MIT license.
 

@@ -36,21 +36,14 @@ void main() {
 	o = vec4(sum, 1.0);
 }`
 
-export const TUBE = `${HEAD}
-uniform sampler2D uLight, uHalo, uGlow;
+/** The shapes of the glass and the case, which two passes share. */
+const SHAPES = `${HEAD}
 uniform vec2 uRes;       // the canvas, in device pixels
 uniform float uDpr;
 uniform vec4 uGlass;     // the glass's box in CSS pixels, y down
-uniform vec2 uPicture;   // the picture's size in CSS pixels
 uniform vec2 uBow;       // side, swell (geometry.ts)
-uniform vec3 uPhosphor;  // the coating's colour
-uniform float uColor;    // 1 for a colour tube
-uniform float uTime, uMotion;
-uniform float uBright, uBloom, uRoom, uLines;
-uniform vec4 uFaults;    // snow, jitter, flicker, roll
-uniform float uLit;      // how far black is from black
-uniform float uScene;    // what the glass reflects, by its place in SCENES (knobs.ts)
-uniform vec3 uRaster;    // how open the picture is across and down, and its flash, while warming up
+uniform float uScene;    // what the room is, by its place in SCENES (knobs.ts)
+uniform float uRoom;
 
 const float RADIUS = 30.0;
 const float LIP = 5.0;    // unlit glass around the picture
@@ -76,6 +69,262 @@ float box(vec2 p, vec2 b, float r) {
 }
 float edge(vec2 q) { return box(q * uGlass.zw * 0.5, uGlass.zw * 0.5, RADIUS); }
 vec2 at(vec2 px) { return bulge((px - uGlass.xy) / uGlass.zw * 2.0 - 1.0); }
+/** The colour of the room's light on the case. */
+vec3 air() {
+	if (uScene > 3.5) return vec3(1.07, 0.95, 0.76);
+	if (uScene > 2.5) return vec3(0.97, 1.03, 1.0);
+	if (uScene > 1.5) return vec3(1.05, 0.97, 0.86);
+	return vec3(1.0);
+}`
+
+/**
+ * The case, lit by the room: one lamp up to the left, and light from all round. Everything on it has a height,
+ * a slope and a shadow, so the controls and the plastic are lit alike. It is drawn again only when it changes.
+ * Alpha is how well a place takes light from the screen.
+ */
+export const CASE = `${SHAPES}
+uniform sampler2D uPrint; // dark ink in red, orange in green
+uniform vec4 uChin, uBadge, uBank, uPower; // left, top, width, height
+uniform vec4 uCaps[5], uKnobs[7];          // boxes; middle, radius, turn
+uniform float uPressed, uOn;
+
+const vec3 KEY = normalize(vec3(-0.38, -0.72, 0.62));
+const vec2 CAST = vec2(0.53, 1.0); // which way shadows fall
+
+float soft(float x, float k) { return x > 20.0 * k ? x : k * log(1.0 + exp(x / k)); }
+float at4(vec4 b, vec2 px, float grow, float r) { return box(px - b.xy - b.zw * 0.5, b.zw * 0.5 + grow, r); }
+vec4 rocker() { return vec4(uPower.xy, uPower.z - 20.0, uPower.w); }
+vec2 lamp() { return vec2(uPower.x + uPower.z - 7.0, uPower.y + uPower.w * 0.5); }
+
+/** How high the plastic stands, in pixels. */
+float form(vec2 px) {
+	float s = edge(at(px)) - LIP;
+	// Down to the glass, over a rounded lip.
+	float h = -0.95 * soft(BEZEL - s, 2.4);
+	// The case turns away at its edges.
+	vec2 size = uRes / uDpr;
+	float t = clamp(1.0 + box(px - size * 0.5, size * 0.5, 14.0) / 12.0, 0.0, 1.0);
+	h -= 9.0 * (1.0 - sqrt(max(1.0 - t * t, 0.0004)));
+	if (uChin.w > 0.0) {
+		// The controls are on a part of their own, a little lower, with a gap where the two meet.
+		float y = px.y - uChin.y - 5.0;
+		h -= 2.2 * exp(-y * y / 1.1) + 0.8 * smoothstep(-1.0, 1.5, y);
+		h -= 3.0 * smoothstep(1.2, -1.4, at4(uBank, px, 2.0, 7.0));
+		h -= 2.4 * smoothstep(1.2, -1.2, at4(rocker(), px, 2.5, 6.0));
+		h -= 1.2 * smoothstep(1.2, -1.2, length(px - lamp()) - 7.0);
+		for (int i = 0; i < 7; i++) if (uKnobs[i].z > 0.0) h -= 1.5 * smoothstep(2.2, -1.2, length(px - uKnobs[i].xy) - uKnobs[i].z - 3.5);
+	}
+	// The mould's own grain.
+	return h + 0.055 * value(px * 1.5) + 0.050 * value(px * 2.9 + 19.0);
+}
+
+/** \`flat\` plastic facing out comes back about as it is. */
+vec3 lit(vec3 base, vec3 n, float gloss, float sharp, float sun, float open) {
+	float key = max(dot(n, KEY), 0.0) / KEY.z;
+	vec3 sky = mix(vec3(0.50, 0.46, 0.41), vec3(1.02, 1.04, 1.07), 0.5 - 0.5 * n.y);
+	vec3 h = normalize(KEY + vec3(0.0, 0.0, 1.0));
+	return base * (key * sun * 0.60 + sky * open * 0.50) + gloss * pow(max(dot(n, h), 0.0), sharp) * sun;
+}
+/** The shadow of something \`tall\` whose edge is \`d\` away: 1 in the light. */
+float shade(float d, float blur, float deep) { return 1.0 - deep * smoothstep(blur, -blur, d); }
+float capsule(vec2 p, vec2 to) { return length(p - to * clamp(dot(p, to) / dot(to, to), 0.0, 1.0)); }
+/** The normal of a pad with rounded shoulders, its edge \`d\` away and the way out along \`g\`. */
+vec3 pad(float d, vec2 g, float round_) {
+	float t = clamp(1.0 + d / round_, 0.0, 1.0);
+	return normalize(vec3(g * t * t * 1.3, 1.0));
+}
+vec2 slopeOf(vec4 b, vec2 px, float r) {
+	vec2 e = vec2(0.5, 0.0);
+	return vec2(at4(b, px + e.xy, 0.0, r) - at4(b, px - e.xy, 0.0, r), at4(b, px + e.yx, 0.0, r) - at4(b, px - e.yx, 0.0, r));
+}
+vec2 inks(vec2 px) {
+	vec2 at_ = (px - uChin.xy) / uChin.zw;
+	return at_.x < 0.0 || at_.y < 0.0 || at_.x > 1.0 || at_.y > 1.0 ? vec2(0.0) : texture(uPrint, at_).rg;
+}
+/** The badge stands off the plastic by the thickness of its ink, with its edges rounded over. */
+float relief(vec2 px) {
+	float sum = 0.0;
+	for (int i = 0; i < 8; i++) {
+		float a = float(i) * 0.7853982;
+		vec2 k = inks(px + vec2(cos(a), sin(a)) * 0.85);
+		sum += min(1.0, k.r + k.g);
+	}
+	return sum / 8.0;
+}
+
+/** A knob: a black ribbed skirt, and a cap of spun metal with a line cut in it. */
+vec4 knob(vec2 p, float r, float turn) {
+	float l = length(p);
+	vec2 out_ = p / max(l, 0.001);
+	float a = atan(p.x, -p.y) - turn;
+	float top = r * 0.70;
+	// The skirt slopes, and its ribs catch the light one by one.
+	float rib = sin(a * 40.0);
+	vec3 n = normalize(vec3(out_ * 1.05 + vec2(-out_.y, out_.x) * rib * 0.65, 0.72));
+	vec3 c = lit(vec3(0.075, 0.070, 0.066) * (0.75 + 0.35 * rib), n, 0.16, 14.0, 1.0, smoothstep(0.0, r * 0.2, r - l) * 0.5 + 0.5);
+	// A white mark down the skirt.
+	vec2 way = vec2(sin(turn), -cos(turn));
+	float across = abs(dot(p, vec2(-way.y, way.x))), along = dot(p, way);
+	c = mix(c, lit(vec3(0.86, 0.83, 0.76), n, 0.0, 1.0, 1.0, 1.0), smoothstep(1.3, 0.7, across) * smoothstep(top, top + 1.0, along) * smoothstep(r - 0.6, r - 1.6, along));
+	// Where the cap meets the skirt there is a dark line, then a bright chamfer.
+	c *= 1.0 - 0.75 * exp(-pow((l - top - 0.7) / 0.9, 2.0));
+	// Metal turned on a lathe shines in two fans, toward the light and away from it.
+	float fan = dot(out_, normalize(KEY.xy));
+	float ring = hash(vec2(floor(l * 3.0), 4.0)) * 0.10 + 0.95;
+	vec3 metal = vec3(0.60, 0.585, 0.56) * ring * (0.38 + 0.75 * pow(abs(fan), 5.0) + 0.22 * pow(1.0 - abs(fan), 6.0) + 0.16 * -out_.y * l / top);
+	metal *= 1.0 - 0.85 * smoothstep(1.1, 0.5, across) * smoothstep(top * 0.18, top * 0.26, along) * smoothstep(top - 1.6, top - 2.4, along);
+	metal += vec3(0.35) * smoothstep(0.5, 0.0, abs(across - 1.2)) * step(top * 0.22, along) * step(along, top - 2.0) * 0.5;
+	float chamfer = exp(-pow((l - top + 0.8) / 0.8, 2.0));
+	metal = mix(metal, vec3(0.95, 0.93, 0.90) * (0.45 + 0.75 * max(0.0, fan)), chamfer * 0.75);
+	c = mix(c, metal, smoothstep(top + 0.5, top - 0.5, l));
+	return vec4(c, smoothstep(0.6, -0.6, l - r));
+}
+
+vec3 glowOf(int i, vec2 p) {
+	if (i == 0) return vec3(1.0, 0.52, 0.06);
+	if (i == 1) return vec3(0.12, 0.88, 0.28);
+	if (i == 2) return vec3(0.14, 0.50, 1.0);
+	if (i == 3) return vec3(0.88, 0.94, 1.0);
+	return p.x < -2.0 ? vec3(0.95, 0.17, 0.12) : p.x < 2.0 ? vec3(0.14, 0.80, 0.25) : vec3(0.16, 0.38, 1.0);
+}
+
+void main() {
+	vec2 px = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y) / uDpr;
+	float s = edge(at(px)) - LIP;
+	if (s < -2.0) { o = vec4(0.0); return; }
+	vec2 e = vec2(0.5, 0.0);
+	vec3 n = normalize(vec3(form(px - e.xy) - form(px + e.xy), form(px - e.yx) - form(px + e.yx), 1.0));
+	vec2 page = px / (uRes / uDpr);
+
+	// ABS that has seen some sun: cloudy, a little yellower toward the top, with a few dark specks.
+	vec3 plastic = vec3(0.835, 0.795, 0.705) * (0.95 + 0.09 * value(px * 0.013 + 3.0)) * (0.985 + 0.03 * value(px * 0.45));
+	plastic *= mix(vec3(1.0, 0.985, 0.94), vec3(1.0), page.y);
+	plastic *= 1.0 - 0.28 * step(0.9994, hash(floor(px * 1.5)));
+	float takes = 1.0;
+	float sun = 1.0;
+	float open = 1.0;
+
+	// Deep in the slope there is less of the room to see, and the top lip keeps the lamp off it.
+	float down = clamp(1.0 - s / BEZEL, 0.0, 1.0);
+	open *= mix(1.0, 0.40, down);
+	plastic *= mix(1.0, 0.62, smoothstep(0.0, 0.35, down));
+	// Dust and hands: darker where a cloth doesn't reach.
+	plastic *= 1.0 - 0.16 * exp(-abs(s - BEZEL + 3.0) * 0.35);
+
+	vec3 ink = vec3(0.0);
+	float inked = 0.0, gloss = 0.035;
+	if (uChin.w > 0.0) {
+		float y = px.y - uChin.y - 5.0;
+		open *= 1.0 - 0.62 * exp(-y * y / 1.6);
+		plastic *= 1.0 - 0.14 * exp(-abs(y) * 0.45);
+
+		// Shadows on the plastic: tight where a thing meets it, soft and long down to the right.
+		float wells = min(at4(uBank, px, 2.0, 7.0), at4(rocker(), px, 2.5, 6.0));
+		if (wells < 0.0) { plastic = vec3(0.060, 0.055, 0.050); gloss = 0.02; open *= 0.55; sun *= smoothstep(-1.0, 6.0, -max(at4(uBank, px - CAST * 3.0, 2.0, 7.0) * step(wells + 0.001, at4(rocker(), px, 2.5, 6.0)), -20.0)) ; }
+		for (int i = 0; i < 7; i++) {
+			vec4 k = uKnobs[i];
+			if (k.z <= 0.0) continue;
+			vec2 p = px - k.xy;
+			sun *= shade(capsule(p, CAST * 11.0) - k.z + 2.0, 5.5, 0.72);
+			open *= shade(length(p) - k.z - 1.0, 5.0, 0.55);
+		}
+
+		// The printing. Ink sinks into the grain, and has rubbed off a little; the badge's is thick enough to feel.
+		vec2 k = inks(px);
+		float rub = smoothstep(0.03, 0.13, value(px * 0.85 + 40.0) * value(px * 0.17 + 9.0) + 0.02);
+		bool badge = at4(uBadge, px, 8.0, 2.0) < 0.0;
+		inked = min(1.0, k.r + k.g) * mix(0.86, 1.0, rub);
+		ink = mix(vec3(0.050, 0.046, 0.042), vec3(0.98, 0.50, 0.05), k.g / max(k.r + k.g, 0.001));
+		if (badge) {
+			vec2 bevel = vec2(relief(px - e.xy) - relief(px + e.xy), relief(px - e.yx) - relief(px + e.yx));
+			n = normalize(n + vec3(bevel * 1.5 * inked, 0.0));
+			float here = relief(px);
+			sun *= 1.0 - 0.45 * max(0.0, relief(px - CAST * 0.9) - here);
+			gloss = mix(gloss, 0.17, inked);
+		}
+		plastic = mix(plastic, ink, inked);
+	}
+	vec3 c = lit(plastic, n, gloss, 22.0, sun, open);
+
+	if (uChin.w > 0.0) {
+		for (int i = 0; i < 5; i++) {
+			vec4 b = uCaps[i];
+			bool in_ = float(i) == uPressed;
+			// A key that is down sits lower: it is a little smaller to the eye, and hardly throws a shadow.
+			b += in_ ? vec4(0.6, 1.4, -1.2, -1.2) : vec4(0.0, -0.8, 0.0, -0.4);
+			float d = at4(b, px, 0.0, 3.0);
+			c *= shade(at4(b, px - CAST * (in_ ? 0.6 : 2.0), 0.0, 3.0), 2.0, 0.65);
+			if (d < 1.0) {
+				vec2 g = slopeOf(b, px, 3.0);
+				vec2 p = (px - b.xy - b.zw * 0.5);
+				vec3 m = pad(d, g, 3.6);
+				// A finger's hollow across the top.
+				m = normalize(m + vec3(-p.x * 0.010, -p.y * 0.030, 0.0) + vec3(n.xy * 0.5, 0.0) * 0.5);
+				vec3 key = lit(vec3(0.80, 0.77, 0.69) * (0.96 + 0.06 * value(px * 1.6)), m, 0.10, 26.0, in_ ? 0.62 : 1.0, in_ ? 0.66 : 1.0);
+				// A coloured window let into it, with a lamp behind.
+				vec3 hue = glowOf(i, p);
+				float w = box(p, vec2(6.5, 2.4), 1.0);
+				bool shines = in_ && uOn > 0.5;
+				key *= 1.0 - 0.55 * exp(-max(w, 0.0) * 1.6);
+				vec3 pane = shines ? hue * (1.05 + 0.5 * exp(-dot(p, p) * 0.05)) : hue * 0.26 + 0.05;
+				pane += 0.22 * smoothstep(1.0, 0.0, abs(p.y + 1.3)) * (shines ? 0.6 : 1.0);
+				key = mix(key, pane, smoothstep(0.5, -0.5, w));
+				if (shines) key += hue * exp(-max(w, 0.0) * 0.42) * 0.42 * step(0.0, w);
+				c = mix(c, key, smoothstep(0.5, -0.5, d));
+			}
+		}
+		for (int i = 0; i < 7; i++) {
+			vec4 k = uKnobs[i];
+			if (k.z <= 0.0 || length(px - k.xy) > k.z + 1.0) continue;
+			vec4 it = knob(px - k.xy, k.z, k.w);
+			c = mix(c, it.rgb, it.a);
+			takes = mix(takes, 0.5, it.a);
+		}
+		// The switch: a black rocker that leans to the side it was pressed on.
+		vec4 b = rocker();
+		float d = at4(b, px, -0.5, 3.0);
+		if (d < 1.0) {
+			vec2 p = px - b.xy - b.zw * 0.5;
+			float lean = uOn > 0.5 ? 1.0 : -1.0;
+			float half_ = smoothstep(-1.2, 1.2, p.y);
+			vec3 m = normalize(pad(d, slopeOf(b, px, 3.0), 3.0) + vec3(0.0, mix(0.34, -0.20, half_) * lean + (lean < 0.0 ? -0.14 : 0.0), 0.0));
+			vec3 key = lit(vec3(0.085, 0.080, 0.075), m, 0.20, 12.0, 1.0, mix(1.0, 0.55, lean > 0.0 ? 1.0 - half_ : half_));
+			key *= 1.0 - 0.5 * exp(-p.y * p.y * 0.7);
+			float mark = min(max(abs(p.x) - 0.8, abs(p.y + b.w * 0.25) - 3.2), abs(length(p - vec2(0.0, b.w * 0.25)) - 3.0) - 0.7);
+			key = mix(key, vec3(0.78, 0.75, 0.68), smoothstep(0.4, -0.4, mark) * 0.9);
+			c = mix(c, key, smoothstep(0.5, -0.5, d));
+		}
+		// The lamp: a red dome in a black collar.
+		vec2 p = px - lamp();
+		float l = length(p);
+		vec3 dome = normalize(vec3(p / 4.6, 0.75));
+		vec3 bulb = uOn > 0.5 ? vec3(1.0, 0.16, 0.07) * (0.75 + 0.8 * exp(-l * l * 0.13)) : lit(vec3(0.24, 0.035, 0.025), dome, 0.0, 1.0, 1.0, 1.0);
+		bulb += pow(max(dot(dome, normalize(KEY + vec3(0.0, 0.0, 0.6))), 0.0), 40.0) * 0.75;
+		c = mix(c, lit(vec3(0.05), vec3(p / 9.0, 0.9), 0.12, 10.0, 1.0, 1.0), smoothstep(6.8, 6.2, l));
+		c = mix(c, bulb, smoothstep(4.9, 4.3, l));
+		if (uOn > 0.5) c += vec3(1.0, 0.17, 0.07) * exp(-l * 0.22) * 0.22 * smoothstep(4.3, 5.0, l);
+	}
+
+	c *= air() * (0.14 + 0.98 * uRoom) * (1.06 - 0.20 * page.y) * (1.0 - 0.10 * pow(abs(page.x * 2.0 - 1.0), 3.0));
+	// In a very bright room the plastic goes pale, not flat white.
+	c = mix(c, 0.66 + 0.34 * (1.0 - exp(-(c - 0.66) / 0.34)), step(0.66, c));
+	vec2 size = uRes / uDpr;
+	c *= smoothstep(0.7, -0.7, box(px - size * 0.5, size * 0.5, 14.0));
+	o = vec4(c, takes);
+}`
+
+export const TUBE = `${SHAPES}
+uniform sampler2D uLight, uHalo, uGlow, uCase;
+uniform vec2 uPicture;   // the picture's size in CSS pixels
+uniform vec3 uPhosphor;  // the coating's colour
+uniform float uColor;    // 1 for a colour tube
+uniform float uTime, uMotion;
+uniform float uBright, uBloom, uLines;
+uniform float uMirror;   // how strongly the glass reflects
+uniform vec4 uFaults;    // snow, jitter, flicker, roll
+uniform float uLit;      // how far black is from black
+uniform vec3 uRaster;    // how open the picture is across and down, and its flash, while warming up
+
 // The picture's canvas is stored top row first.
 vec2 tex(vec2 q) { return q * 0.5 + 0.5; }
 float lum(vec3 c) { return dot(c, vec3(0.299, 0.587, 0.114)); }
@@ -147,6 +396,12 @@ vec3 picture(vec2 q, vec2 px) {
 	return light * (1.0 - 0.17 * dot(q, q) * 0.7);
 }
 
+/** Which way you look, by way of the glass, from your chair: feet, x to the right, y down, z toward you. */
+vec3 off(vec2 q, out vec2 from) {
+	from = q * vec2(0.46 * clamp(uGlass.z / uGlass.w, 0.5, 1.7), 0.46);
+	vec3 n = normalize(vec3(from * 0.78, 1.0));
+	return reflect(normalize(vec3(from, 0.0) - vec3(0.0, -0.12, 2.1)), n);
+}
 /** What the room puts in the glass. It lies on a rounder surface than the picture, so it bends more. */
 vec3 reflection(vec2 q) {
 	vec2 p = q + vec2(0.11, 0.07) * q.yx * q.yx * sign(q);
@@ -158,110 +413,84 @@ vec3 reflection(vec2 q) {
 		float bars = smoothstep(0.004, 0.012, abs(w.x)) * smoothstep(0.006, 0.018, abs(w.y));
 		return vec3(0.80, 0.90, 1.0) * pane * (0.35 + 0.65 * bars) * (0.085 - 0.14 * w.y);
 	}
-	if (uScene < 2.5) { // low sun through blinds
-		vec2 w = p - vec2(0.46, -0.42);
-		w.x -= w.y * 0.30;
-		w.y += w.x * 0.10;
-		float pane = smoothstep(0.05, -0.05, box(w, vec2(0.34, 0.36), 0.02));
-		float slat = smoothstep(0.18, 0.34, abs(fract(w.y * 13.0) - 0.5));
-		float cord = smoothstep(0.003, 0.010, abs(abs(w.x) - 0.17));
-		return vec3(1.0, 0.80, 0.52) * pane * slat * (0.4 + 0.6 * cord) * (0.105 - 0.10 * w.y);
+	if (uScene < 2.5) { // a window with its blinds half open, on the wall behind you
+		vec2 from;
+		vec3 r = off(q, from);
+		float t = 6.0 / r.z;
+		vec2 w = vec2(from.x + r.x * t - 2.3, -(from.y + r.y * t) - 1.7); // feet, from its middle
+		vec2 size = vec2(2.3, 2.0);
+		float pane = smoothstep(0.07, -0.07, box(w, size, 0.02));
+		float slat = fract(w.y / 0.25);
+		// The sky shows between the slats, and lights the upper side of each.
+		float gap = smoothstep(0.40, 0.52, slat) * smoothstep(1.0, 0.90, slat);
+		float day = 0.10 + 0.045 * w.y;
+		float sash = 1.0 - 0.7 * smoothstep(0.09, 0.05, abs(w.x));
+		float tape = smoothstep(0.025, 0.055, abs(abs(w.x) - 1.35));
+		vec3 c = (vec3(1.0, 0.86, 0.64) * day * gap * sash + vec3(1.0, 0.78, 0.52) * day * 0.20 * smoothstep(0.0, 0.4, slat)) * (0.35 + 0.65 * tape);
+		// The box the blinds draw up into, and what spills on the wall.
+		c = mix(c, vec3(0.020, 0.017, 0.013), smoothstep(size.y - 0.20, size.y - 0.14, w.y));
+		return c * pane + vec3(1.0, 0.80, 0.55) * 0.012 * exp(-max(box(w, size, 0.02), 0.0) * 1.3);
 	}
-	if (uScene < 3.5) { // an office ceiling: rows of tubes, going away
-		vec3 c = vec3(0.0);
-		for (int i = 0; i < 3; i++) {
-			float far = float(i);
-			float y = p.y + 0.86 - far * 0.17;
-			float wide = 0.20 - far * 0.045;
-			float x = abs(p.x + 0.05) - (0.42 - far * 0.10);
-			x -= y * 0.5 * sign(p.x);
-			float fixture = smoothstep(0.018, -0.018, box(vec2(x, y), vec2(wide, 0.052 - far * 0.012), 0.01));
-			float tubes = 0.45 + 0.55 * smoothstep(0.25, 0.5, abs(fract(y / (0.052 - far * 0.012) * 0.75) - 0.5));
-			c += vec3(0.88, 1.0, 0.96) * fixture * tubes * (0.17 - far * 0.045);
-		}
-		return c;
+	if (uScene < 3.5) { // a dropped ceiling: two-foot tiles, and lights of two tiles by one
+		vec2 from;
+		vec3 r = off(q, from);
+		float rise = max(-r.y, 0.004);
+		float t = (5.0 + from.y) / rise;
+		vec2 p2 = vec2(from.x + r.x * t + 1.1, r.z * t); // feet: across, and away behind you
+		float back = 34.0;
+		// How many feet one pixel covers: far off, lines melt into the tiles.
+		vec2 px = min(vec2(length(dFdx(p2)), length(dFdy(p2))).yy * vec2(0.5, 1.0) + 0.012, vec2(3.0));
+		float ceiling = smoothstep(back + px.y, back - px.y, p2.y) * step(0.004, -r.y);
+		vec2 bar = abs(fract(p2 * 0.5 + 0.5) - 0.5) * 2.0;
+		vec2 line_ = smoothstep(vec2(0.055) + px, vec2(0.02), bar) * smoothstep(1.2, 0.15, px.y);
+		// Every second row and pair of tiles has a light.
+		vec2 bay = vec2(mod(p2.x + 4.0, 8.0) - 4.0, mod(p2.y - 0.0, 8.0) - 7.0);
+		vec2 to = abs(bay) - vec2(2.0, 1.0);
+		vec2 in_ = smoothstep(px + 0.05, -px - 0.05, to + 0.05);
+		float lens = in_.x * in_.y;
+		// Behind the ribbed cover the tubes are brightest along the middle, and stop short of the ends.
+		float tubes = 0.50 + 0.50 * exp(-bay.y * bay.y * 2.6) * smoothstep(2.05, 1.45, abs(bay.x));
+		float near = exp(-length(max(to, 0.0)) * 0.55);
+		float pits = 0.86 + 0.28 * step(0.55, value(p2 * 9.0)) * smoothstep(0.20, 0.03, px.y);
+		vec3 tile = vec3(0.92, 0.96, 1.0) * (0.010 + 0.020 * near) * mix(pits, 1.55, max(line_.x, line_.y));
+		vec3 c = mix(tile, vec3(0.93, 1.0, 0.98) * tubes * 0.27, lens) * exp(-p2.y * 0.022);
+		// The far wall, under it.
+		float wall = smoothstep(-0.30, 0.0, -r.y) * 0.010;
+		return mix(vec3(1.0, 0.85, 0.7) * wall, c, ceiling);
 	}
-	if (uScene < 4.5) { // a desk lamp, up to the right
-		vec2 w = p - vec2(0.58, -0.52);
-		float shade = smoothstep(0.02, -0.02, max(abs(w.y) - 0.13, abs(w.x) - 0.13 - w.y * 0.55));
-		float bulb = exp(-dot(w - vec2(0.0, 0.10), w - vec2(0.0, 0.10)) * 60.0);
-		float cone = smoothstep(0.0, 0.5, w.y - 0.10) * smoothstep(0.10, -0.12, abs(w.x) - 0.12 - w.y * 0.75) * exp(-(w.y - 0.13) * 3.2);
-		float stem = smoothstep(0.012, 0.0, abs(w.x)) * step(0.13, w.y) * smoothstep(0.62, 0.4, w.y);
-		return vec3(1.0, 0.72, 0.38) * (shade * (0.06 + 0.26 * bulb) + exp(-dot(w, w) * 5.0) * 0.045 + cone * 0.03 + stem * 0.05);
-	}
-	// a city at night: towers with a few windows lit, and two signs
-	vec2 w = p * vec2(1.0, 1.0) + vec2(0.0, 0.10);
-	vec3 c = vec3(0.10, 0.07, 0.17) * smoothstep(-0.95, 0.0, w.y) * smoothstep(0.12, -0.05, w.y) * 0.55;
-	float lot = floor(w.x * 9.0);
-	float top = -0.18 - 0.50 * hash(vec2(lot, 5.0));
-	float tower = step(top, w.y) * smoothstep(0.06, -0.02, w.y);
-	c *= 1.0 - 0.85 * tower;
-	vec2 cell = vec2(w.x * 45.0, w.y * 30.0);
-	vec2 in_ = abs(fract(cell) - 0.5);
-	float on = step(0.80 + 0.14 * hash(vec2(lot, 11.0)), hash(floor(cell) + 2.0)) * smoothstep(0.40, 0.22, max(in_.x, in_.y)) * step(0.1, fract(w.x * 9.0));
-	c += mix(vec3(1.0, 0.72, 0.36), vec3(0.62, 0.82, 1.0), step(0.6, hash(floor(cell) + 8.0))) * on * tower * 0.12;
-	float pink = box(w - vec2(-0.42, -0.36), vec2(0.028, 0.15), 0.02);
-	float cyan = box(w - vec2(0.50, -0.27), vec2(0.12, 0.030), 0.02);
-	c += vec3(1.0, 0.16, 0.50) * (smoothstep(0.012, -0.004, abs(pink)) * 0.24 + exp(-max(pink, 0.0) * 13.0) * 0.055);
-	c += vec3(0.12, 0.85, 1.0) * (smoothstep(0.012, -0.004, abs(cyan)) * 0.22 + exp(-max(cyan, 0.0) * 13.0) * 0.050);
-	return c * 1.5;
+	// a lamp, up to the right
+	vec2 w = p - vec2(0.58, -0.52);
+	float shade = smoothstep(0.02, -0.02, max(abs(w.y) - 0.13, abs(w.x) - 0.13 - w.y * 0.55));
+	float bulb = exp(-dot(w - vec2(0.0, 0.10), w - vec2(0.0, 0.10)) * 60.0);
+	float cone = smoothstep(0.0, 0.5, w.y - 0.10) * smoothstep(0.10, -0.12, abs(w.x) - 0.12 - w.y * 0.75) * exp(-(w.y - 0.13) * 3.2);
+	float stem = smoothstep(0.012, 0.0, abs(w.x)) * step(0.13, w.y) * smoothstep(0.62, 0.4, w.y);
+	return vec3(1.0, 0.72, 0.38) * (shade * (0.06 + 0.26 * bulb) + exp(-dot(w, w) * 5.0) * 0.045 + cone * 0.03 + stem * 0.05);
 }
-/** The colour of the room's light on the case. */
-vec3 air() {
-	if (uScene > 4.5) return vec3(0.78, 0.74, 1.02);
-	if (uScene > 3.5) return vec3(1.07, 0.95, 0.76);
-	if (uScene > 2.5) return vec3(0.97, 1.03, 1.0);
-	if (uScene > 1.5) return vec3(1.05, 0.97, 0.86);
-	return vec3(1.0);
-}
-
 vec3 glass(vec2 q, float d, vec2 px) {
 	vec3 c = picture(q, px);
 	// The coating is a grey-green powder when nothing lights it.
 	c += vec3(0.052, 0.062, 0.058) * uRoom * (1.0 - 0.45 * dot(q, q) * 0.5);
 
 	// The room in the glass, and a sheen along the top.
-	c += reflection(q) * uRoom;
-	c += vec3(0.9, 0.95, 1.0) * air() * smoothstep(-0.55, -1.05, q.y + q.x * q.x * 0.14) * 0.075 * uRoom;
+	c += reflection(q) * uMirror;
+	c += vec3(0.9, 0.95, 1.0) * air() * smoothstep(-0.55, -1.05, q.y + q.x * q.x * 0.14) * 0.075 * uMirror;
 	// The thick edge catches light, and the bezel shades the glass just inside it.
 	c *= smoothstep(LIP, -16.0, d) * 0.5 + 0.5;
 	c += vec3(0.75, 0.85, 0.9) * exp(-abs(d - 1.0) * 0.45) * 0.07 * uRoom * (0.6 - 0.5 * q.y);
 	return c;
 }
 
+/** The case as it was drawn, and the picture's light on it. */
 vec3 shell(vec2 px, vec2 q, float d) {
 	vec2 e = vec2(1.0, 0.0);
 	vec2 n = normalize(vec2(edge(at(px + e.xy)) - edge(at(px - e.xy)), edge(at(px + e.yx)) - edge(at(px - e.yx))) + 1e-5);
-	vec2 page = px / (uRes / uDpr);
-	// Moulded plastic: fine pits, cloudy ageing.
-	float pits = value(px * 1.15) * 0.55 + value(px * 2.3 + 19.0) * 0.45;
-	vec3 plastic = vec3(0.800, 0.745, 0.640) * air() * (0.93 + 0.13 * pits) * (0.97 + 0.06 * value(px * 0.011));
-	float room = 0.14 + 0.98 * uRoom;
-
+	vec4 body = texelFetch(uCase, ivec2(gl_FragCoord.xy), 0);
 	float slope = d - LIP;
-	float face = smoothstep(BEZEL - 1.2, BEZEL + 1.2, slope);
-	// The slope around the glass faces inward: its top is in shade, its bottom lit from above.
-	float tilt = clamp(0.40 + 0.34 * n.y + 0.10 * n.x, 0.05, 1.0);
-	vec3 well = plastic * 0.42 * tilt * room * mix(0.55, 1.0, clamp(slope / BEZEL, 0.0, 1.0));
-	// The picture shines on the slope, mirrored about the edge of the glass.
-	vec2 back = at(px - n * (d * 2.0 + 10.0));
-	vec3 spill = lit(texture(uHalo, tex(back)).rgb) * 0.55 + lit(texture(uGlow, tex(at(px - n * (d + 34.0)))).rgb) * 1.5;
-	spill *= uBright * uRaster.x * uRaster.y;
-	well += spill * exp(-slope * 0.075) * 0.55;
-	well *= 0.94 + 0.10 * pits;
-
-	vec3 front = plastic * room * (1.08 - 0.26 * page.y) * (1.0 - 0.12 * pow(abs(page.x * 2.0 - 1.0), 3.0));
-	front += spill * exp(-(slope - BEZEL) * 0.045) * 0.10;
-	// A worn, rounded lip where the face turns down into the slope.
-	float lip = exp(-pow((slope - BEZEL) / 1.5, 2.0));
-	front += plastic * lip * room * (0.30 + 0.34 * n.y);
-	// The case's own rounded edge, at the window's.
-	vec2 size = uRes / uDpr;
-	float rim = box(px - size * 0.5, size * 0.5, 14.0);
-	front *= smoothstep(1.0, -9.0, rim) * 0.35 + 0.65;
-	front += plastic * room * 0.16 * exp(-pow((px.y - 2.0) / 1.6, 2.0));
-	front *= smoothstep(0.7, -0.7, rim);
-	return mix(well, front, face);
+	// The slope mirrors the picture about the edge of the glass; the face only catches its glow.
+	vec3 spill = lit(texture(uHalo, tex(at(px - n * (d * 2.0 + 10.0)))).rgb) * 0.55 + lit(texture(uGlow, tex(at(px - n * (d + 34.0)))).rgb) * 1.5;
+	spill *= uBright * uRaster.x * uRaster.y * body.a;
+	float face = smoothstep(BEZEL - 3.0, BEZEL + 2.0, slope);
+	return body.rgb + spill * mix(exp(-slope * 0.075) * 0.55, exp(-(slope - BEZEL) * 0.040) * 0.11, face);
 }
 
 void main() {

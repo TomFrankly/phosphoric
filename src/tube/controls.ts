@@ -18,7 +18,7 @@ export function controls(knobs: Knobs, { change, power, done }: { change: () => 
 	element.setAttribute('role', 'group')
 	element.setAttribute('aria-label', 'Monitor controls')
 	const badge = make('div', 'badge')
-	badge.append(make('span', 'line', 'markdown terminal'), make('span', 'name', 'Phosphoric'))
+	badge.append(make('span', 'line', 'Phosphoric'), make('span', 'name', 'PX80'))
 	element.append(badge)
 
 	const bank = make('div', 'bank')
@@ -43,6 +43,7 @@ export function controls(knobs: Knobs, { change, power, done }: { change: () => 
 		const dial = make('div', 'dial')
 		const knob = make('div', 'knob')
 		knob.tabIndex = 0
+		knob.dataset.name = name
 		knob.setAttribute('role', 'slider')
 		knob.setAttribute('aria-label', label)
 		knob.setAttribute('aria-valuemin', '0')

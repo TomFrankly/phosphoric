@@ -1,5 +1,6 @@
 /** The little of WebGL2 the tube needs: programs, targets and full-window passes. */
-import { BLUR, PHOSPHOR, TUBE, VERTEX } from './shaders'
+import type { Plan } from './case'
+import { BLUR, CASE, PHOSPHOR, TUBE, VERTEX } from './shaders'
 
 type Target = { tex: WebGLTexture; fbo: WebGLFramebuffer; w: number; h: number }
 type Values = Record<string, number | number[] | WebGLTexture>
@@ -15,6 +16,7 @@ export type Look = {
 	bright: number
 	bloom: number
 	room: number
+	mirror: number
 	lines: number
 	time: number
 	motion: number
@@ -23,14 +25,20 @@ export type Look = {
 	lit: number
 	scene: number
 	raster: number[]
+	/** The controls, measured. */
+	plan: Plan
 	/** How much of the last frame's light is still there in this one. */
 	keep: number
 }
 
 export class Tube {
 	#gl: WebGL2RenderingContext
-	#passes!: { phosphor: Program; blur: Program; tube: Program }
+	#passes!: { phosphor: Program; blur: Program; case: Program; tube: Program }
 	#beam!: WebGLTexture
+	#print!: WebGLTexture
+	#case: Target | null = null
+	/** What the case was last drawn from. */
+	#cased = ''
 	#light: Target[] = []
 	#halo: Target[] = []
 	#glow: Target[] = []
@@ -49,14 +57,17 @@ export class Tube {
 	restore() {
 		this.#size = ''
 		this.#light = this.#halo = this.#glow = []
+		this.#case = null
 		this.#make()
 	}
 
 	#make() {
 		const gl = this.#gl
 		this.#deep = !!gl.getExtension('EXT_color_buffer_float') && !!gl.getExtension('OES_texture_float_linear')
-		this.#passes = { phosphor: this.#program(PHOSPHOR), blur: this.#program(BLUR), tube: this.#program(TUBE) }
+		this.#passes = { phosphor: this.#program(PHOSPHOR), blur: this.#program(BLUR), case: this.#program(CASE), tube: this.#program(TUBE) }
 		this.#beam = this.#texture()
+		gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0, 0, 0, 255]))
+		this.#print = this.#texture()
 		gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0, 0, 0, 255]))
 		gl.bindVertexArray(gl.createVertexArray())
 	}
@@ -76,7 +87,7 @@ export class Tube {
 		const count = gl.getProgramParameter(program, gl.ACTIVE_UNIFORMS) ?? 0
 		for (let i = 0; i < count; i++) {
 			const info = gl.getActiveUniform(program, i)!
-			at.set(info.name, { where: gl.getUniformLocation(program, info.name)!, type: info.type })
+			at.set(info.name.replace('[0]', ''), { where: gl.getUniformLocation(program, info.name)!, type: info.type })
 		}
 		return { program, at }
 	}
@@ -127,6 +138,32 @@ export class Tube {
 		this.#fit(picture.width, picture.height)
 	}
 
+	/** Takes what is printed on the case. */
+	ink(print: HTMLCanvasElement) {
+		const gl = this.#gl
+		gl.bindTexture(gl.TEXTURE_2D, this.#print)
+		gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, print)
+		this.#cased = ''
+	}
+
+	/** Draws the case, if anything about it has changed. */
+	#shell(shape: Values, plan: Plan) {
+		const { width, height } = this.canvas
+		const from = JSON.stringify([shape, plan])
+		if (this.#case && this.#cased === from) return
+		this.#cased = from
+		const gl = this.#gl
+		if (this.#case?.w !== width || this.#case.h !== height) {
+			if (this.#case) {
+				gl.deleteTexture(this.#case.tex)
+				gl.deleteFramebuffer(this.#case.fbo)
+			}
+			this.#case = this.#target(width, height)
+		}
+		const { chin, badge, bank, power, caps, knobs, pressed, on } = plan
+		this.#pass(this.#passes.case, this.#case, { ...shape, uPrint: this.#print, uChin: chin, uBadge: badge, uBank: bank, uPower: power, uCaps: caps, uKnobs: knobs, uPressed: pressed, uOn: on })
+	}
+
 	#pass({ program, at }: Program, to: Target | null, values: Values) {
 		const gl = this.#gl
 		gl.bindFramebuffer(gl.FRAMEBUFFER, to?.fbo ?? null)
@@ -136,12 +173,15 @@ export class Tube {
 		for (const [name, value] of Object.entries(values)) {
 			const found = at.get(name)
 			if (!found) continue
+			const values_ = value as number[]
 			if (found.type === gl.SAMPLER_2D) {
 				gl.activeTexture(gl.TEXTURE0 + unit)
 				gl.bindTexture(gl.TEXTURE_2D, value as WebGLTexture)
 				gl.uniform1i(found.where, unit++)
 			} else if (typeof value === 'number') gl.uniform1f(found.where, value)
-			else gl[`uniform${(value as number[]).length as 2 | 3 | 4}fv`](found.where, value as number[])
+			else if (found.type === gl.FLOAT_VEC2) gl.uniform2fv(found.where, values_)
+			else if (found.type === gl.FLOAT_VEC3) gl.uniform3fv(found.where, values_)
+			else gl.uniform4fv(found.where, values_)
 		}
 		gl.activeTexture(gl.TEXTURE0)
 		gl.drawArrays(gl.TRIANGLES, 0, 3)
@@ -161,26 +201,25 @@ export class Tube {
 		this.#blur(next, this.#halo)
 		this.#blur(this.#halo[0], this.#glow)
 		this.#blur(this.#glow[0], this.#glow)
+		const shape = { uRes: [this.canvas.width, this.canvas.height], uDpr: look.dpr, uGlass: look.glass, uBow: look.bow, uScene: look.scene, uRoom: look.room }
+		this.#shell(shape, look.plan)
 		this.#pass(this.#passes.tube, null, {
+			...shape,
+			uCase: this.#case!.tex,
 			uLight: next.tex,
 			uHalo: this.#halo[0].tex,
 			uGlow: this.#glow[0].tex,
-			uRes: [this.canvas.width, this.canvas.height],
-			uDpr: look.dpr,
-			uGlass: look.glass,
 			uPicture: [look.picture.w, look.picture.h],
-			uBow: look.bow,
 			uPhosphor: look.phosphor,
 			uColor: look.color ? 1 : 0,
 			uTime: look.time,
 			uMotion: look.motion,
 			uBright: look.bright,
 			uBloom: look.bloom,
-			uRoom: look.room,
 			uLines: look.lines,
+			uMirror: look.mirror,
 			uFaults: look.faults,
 			uLit: look.lit,
-			uScene: look.scene,
 			uRaster: look.raster,
 		})
 	}

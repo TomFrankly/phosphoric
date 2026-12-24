@@ -7,6 +7,7 @@
 	import type { Monitor } from '../surface'
 	import { type Amount, PHOSPHORS, PRESETS, presetOf, SCENES } from '../tube/knobs'
 	import Commands, { type Ask, type Command } from './Commands.svelte'
+	import { Ambiance } from './ambiance'
 	import { FACES, faceOf, installed, stackOf } from './faces'
 	import { LocalPages, type PageInfo, type PageStore, toDoc, toText } from './pages'
 	import { type Board, BOARDS, KeySounds } from './keys'
@@ -18,8 +19,8 @@
 
 	const VIEW = 'phosphoric:view'
 	const SIZES = [18, 20, 22, 24, 28, 32]
-	type View = { page?: string; files: boolean; face: string; own: string; size: number; rows: boolean; sound: boolean; board: Board }
-	const view: View = $state({ files: window.innerWidth > 900, face: 'vt323', own: '', size: 24, rows: true, sound: false, board: 'buckling', ...remembered() })
+	type View = { page?: string; files: boolean; face: string; own: string; size: number; rows: boolean; sound: boolean; ambiance: boolean; board: Board }
+	const view: View = $state({ files: window.innerWidth > 900, face: 'vt323', own: '', size: 24, rows: true, sound: false, ambiance: false, board: 'buckling', ...remembered() })
 	function remembered(): Partial<View> {
 		try {
 			return JSON.parse(localStorage.getItem(VIEW) ?? '{}')
@@ -163,6 +164,19 @@
 	const toggleRows = (): void => {
 		view.rows = !view.rows
 	}
+	const room = new Ambiance()
+	/** The lights hum whenever they're there; the monitor only while it's on. */
+	const hear = (): void => {
+		const { lights, hum } = monitor.knobs
+		room.set({ lights: view.ambiance ? lights : 0, monitor: view.ambiance && monitor.on ? hum : 0 })
+	}
+	$effect(() => {
+		void turned
+		hear()
+	})
+	const toggleAmbiance = (): void => {
+		view.ambiance = !view.ambiance
+	}
 	const next = <T,>(all: readonly T[], at: T, by: number): T => all[(all.indexOf(at) + by + all.length) % all.length]
 	const nextPhosphor = (): void => monitor.set({ phosphor: next(PHOSPHORS, monitor.knobs.phosphor, 1) })
 	const ownFace = (): void => {
@@ -199,6 +213,7 @@
 			{ group: 'Look', label: 'Preset', value: look ?? 'Your own', step: (by) => monitor.set(PRESETS[look ? next(looks, look, by) : looks[0]]) },
 			{ group: 'Look', label: 'Phosphor', value: capital(knobs.phosphor), step: (by) => monitor.set({ phosphor: next(PHOSPHORS, knobs.phosphor, by) }) },
 			{ group: 'Look', label: 'Reflection', value: capital(knobs.scene), step: (by) => monitor.set({ scene: next(SCENES, knobs.scene, by) }) },
+			...(knobs.scene === 'none' ? [] : [amount('Look', 'Reflection strength', 'mirror')]),
 			{ group: 'Text', label: 'Typeface', value: faceOf(view.face, view.own).label, step: (by) => void (view.face = next(faces, faceOf(view.face, view.own).id, by)) },
 			{ group: 'Text', label: 'Size', value: String(view.size), step: resize },
 			{ group: 'Text', label: 'Scrolling', value: view.rows ? 'By line' : 'Smooth', step: toggleRows },
@@ -212,7 +227,9 @@
 					if (to !== 'off') view.board = to as Board
 				},
 			},
-			amount('Sound', 'Volume', 'volume'),
+			...(view.sound ? [amount('Sound', 'Key volume', 'volume')] : []),
+			{ group: 'Sound', label: 'Ambiance', value: view.ambiance ? 'On' : 'Off', step: toggleAmbiance },
+			...(view.ambiance ? [amount('Sound', 'Light hum', 'lights'), amount('Sound', 'Monitor hum', 'hum')] : []),
 			amount('Tube', 'Brightness', 'bright'),
 			amount('Tube', 'Glow', 'glow'),
 			amount('Tube', 'Trail', 'trail'),
@@ -247,6 +264,7 @@
 		...FACES.map((f) => ({ label: `Typeface: ${f.label}`, run: (): void => void (view.face = f.id) })),
 		{ label: 'Typeface: one on this computer', run: ownFace },
 		{ label: view.sound ? 'Turn key sounds off' : 'Turn key sounds on', hint: 'F9', run: toggleSound },
+		{ label: view.ambiance ? 'Turn ambiance off' : 'Turn ambiance on', run: toggleAmbiance },
 		{ label: view.rows ? 'Scroll smoothly' : 'Scroll by line', run: toggleRows },
 		{ label: 'Larger text', run: () => resize(1) },
 		{ label: 'Smaller text', run: () => resize(-1) },
@@ -258,13 +276,14 @@
 		ask = { kind: 'list', title: 'Commands', commands: commands() }
 	}
 
-	const KEYS: { key: string; label: string; run: () => void }[] = [
+	/** Those with no label work, but aren't in the bar. */
+	const KEYS: { key: string; label?: string; run: () => void }[] = [
 		{ key: 'F1', label: 'Commands', run: palette },
 		{ key: 'F2', label: 'Pages', run: toggleFiles },
 		{ key: 'F3', label: 'New', run: create },
 		{ key: 'F4', label: 'Markdown', run: toggleSource },
-		{ key: 'F8', label: 'Phosphor', run: nextPhosphor },
-		{ key: 'F9', label: 'Sound', run: toggleSound },
+		{ key: 'F8', run: nextPhosphor },
+		{ key: 'F9', run: toggleSound },
 		{ key: 'F10', label: 'Settings', run: openSettings },
 	]
 	function key(e: KeyboardEvent) {
@@ -296,7 +315,7 @@
 	})
 </script>
 
-<svelte:window onkeydowncapture={key} onkeyupcapture={(e) => strike(e.code, false)} />
+<svelte:window onkeydowncapture={key} onkeyupcapture={(e) => (strike(e.code, false), hear())} onpointerupcapture={hear} />
 
 <div class="screen">
 	<header>
@@ -347,7 +366,7 @@
 		</main>
 	</div>
 	<footer>
-		{#each KEYS as { key, label, run } (key)}
+		{#each KEYS.filter((k) => k.label) as { key, label, run } (key)}
 			<button type="button" onclick={run}><b>{key}</b><span>{label}</span></button>
 		{/each}
 	</footer>
@@ -476,9 +495,9 @@
 		main {
 			padding-left: 1rem;
 		}
-		/* Taps, not keys: the pages are in Commands, and the phosphors are on the case. */
+		/* Taps, not keys: the pages are in Commands. */
 		footer b,
-		footer button:is(:nth-child(2), :nth-child(5), :nth-child(6)) {
+		footer button:nth-child(2) {
 			display: none;
 		}
 		footer {

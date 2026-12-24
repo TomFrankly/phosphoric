@@ -9,6 +9,7 @@
  */
 import './tube.css'
 import { type Monitor, SCREEN_ID, type Surface } from '../surface'
+import { inked, measure, type Plan, print } from './case'
 import { controls } from './controls'
 import { bow, bulge, pictureSize } from './geometry'
 import { Tube } from './gl'
@@ -46,6 +47,7 @@ export function start(script: string) {
 	let tube: Tube | null = null
 	try {
 		tube = new Tube(canvas)
+		document.body.classList.add('drawn')
 	} catch (e) {
 		// Without WebGL2 the editor is still an editor: show the frame itself.
 		console.warn('The CRT can’t be drawn, so the screen shows as it is.', e)
@@ -57,6 +59,9 @@ export function start(script: string) {
 	let picture = { w: 1, h: 1 }
 	let dpr = 1
 	let on = true
+	let plan: Plan
+	const plot = () => (plan = measure(panel.element, knobs, on))
+	const ink = () => tube?.ink(print(panel.element, dpr))
 	/** When the tube was last switched. The first warm-up starts with the first picture. */
 	let switched = Infinity
 
@@ -67,12 +72,14 @@ export function start(script: string) {
 		canvas.width = Math.round(w * dpr)
 		canvas.height = Math.round(h * dpr)
 		const small = w < 640
-		const chin = h < 380 ? 0 : small ? 52 : 64
+		const chin = h < 380 ? 0 : small ? 62 : 84
 		document.body.classList.toggle('chinless', !chin)
 		document.body.style.setProperty('--chin', `${chin}px`)
 		const side = small ? 30 : 46
 		glass = { x: side, y: side, w: Math.max(80, w - side * 2), h: Math.max(80, h - side - (chin ? chin + side * 0.62 : side)) }
 		size()
+		plot()
+		ink()
 	}
 	function size() {
 		picture = pictureSize(glass, tube ? knobs.curve : 0)
@@ -103,7 +110,9 @@ export function start(script: string) {
 		on = !on
 		switched = performance.now()
 		panel.power(on)
+		plot()
 		frame.inert = !on
+		for (const turned of watching) turned()
 		if (on) surface?.focus()
 	}
 	const watching = new Set<() => void>()
@@ -112,6 +121,7 @@ export function start(script: string) {
 		frame.contentDocument!.documentElement.dataset.phosphor = knobs.phosphor
 		size()
 		panel.show()
+		plot()
 		for (const turned of watching) turned()
 	}
 	const monitor: Monitor = {
@@ -122,6 +132,9 @@ export function start(script: string) {
 			switched = performance.now()
 		},
 		knobs,
+		get on() {
+			return on
+		},
 		set(part) {
 			Object.assign(knobs, part)
 			change()
@@ -175,6 +188,7 @@ export function start(script: string) {
 			bright: 0.35 + knobs.bright * 1.1,
 			bloom: knobs.glow * 1.7,
 			room: knobs.room * 1.4,
+			mirror: knobs.mirror * 1.4,
 			lines: knobs.lines,
 			time: (now / 1000) % 1000,
 			motion: still.matches ? 0 : 1,
@@ -182,6 +196,7 @@ export function start(script: string) {
 			lit: knobs.lit,
 			scene: SCENES.indexOf(knobs.scene),
 			raster: raster(now),
+			plan,
 			keep: lasts > 1 ? Math.exp(-gone / lasts) : 0,
 		})
 	}
@@ -189,10 +204,13 @@ export function start(script: string) {
 	canvas.addEventListener('webglcontextlost', (e) => e.preventDefault())
 	canvas.addEventListener('webglcontextrestored', () => {
 		tube?.restore()
+		ink()
 		if (surface) tube?.upload(surface.canvas)
 	})
 	window.addEventListener('resize', layout)
 	layout()
+	// The badge and the labels change size when their fonts come.
+	void inked().finally(layout)
 
 	// The frame's document is written, not fetched, so it needs no address and has this page's origin and policy.
 	const doc = frame.contentDocument!

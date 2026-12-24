@@ -30,7 +30,7 @@ async function seen(page: Page, screen: Frame, word: string) {
 		throw new Error(`No ${find}`)
 	}, word)
 	const { width, height } = page.viewportSize()!
-	const glass = { x: 46, y: 46, w: width - 92, h: height - 46 - 64 - 46 * 0.62 }
+	const glass = { x: 46, y: 46, w: width - 92, h: height - 46 - 84 - 46 * 0.62 }
 	const picture = pictureSize(glass, CURVE)
 	const want = { x: (x / picture.w) * 2 - 1, y: (y / picture.h) * 2 - 1 }
 	const p = { ...want }
@@ -222,6 +222,8 @@ test('settings change by keyboard, show at once and are kept', async ({ page }) 
 	await page.keyboard.press('ArrowRight')
 	await expect(row('Preset')).toHaveAttribute('aria-valuetext', 'Green snow')
 	await expect(row('Phosphor')).toHaveAttribute('aria-valuetext', 'Green')
+	// Green snow reflects nothing, so there's no strength to set.
+	await expect(row('Reflection strength')).toHaveCount(0)
 	for (let i = 0; i < 3; i++) await page.keyboard.press('ArrowDown')
 	await expect(row('Typeface')).toBeFocused()
 	await page.keyboard.press('ArrowRight')
@@ -237,6 +239,31 @@ test('settings change by keyboard, show at once and are kept', async ({ page }) 
 	await page.keyboard.press('F10')
 	await expect(again.getByRole('spinbutton', { name: 'Preset' })).toHaveAttribute('aria-valuetext', 'Green snow')
 	await expect(again.getByRole('spinbutton', { name: 'Typeface' })).toHaveAttribute('aria-valuetext', 'DEC VT220')
+	expect(errors).toEqual([])
+})
+
+test('ambiance hums only while it’s on, and shows its volumes only then', async ({ page }) => {
+	await page.addInitScript(() => {
+		const real = AudioBufferSourceNode.prototype.start
+		AudioBufferSourceNode.prototype.start = function (...a) {
+			if (this.loop) (window as unknown as { hums: number }).hums = ((window as unknown as { hums?: number }).hums ?? 0) + 1
+			return real.apply(this, a)
+		}
+	})
+	const { screen, errors } = await open(page)
+	const hums = () => screen.evaluate(() => (window as unknown as { hums?: number }).hums ?? 0)
+	await page.keyboard.press('F10')
+	const row = (name: string) => screen.getByRole('spinbutton', { name, exact: true })
+	await expect(row('Ambiance')).toHaveAttribute('aria-valuetext', 'Off')
+	await expect(row('Light hum')).toHaveCount(0)
+	expect(await hums()).toBe(0)
+	await row('Ambiance').focus()
+	await page.keyboard.press('ArrowRight')
+	await expect(row('Light hum')).toBeVisible()
+	await expect(row('Monitor hum')).toBeVisible()
+	await expect.poll(hums).toBe(3)
+	await page.keyboard.press('ArrowRight')
+	await expect(row('Light hum')).toHaveCount(0)
 	expect(errors).toEqual([])
 })
 
@@ -256,7 +283,7 @@ test('the phosphor buttons are in the middle, and the scroll bar is clear of the
 })
 
 test('switched off, nothing on the glass is lit', async ({ page }) => {
-	await page.addInitScript(() => (localStorage['phosphoric:monitor'] = JSON.stringify({ scene: 'none', room: 0 })))
+	await page.addInitScript(() => (localStorage['phosphoric:monitor'] = JSON.stringify({ scene: 'none', room: 0, mirror: 0 })))
 	await open(page)
 	await page.locator('.power').click()
 	await page.waitForTimeout(1200)

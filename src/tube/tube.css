@@ -1,5 +1,6 @@
 @import '@fontsource/vt323/latin-400.css';
 @import '@fontsource/orbitron/latin-900.css';
+@import '@fontsource/ibm-plex-sans-condensed/latin-600.css';
 
 html,
 body {
@@ -34,14 +35,16 @@ body {
 	inset: auto 0 0;
 	height: var(--chin);
 	box-sizing: border-box;
-	padding: 0 48px 12px;
+	padding: 10px 44px 8px;
 	display: grid;
 	/* The buttons are in the middle of the monitor, whatever is on either side. */
 	grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
 	align-items: center;
 	gap: 20px;
 	filter: brightness(var(--room));
-	font: 17px/1 VT323, monospace;
+	font: 600 11px/1 'IBM Plex Sans Condensed', sans-serif;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
 	color: #15120e;
 	user-select: none;
 	-webkit-user-select: none;
@@ -53,21 +56,21 @@ body {
 .badge {
 	display: grid;
 	justify-self: start;
-	gap: 3px;
+	gap: 5px;
+	text-transform: none;
 	font-family: Orbitron, sans-serif;
 	font-weight: 900;
 	line-height: 1;
 	white-space: nowrap;
 }
 .line {
-	font-size: 10.5px;
-	letter-spacing: 0.02em;
+	font-size: 13px;
+	letter-spacing: 0.03em;
 	color: #211d18;
 }
 .name {
-	font-size: 23px;
-	letter-spacing: 0.075em;
-	text-transform: uppercase;
+	font-size: 36px;
+	letter-spacing: 0.05em;
 	color: #ffa722;
 	-webkit-text-stroke: 2.5px #211d18;
 	paint-order: stroke fill;
@@ -88,8 +91,8 @@ body {
 }
 .cap {
 	--c: #fff;
-	width: 30px;
-	height: 24px;
+	width: 32px;
+	height: 26px;
 	padding: 0;
 	border: 0;
 	border-radius: 3px;
@@ -122,11 +125,11 @@ body {
 .dial {
 	display: grid;
 	justify-items: center;
-	gap: 3px;
+	gap: 9px;
 }
 .knob {
-	width: 30px;
-	height: 30px;
+	width: 34px;
+	height: 34px;
 	border-radius: 50%;
 	cursor: ns-resize;
 	touch-action: none;
@@ -146,8 +149,8 @@ body {
 	rotate: var(--turn);
 }
 .power {
-	width: 48px;
-	height: 34px;
+	width: 58px;
+	height: 38px;
 	padding: 0;
 	border: 0;
 	border-radius: 5px;
@@ -175,6 +178,21 @@ body {
 	outline: 2px solid #1d6fd8;
 	outline-offset: 3px;
 }
+/* Drawn by the tube's shader, in the same light as the case (case.ts). Here they are only shapes to press. */
+.drawn .chin {
+	filter: none;
+}
+.drawn .chin :is(.badge, .bank, .cap, .knob, .power, .led, .label) {
+	background: none;
+	box-shadow: none;
+}
+.drawn .chin :is(.line, .name, .label) {
+	color: transparent;
+	-webkit-text-stroke-color: transparent;
+}
+.drawn .chin :is(.cap::before, .knob::after) {
+	display: none;
+}
 /* Fewer knobs where they'd crowd the middle. All of them are in the screen's settings too. */
 @media (max-width: 1200px) {
 	.dial:nth-of-type(n + 6) { display: none; }
@@ -187,8 +205,9 @@ body {
 }
 @media (max-width: 640px) {
 	.chin { padding: 0 22px 10px; gap: 8px; }
-	.line { font-size: 5.5px; }
-	.name { font-size: 11px; letter-spacing: 0.05em; -webkit-text-stroke-width: 1.8px; }
+	.badge { gap: 3px; }
+	.line { font-size: 8.5px; }
+	.name { font-size: 23px; -webkit-text-stroke-width: 2px; }
 	.bank { gap: 2px; }
 	.cap { width: 21px; }
 }

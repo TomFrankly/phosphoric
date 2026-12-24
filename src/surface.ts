@@ -17,8 +17,9 @@ export type Surface = {
 export type Monitor = {
 	attach(surface: Surface): void
 	readonly knobs: Readonly<Knobs>
+	readonly on: boolean
 	set(knobs: Partial<Knobs>): void
-	/** Calls back whenever a knob turns, on the case or from here, until what it returns is called. */
+	/** Calls back whenever a knob or the power is turned, on the case or from here, until what it returns is called. */
 	watch(turned: () => void): () => void
 	power(): void
 }
