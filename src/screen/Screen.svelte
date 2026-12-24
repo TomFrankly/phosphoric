@@ -6,21 +6,22 @@
 	import { MarkdownSource } from '@parasolui/editor/source'
 	import type { Monitor } from '../surface'
 	import { type Amount, PHOSPHORS, PRESETS, presetOf, SCENES } from '../tube/knobs'
-	import Commands, { type Ask, type Command } from './Commands.svelte'
+	import type { Ask, Command } from './ask'
+	import Commands from './Commands.svelte'
 	import { Ambiance } from './ambiance'
 	import { FACES, faceOf, installed, stackOf } from './faces'
-	import { LocalPages, type PageInfo, type PageStore, toDoc, toText } from './pages'
+	import { type PageInfo, type PageStore, toDoc, toText } from './pages'
 	import { type Board, BOARDS, KeySounds } from './keys'
 	import { shrink } from './pictures'
 	import { byRows } from './rows'
 	import Settings, { type Row } from './Settings.svelte'
 
-	let { monitor, store = new LocalPages() }: { monitor: Monitor; store?: PageStore } = $props()
+	let { monitor, store }: { monitor: Monitor; store: PageStore } = $props()
 
 	const VIEW = 'phosphoric:view'
 	const SIZES = [18, 20, 22, 24, 28, 32]
 	type View = { page?: string; files: boolean; face: string; own: string; size: number; rows: boolean; sound: boolean; ambiance: boolean; board: Board }
-	const view: View = $state({ files: window.innerWidth > 900, face: 'vt323', own: '', size: 24, rows: true, sound: false, ambiance: false, board: 'buckling', ...remembered() })
+	const view: View = $state({ files: window.innerWidth > 760, face: 'vt323', own: '', size: 24, rows: true, sound: false, ambiance: false, board: 'buckling', ...remembered() })
 	function remembered(): Partial<View> {
 		try {
 			return JSON.parse(localStorage.getItem(VIEW) ?? '{}')
@@ -65,37 +66,80 @@
 		return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
 	}
 
-	async function save(doc: Node | null, id: string) {
-		if (id === open?.page.id) latest = doc
+	const trouble = (e: unknown): string => store.trouble?.(e) ?? 'storage is full'
+	const SAVING = 'Saving…'
+	/** How long until a save that failed is tried again, where that can help. */
+	const AGAIN = 5000
+	let saving = 0
+	/** The newest of each page that the store hasn't said it has. */
+	const unsaved = new Map<string, Node>()
+	async function save(doc: Node | null, id: string, from?: Node) {
+		const now = doc ?? toDoc('')
+		const base = from ?? latest
+		if (id === open?.page.id) latest = now
+		unsaved.set(id, now)
+		saving++
+		status = SAVING
 		try {
-			await store.write(id, doc)
-			status = 'Saved'
+			await store.write(id, now, base)
+			if (unsaved.get(id) === now) unsaved.delete(id)
+			// Unless the store had something to say about it.
+			if (saving === 1 && status === SAVING) status = 'Saved'
 		} catch (e) {
 			console.error('The page couldn’t be saved.', e)
-			status = 'NOT SAVED: storage is full'
+			status = `NOT SAVED: ${trouble(e)}`
+			// What has been written since goes with a save of its own.
+			if (store.shared) setTimeout(() => unsaved.get(id) === now && void save(now, id, base), AGAIN)
+		} finally {
+			saving--
 		}
 	}
 	const failed = (e: unknown): void => {
 		console.error(e)
-		status = 'That didn’t work: storage is full'
+		status = `That didn’t work: ${trouble(e)}`
 	}
 
+	/** The page asked for last: one that comes late doesn't take its place. */
+	let wanted = 0
 	async function show(page: PageInfo, source = false) {
 		editor?.flush()
+		const mine = ++wanted
+		status = 'Reading…'
+		const doc = unsaved.get(page.id) ?? (await store.read(page.id)) ?? toDoc('')
+		if (mine !== wanted) return
 		editor = undefined
-		const doc = (await store.read(page.id)) ?? toDoc('')
 		latest = doc
-		status = ''
+		if (status === 'Reading…') status = ''
 		// The word count comes from the page's editor; the source view has none.
 		if (source) words = 0
-		open = { page, doc, source: source ? toText(doc) : null, turn: ++turn }
+		open = { page, doc, source: source ? (store.source ? store.source.write(page.id, doc) : toText(doc)) : null, turn: ++turn }
 		view.page = page.id
 		scroller?.scrollTo(0, 0)
 		pages = await store.list()
 	}
 	async function first() {
 		pages = await store.list()
-		await show(pages.find((p) => p.id === view.page) ?? pages[0] ?? (await store.create('untitled')))
+		const page = pages.find((p) => p.id === view.page) ?? pages[0]
+		if (page) await show(page)
+		else if (store.shared) status = 'No pages yet. F3 makes one'
+		else await show(await store.create('untitled'))
+	}
+	/** The open page changed somewhere else. The editor joins the two around the caret; the source view when it's next opened. */
+	async function changed(id: string) {
+		if (id !== open?.page.id || open.source !== null) return
+		const doc = await store.read(id)
+		if (!doc || id !== open?.page.id) return
+		latest = doc
+		open = { ...open, doc }
+	}
+	function doublePress(e: MouseEvent) {
+		const view = store.pressed && editor?.view
+		const at = view?.posAtCoords({ left: e.clientX, top: e.clientY })
+		if (!at) return
+		for (const pos of [at.inside, at.pos]) {
+			const node = pos >= 0 ? view.state.doc.nodeAt(pos) : null
+			if (node?.type.name.startsWith('unsupported')) return store.pressed(node.attrs.json)
+		}
 	}
 	const toggleFiles = (): void => {
 		view.files = !view.files
@@ -105,7 +149,7 @@
 	}
 
 	const create = (): void => {
-		ask = { kind: 'line', title: 'New page', value: 'untitled.md', done: (name) => void store.create(name).then((p) => show(p), failed) }
+		ask = { kind: 'line', title: 'New page', value: store.words?.untitled ?? 'untitled.md', done: (name) => void store.create(name).then((p) => show(p), failed) }
 	}
 	const rename = (): void => {
 		const page = open?.page
@@ -117,11 +161,12 @@
 		const gone = async () => {
 			editor?.flush()
 			await store.remove(page.id)
+			unsaved.delete(page.id)
 			open = null
 			editor = undefined
 			await first()
 		}
-		ask = { kind: 'list', title: `Delete ${name}? This can’t be undone`, commands: [{ label: 'Keep it', run: focus }, { label: 'Delete it', run: () => void gone().catch(failed) }] }
+		ask = { kind: 'list', title: `Delete ${name}? ${store.words?.gone ?? 'This can’t be undone'}`, commands: [{ label: 'Keep it', run: focus }, { label: 'Delete it', run: () => void gone().catch(failed) }] }
 	}
 	async function copy() {
 		editor?.flush()
@@ -251,6 +296,7 @@
 		if (!setting) focus()
 	}
 	const commands = (): Command[] => [
+		...(store.commands?.() ?? []),
 		{ label: 'New page', hint: 'F3', run: create },
 		{ label: open?.source == null ? 'Show Markdown' : 'Show page', hint: 'F4', run: toggleSource },
 		{ label: view.files ? 'Hide pages' : 'Show pages', hint: 'F2', run: toggleFiles },
@@ -306,6 +352,16 @@
 	}
 
 	onMount(() => {
+		store.start?.({
+			ask: (question) => {
+				setting = false
+				ask = question
+			},
+			show: (page) => show(page).then(focus),
+			tell: (message) => void (status = message),
+			listed: () => void store.list().then((all) => (pages = all), failed),
+			changed: (id) => void changed(id).catch(failed),
+		})
 		void first().catch(failed)
 		const timer = setInterval(() => (time = clock()), 5000)
 		const forget = monitor.watch(() => turned++)
@@ -334,14 +390,15 @@
 				<button type="button" class="new" onclick={create}>+ New page</button>
 			</nav>
 		{/if}
-		<main data-scroller bind:this={scroller} {@attach byRows(() => view.rows)}>
+		<!-- svelte-ignore a11y_no_noninteractive_element_interactions (the same pages open by a command) -->
+		<main data-scroller bind:this={scroller} {@attach byRows(() => view.rows)} ondblclick={doublePress}>
 			{#if open}
 				{#key open.turn}
 					<div class="page">
 						{#if open.source === null}
 							<PageEditor
 								id={open.page.id}
-								initialDoc={open.doc}
+								doc={open.doc}
 								label={name}
 								output="node"
 								placeholder="Write, or type / for blocks"
@@ -352,14 +409,14 @@
 									if (!ask) focus()
 								}}
 								onwords={(count) => (words = count.words)}
-								services={{ uploads: { upload: shrink } }}
+								services={{ uploads: { upload: (file) => (store.upload ?? shrink)(file) } }}
 								find
 								footnotes
 								toggleHeadings
 								tableTools
 							/>
 						{:else}
-							<MarkdownSource value={open.source} label="{name}, Markdown" spellcheck={false} onchange={(text) => void save(toDoc(text), open!.page.id)} onready={(e) => e.focus()} />
+							<MarkdownSource value={open.source} label="{name}, Markdown" spellcheck={false} onchange={(text) => void save(store.source ? store.source.read(text) : toDoc(text), open!.page.id)} onready={(e) => e.focus()} />
 						{/if}
 					</div>
 				{/key}

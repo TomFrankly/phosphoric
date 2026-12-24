@@ -1,0 +1,10 @@
+{
+	"type": "worker",
+	"name": "Pages",
+	"schema": { "title": { "name": "Name", "type": "title" } },
+	"rows": [
+		{ "id": "page-1", "title": "Shift log" },
+		{ "id": "page-2", "title": "Parts to order" },
+		{ "id": "page-3", "title": "Notes on the line printer" }
+	]
+}

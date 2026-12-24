@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>Phosphoric</title>
+		<!-- The monitor fills whatever it's given; this is how tall it asks to be inside a page. -->
+		<style>
+			#root {
+				height: 680px;
+			}
+			/* The page behind shows at the case's round corners. */
+			html,
+			body {
+				background: transparent !important;
+			}
+			body > .tube {
+				border-radius: 14px;
+			}
+		</style>
+	</head>
+	<body>
+		<div id="root"></div>
+		<script type="module" src="./main.ts"></script>
+	</body>
+</html>

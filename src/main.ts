@@ -5,5 +5,5 @@
  */
 import { SCREEN_ID } from './surface'
 
-if (window.frameElement?.id === SCREEN_ID) void import('./screen/screen')
+if (window.frameElement?.id === SCREEN_ID) void import('./screen/screen').then(({ open }) => open())
 else void import('./tube/tube').then(({ start }) => start(import.meta.url))

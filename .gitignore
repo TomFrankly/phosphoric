@@ -78,3 +78,8 @@ secrets*.json
 .AppleDouble
 ._*
 $RECYCLE.BIN/
+
+# The Notion block: what deploying it made, and where
+notion/deploy/
+notion/.dev-shell/
+notion/.notion.json

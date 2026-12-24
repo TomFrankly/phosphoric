@@ -23,6 +23,7 @@ A Markdown editor inside a CRT. The curved glass, glow, scan lines and fading ph
 - **Key sounds:** recordings of an IBM buckling-spring keyboard, Cherry MX Blue and Cherry MX Brown. Off until you turn them on.
 - **Case sounds:** the power switch, the tube coming on and going off, and the phosphor buttons, all from recordings. Settings has their volume.
 - **Ambiance:** the hum of the office lights and of the monitor, each with its own volume. Also off until you turn it on.
+- **In Notion:** runs as a custom block that opens and edits your Notion pages. See [how to set it up](docs/notion.md).
 
 | Key | Does |
 | --- | --- |
@@ -70,7 +71,18 @@ The painter draws what this app's styles use, not all of CSS. If you add a style
 
 `PageStore` in `src/screen/pages.ts` is the only thing that knows where pages live. Write another one and pass it to `Screen.svelte` as `store`.
 
-The build also runs in a sandbox with no frames, workers or inline scripts allowed, which is what a Notion custom block gets. `e2e/` tests that. There is no Notion store yet.
+The build also runs in a sandbox with no frames, workers or inline scripts allowed, which is what a Notion custom block gets. `e2e/` tests that.
+
+The store for Notion is in `notion/block/`: `notion-pages.ts` is the store itself, `texts.ts` saves and joins pages' text, and `notion-text.ts` reads and writes Notion's Markdown. To work on it:
+
+```sh
+npm run notion:install    # Notion's SDK and tools
+npm run notion:dev        # the block on made-up pages, at http://localhost:5436
+npm run notion:check
+npm run notion:build && npm run notion:test:e2e
+```
+
+The last one also runs it in Notion's own dev shell.
 
 ### The copy of Parasol UI
 

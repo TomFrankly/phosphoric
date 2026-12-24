@@ -5,19 +5,50 @@
 import type { Node } from 'prosemirror-model'
 import { fromMarkdown, writeMarkdown } from '@parasolui/editor/markdown'
 import { pageSchemaWith } from '@parasolui/editor/schema'
+import type { Ask, Command } from './ask'
 import { SAMPLES } from './samples'
 
+export type { Ask, Command }
+
 export type PageInfo = { id: string; name: string; edited: number }
+
+/** What a store can ask of the screen that shows its pages. */
+export type Tools = {
+	ask(question: Ask): void
+	show(page: PageInfo): Promise<void>
+	/** A line for the status bar. */
+	tell(message: string): void
+	/** The list of pages, or a name in it, is another now. */
+	listed(): void
+	/** A page's text changed somewhere else: the screen reads it again, and joins it with what is being written. */
+	changed(id: string): void
+}
 
 export interface PageStore {
 	list(): Promise<PageInfo[]>
 	/** The page's document; null when there is no such page. */
 	read(id: string): Promise<Node | null>
-	/** Keeps a page (null is an empty one). Rejects when it couldn't. */
-	write(id: string, doc: Node | null): Promise<void>
+	/** Keeps a page (null is an empty one), made from `base`: the document last read or handed over. Rejects when it couldn't. */
+	write(id: string, doc: Node | null, base?: Node | null): Promise<void>
 	create(name: string, markdown?: string): Promise<PageInfo>
 	rename(id: string, name: string): Promise<void>
 	remove(id: string): Promise<void>
+
+	/** For a store whose pages also live somewhere else. A save that fails is tried again, and no page is made without being asked for. */
+	readonly shared?: boolean
+	/** Called once, before anything is read. */
+	start?(tools: Tools): void
+	readonly words?: { /** What a new page is called. */ untitled: string; /** What deleting a page means. */ gone: string }
+	/** What to say of an error. */
+	trouble?(error: unknown): string
+	/** A block the editor can only show was double-clicked: its JSON. */
+	pressed?(block: unknown): void
+	/** Commands of its own, for the page that's open. */
+	commands?(): Command[]
+	/** What the document names an added file by. Without it, pictures are made small and kept in the page. */
+	upload?(file: File): Promise<string>
+	/** The text the source view shows, when it isn't plain Markdown. */
+	readonly source?: { write(id: string, doc: Node): string; read(text: string): Node }
 }
 
 export const schema = pageSchemaWith({ footnotes: true })

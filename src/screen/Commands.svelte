@@ -1,13 +1,7 @@
 <!-- The command box: a list to search, a line to fill in, or a question to answer. -->
-<script module lang="ts">
-	export type Command = { label: string; hint?: string; run: () => void }
-	export type Ask =
-		| { kind: 'list'; title: string; commands: Command[] }
-		| { kind: 'line'; title: string; value: string; done: (value: string) => void }
-</script>
-
 <script lang="ts">
 	import { tick } from 'svelte'
+	import type { Ask, Command } from './ask'
 
 	let { ask, close }: { ask: Ask; close: () => void } = $props()
 
@@ -24,7 +18,7 @@
 	function start(input: HTMLInputElement) {
 		input.focus()
 		// Leaves the extension out, as a file manager does.
-		const dot = input.value.lastIndexOf('.')
+		const dot = input.value.search(/\.(md|markdown|txt)$/i)
 		input.setSelectionRange(0, dot > 0 ? dot : input.value.length)
 	}
 	function choose(command: Command | undefined) {
@@ -68,6 +62,7 @@
 				aria-label={ask.title}
 				spellcheck="false"
 				autocomplete="off"
+				type={ask.kind === 'line' && ask.secret ? 'password' : 'text'}
 				{...ask.kind === 'list' ? { role: 'combobox', 'aria-expanded': true, 'aria-controls': 'found', 'aria-activedescendant': found.length ? `found-${at}` : undefined } : {}}
 			/>
 		</label>

@@ -13,7 +13,14 @@
 		"check": "svelte-check --tsconfig ./tsconfig.json",
 		"test": "vitest run",
 		"test:e2e": "playwright test",
-		"kit:sync": "node scripts/kit-sync.mjs"
+		"kit:sync": "node scripts/kit-sync.mjs",
+		"notion:install": "npm ci --prefix notion",
+		"notion:dev": "vite --config notion/block/vite.config.ts",
+		"notion:build": "vite build --config notion/block/vite.config.ts",
+		"notion:preview": "vite preview --config notion/block/vite.config.ts --port 5436 --strictPort",
+		"notion:check": "svelte-check --tsconfig ./notion/tsconfig.json",
+		"notion:test:e2e": "playwright test --config notion/playwright.config.ts",
+		"notion:deploy": "node notion/deploy.mjs"
 	},
 	"dependencies": {
 		"@fontsource/departure-mono": "5.2.2",

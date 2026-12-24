@@ -365,7 +365,8 @@ export class Painter implements Surface {
 		// A text area breaks at words, as the browser does with a font of one width.
 		const rows: { text: string; from: number }[] = []
 		let from = 0
-		for (const row of (el.value || el.placeholder).split('\n')) {
+		const value = el.type === 'password' ? '*'.repeat(el.value.length) : el.value
+		for (const row of (value || el.placeholder).split('\n')) {
 			let rest = row
 			while (many && rest.length > room) {
 				const cut = rest.lastIndexOf(' ', room)
@@ -426,15 +427,33 @@ export class Painter implements Surface {
 		}
 	}
 
+	#copies = new Map<string, HTMLImageElement>()
+	/** The same picture, asked for in the way that lets a canvas have it. */
+	#lent(src: string): HTMLImageElement | undefined {
+		if (!src) return
+		// The address of a private file is signed anew each time, and it is the same file.
+		const name = src.split('?')[0]
+		let copy = this.#copies.get(name)
+		if (!copy) {
+			copy = new Image()
+			copy.crossOrigin = 'anonymous'
+			copy.onload = () => (this.#dirty = true)
+			copy.src = src
+			this.#copies.set(name, copy)
+		}
+		return copy
+	}
+
 	#image(img: HTMLImageElement, style: CSSStyleDeclaration, box: DOMRect, clip: Box) {
 		if (box.bottom < clip.top || box.top > clip.bottom || box.width < 4) return
 		const ctx = this.#ctx
-		// A picture from another site would lock the canvas, so it shows as a frame with its name.
+		// A picture from another site would lock the canvas. Where the site doesn't allow a copy, it shows as a frame with its name.
 		const ours = /^(data|blob):/.test(img.currentSrc) || (img.currentSrc && new URL(img.currentSrc, document.baseURI).origin === location.origin)
-		if (ours && img.complete && img.naturalWidth) {
+		const from = ours ? img : this.#lent(img.currentSrc)
+		if (from?.complete && from.naturalWidth) {
 			ctx.save()
 			ctx.imageSmoothingQuality = 'high'
-			ctx.drawImage(img, box.left, box.top, box.width, box.height)
+			ctx.drawImage(from, box.left, box.top, box.width, box.height)
 			ctx.restore()
 			return
 		}
