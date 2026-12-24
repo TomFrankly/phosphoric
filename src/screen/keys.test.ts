@@ -1,22 +1,27 @@
+import { readFileSync } from 'node:fs'
 import { expect, test } from 'vitest'
-import { type Kind, placeOf, strike } from './keys'
+import { type Board, BOARDS, placeOf, takesOf } from './keys'
 
-const RATE = 48000
-const loudest = (wave: Float32Array, from = 0, to = wave.length) => wave.slice(from, to).reduce((most, v) => Math.max(most, Math.abs(v)), 0)
-
-test.each<Kind>(['down', 'wide', 'up'])('a %s stroke is sharp, never clips and dies away', (kind) => {
-	for (let seed = 0; seed < 5; seed++) {
-		const wave = strike(kind, seed, RATE)
-		expect(wave.every(Number.isFinite)).toBe(true)
-		expect(loudest(wave)).toBeLessThanOrEqual(0.901)
-		// All but silent after a tenth of a second, and wholly so at its end, so it stops with no click.
-		expect(loudest(wave, RATE * 0.1)).toBeLessThan(loudest(wave) * 0.05)
-		expect(wave.at(-1)).toBeCloseTo(0)
+test.each(Object.keys(BOARDS) as Board[])('%s: every take is there, starts at once and never clips', (board) => {
+	const wav = readFileSync(new URL(`../sounds/${board}.wav`, import.meta.url))
+	const data = wav.indexOf('data') + 8
+	const all = new Int16Array(wav.buffer.slice(wav.byteOffset + data, wav.byteOffset + wav.length - ((wav.length - data) % 2)))
+	const { down, wide, up } = BOARDS[board]
+	const slot = 0.125 * 44100
+	expect(all.length / slot).toBeCloseTo(down + wide + up, 1)
+	for (let i = 0; i < down + wide + up; i++) {
+		const take = all.slice(Math.round(i * slot), Math.round((i + 1) * slot) - 2)
+		const peak = take.reduce((most, v) => Math.max(most, Math.abs(v)), 0)
+		expect(peak).toBeGreaterThan(5000)
+		expect(peak).toBeLessThan(32700)
+		expect(take.findIndex((v) => Math.abs(v) > peak * 0.18)).toBeLessThan(44100 * 0.004)
+		expect(Math.abs(take.at(-1)!)).toBeLessThan(peak * 0.02)
 	}
 })
 
-test('coming up is quieter than going down', () => {
-	expect(loudest(strike('up', 1, RATE))).toBeLessThan(loudest(strike('down', 1, RATE)) / 2)
+test('a board with no long keys of its own uses its others', () => {
+	expect(takesOf('brown', 'wide')).toEqual(takesOf('brown', 'down'))
+	expect(takesOf('blue', 'wide')).toEqual({ from: 6, count: 3 })
 })
 
 test('keys sound from where they are', () => {

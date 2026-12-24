@@ -1,4 +1,5 @@
 /** What the monitor and the screen's document know about each other. */
+import type { Knobs } from './tube/knobs'
 
 export const SCREEN_ID = 'screen'
 
@@ -12,18 +13,13 @@ export type Surface = {
 	focus(): void
 }
 
-export const PHOSPHORS = ['amber', 'green', 'white', 'color'] as const
-export type Phosphor = (typeof PHOSPHORS)[number]
-
 /** The monitor, as the screen's document sees it. */
 export type Monitor = {
 	attach(surface: Surface): void
-	phosphor: Phosphor
-	setPhosphor(phosphor: Phosphor): void
-	/** How loud the keyboard is, from 0 to 1. */
-	readonly volume: number
-	/** Puts every knob back to where it came from the factory. */
-	reset(): void
+	readonly knobs: Readonly<Knobs>
+	set(knobs: Partial<Knobs>): void
+	/** Calls back whenever a knob turns, on the case or from here, until what it returns is called. */
+	watch(turned: () => void): () => void
 	power(): void
 }
 

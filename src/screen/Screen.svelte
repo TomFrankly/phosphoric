@@ -4,19 +4,22 @@
 	import type { Node } from 'prosemirror-model'
 	import { PageEditor, type PageEditorHandle } from '@parasolui/editor'
 	import { MarkdownSource } from '@parasolui/editor/source'
-	import { type Monitor, PHOSPHORS } from '../surface'
+	import type { Monitor } from '../surface'
+	import { type Amount, PHOSPHORS, PRESETS, presetOf, SCENES } from '../tube/knobs'
 	import Commands, { type Ask, type Command } from './Commands.svelte'
+	import { FACES, faceOf, installed, stackOf } from './faces'
 	import { LocalPages, type PageInfo, type PageStore, toDoc, toText } from './pages'
-	import { KeySounds } from './keys'
+	import { type Board, BOARDS, KeySounds } from './keys'
 	import { shrink } from './pictures'
 	import { byRows } from './rows'
+	import Settings, { type Row } from './Settings.svelte'
 
 	let { monitor, store = new LocalPages() }: { monitor: Monitor; store?: PageStore } = $props()
 
 	const VIEW = 'phosphoric:view'
 	const SIZES = [18, 20, 22, 24, 28, 32]
-	type View = { page?: string; files: boolean; face: 'vt323' | '3270'; size: number; rows: boolean; sound: boolean }
-	const view: View = $state({ files: window.innerWidth > 900, face: 'vt323', size: 24, rows: true, sound: false, ...remembered() })
+	type View = { page?: string; files: boolean; face: string; own: string; size: number; rows: boolean; sound: boolean; board: Board }
+	const view: View = $state({ files: window.innerWidth > 900, face: 'vt323', own: '', size: 24, rows: true, sound: false, board: 'buckling', ...remembered() })
 	function remembered(): Partial<View> {
 		try {
 			return JSON.parse(localStorage.getItem(VIEW) ?? '{}')
@@ -25,8 +28,18 @@
 		}
 	}
 	$effect(() => {
-		document.documentElement.dataset.face = view.face
-		document.documentElement.style.setProperty('--text', `${view.size}px`)
+		const face = faceOf(view.face, view.own)
+		const { style } = document.documentElement
+		style.setProperty('--face', stackOf(face))
+		style.setProperty('--text', `${view.size * face.scale}px`)
+		const font = `${view.size * face.scale}px ${stackOf(face)}`
+		const measure = () => {
+			const ctx = document.createElement('canvas').getContext('2d')!
+			ctx.font = font
+			style.setProperty('--cell', `${ctx.measureText('0').width}px`)
+		}
+		measure()
+		void document.fonts.load(font).then(measure, () => {})
 		document.documentElement.style.setProperty('--row-px', `${Math.round(view.size * 1.2)}px`)
 		try {
 			localStorage.setItem(VIEW, JSON.stringify(view))
@@ -130,7 +143,19 @@
 		if (last) await show(last)
 	}
 
-	const keyboard = new KeySounds(() => (view.sound ? monitor.volume : 0))
+	/** Counts the monitor's changes, so what shows its knobs follows them. */
+	let turned = $state(0)
+	const knobs = $derived.by(() => {
+		void turned
+		return { ...monitor.knobs }
+	})
+	const keyboard = new KeySounds()
+	const strike = (code: string, down: boolean): void => {
+		if (view.sound) keyboard.play(view.board, monitor.knobs.volume, code, down)
+	}
+	$effect(() => {
+		if (view.sound) void keyboard.load(view.board)
+	})
 	const toggleSound = (): void => {
 		view.sound = !view.sound
 		status = `Key sounds ${view.sound ? 'on' : 'off'}`
@@ -138,12 +163,74 @@
 	const toggleRows = (): void => {
 		view.rows = !view.rows
 	}
-	const nextPhosphor = (): void => monitor.setPhosphor(PHOSPHORS[(PHOSPHORS.indexOf(monitor.phosphor) + 1) % PHOSPHORS.length])
-	const changeFace = (): void => {
-		view.face = view.face === 'vt323' ? '3270' : 'vt323'
+	const next = <T,>(all: readonly T[], at: T, by: number): T => all[(all.indexOf(at) + by + all.length) % all.length]
+	const nextPhosphor = (): void => monitor.set({ phosphor: next(PHOSPHORS, monitor.knobs.phosphor, 1) })
+	const ownFace = (): void => {
+		ask = {
+			kind: 'line',
+			title: 'Name of a font on this computer',
+			value: view.own,
+			done: (name) => {
+				if (!installed(name.trim())) return void (status = 'No font by that name here')
+				view.own = name.trim()
+				view.face = 'own'
+			},
+		}
 	}
 	const resize = (by: number): void => {
 		view.size = SIZES[Math.min(SIZES.length - 1, Math.max(0, SIZES.indexOf(view.size) + by))] ?? 24
+	}
+	const capital = (text: string): string => text[0].toUpperCase() + text.slice(1)
+	const amount = (group: string, label: string, name: Amount): Row => ({
+		group,
+		label,
+		value: `${Math.round(knobs[name] * 100)}%`,
+		amount: knobs[name],
+		step: (by) => monitor.set({ [name]: Math.min(1, Math.max(0, Math.round((knobs[name] + by * 0.05) * 100) / 100)) }),
+		set: (value) => monitor.set({ [name]: value }),
+	})
+	const looks = Object.keys(PRESETS)
+	const boards = Object.keys(BOARDS) as Board[]
+	const settings = $derived.by((): Row[] => {
+		const look = presetOf({ ...knobs })
+		const faces = [...FACES.map((f) => f.id), ...(view.own ? ['own'] : [])]
+		const sounds = ['off', ...boards]
+		return [
+			{ group: 'Look', label: 'Preset', value: look ?? 'Your own', step: (by) => monitor.set(PRESETS[look ? next(looks, look, by) : looks[0]]) },
+			{ group: 'Look', label: 'Phosphor', value: capital(knobs.phosphor), step: (by) => monitor.set({ phosphor: next(PHOSPHORS, knobs.phosphor, by) }) },
+			{ group: 'Look', label: 'Reflection', value: capital(knobs.scene), step: (by) => monitor.set({ scene: next(SCENES, knobs.scene, by) }) },
+			{ group: 'Text', label: 'Typeface', value: faceOf(view.face, view.own).label, step: (by) => void (view.face = next(faces, faceOf(view.face, view.own).id, by)) },
+			{ group: 'Text', label: 'Size', value: String(view.size), step: resize },
+			{ group: 'Text', label: 'Scrolling', value: view.rows ? 'By line' : 'Smooth', step: toggleRows },
+			{
+				group: 'Sound',
+				label: 'Keyboard',
+				value: view.sound ? BOARDS[view.board].label : 'Off',
+				step: (by) => {
+					const to = next(sounds, view.sound ? view.board : 'off', by)
+					view.sound = to !== 'off'
+					if (to !== 'off') view.board = to as Board
+				},
+			},
+			amount('Sound', 'Volume', 'volume'),
+			amount('Tube', 'Brightness', 'bright'),
+			amount('Tube', 'Glow', 'glow'),
+			amount('Tube', 'Trail', 'trail'),
+			amount('Tube', 'Scan lines', 'lines'),
+			amount('Tube', 'Curve', 'curve'),
+			amount('Tube', 'Lit background', 'lit'),
+			amount('Tube', 'Room light', 'room'),
+			amount('Faults', 'Snow', 'snow'),
+			amount('Faults', 'Jitter', 'jitter'),
+			amount('Faults', 'Flicker', 'flicker'),
+			amount('Faults', 'Rolling band', 'roll'),
+		]
+	})
+	let setting = $state(false)
+	const openSettings = (): void => {
+		ask = null
+		setting = !setting
+		if (!setting) focus()
 	}
 	const commands = (): Command[] => [
 		{ label: 'New page', hint: 'F3', run: create },
@@ -153,18 +240,21 @@
 		{ label: 'Copy as Markdown', run: () => void copy() },
 		{ label: 'Open a Markdown file', run: () => picker.click() },
 		{ label: 'Delete page', run: remove },
+		{ label: 'Settings', hint: 'F10', run: openSettings },
 		{ label: 'Next phosphor', hint: 'F8', run: nextPhosphor },
-		...PHOSPHORS.map((p) => ({ label: `Phosphor: ${p}`, run: () => monitor.setPhosphor(p) })),
-		{ label: view.face === 'vt323' ? 'Typeface: IBM 3270' : 'Typeface: VT323', run: changeFace },
+		...PHOSPHORS.map((p) => ({ label: `Phosphor: ${p}`, run: () => monitor.set({ phosphor: p }) })),
+		...Object.keys(PRESETS).map((name) => ({ label: `Look: ${name}`, run: () => monitor.set(PRESETS[name]) })),
+		...FACES.map((f) => ({ label: `Typeface: ${f.label}`, run: (): void => void (view.face = f.id) })),
+		{ label: 'Typeface: one on this computer', run: ownFace },
 		{ label: view.sound ? 'Turn key sounds off' : 'Turn key sounds on', hint: 'F9', run: toggleSound },
 		{ label: view.rows ? 'Scroll smoothly' : 'Scroll by line', run: toggleRows },
 		{ label: 'Larger text', run: () => resize(1) },
 		{ label: 'Smaller text', run: () => resize(-1) },
-		{ label: 'Reset the monitor’s knobs', run: () => monitor.reset() },
 		{ label: 'Power off', run: () => monitor.power() },
 		...pages.filter((p) => p.id !== open?.page.id).map((p): Command => ({ label: `Go to ${p.name}`, run: () => void show(p) })),
 	]
 	const palette = (): void => {
+		setting = false
 		ask = { kind: 'list', title: 'Commands', commands: commands() }
 	}
 
@@ -175,10 +265,11 @@
 		{ key: 'F4', label: 'Markdown', run: toggleSource },
 		{ key: 'F8', label: 'Phosphor', run: nextPhosphor },
 		{ key: 'F9', label: 'Sound', run: toggleSound },
+		{ key: 'F10', label: 'Settings', run: openSettings },
 	]
 	function key(e: KeyboardEvent) {
 		// A key held down sounds once.
-		if (!e.repeat) keyboard.play(e.code, true)
+		if (!e.repeat) strike(e.code, true)
 		if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return
 		const found = KEYS.find((k) => k.key === e.key)
 		if (!found) return
@@ -187,7 +278,7 @@
 	}
 	function focus() {
 		// One command box can open another, which then has the keys.
-		void tick().then(() => ask || document.querySelector<HTMLElement>('.ProseMirror, .cm-content')?.focus())
+		void tick().then(() => ask || setting || document.querySelector<HTMLElement>('.ProseMirror, .cm-content')?.focus())
 	}
 	const close = () => {
 		ask = null
@@ -197,11 +288,15 @@
 	onMount(() => {
 		void first().catch(failed)
 		const timer = setInterval(() => (time = clock()), 5000)
-		return () => clearInterval(timer)
+		const forget = monitor.watch(() => turned++)
+		return () => {
+			clearInterval(timer)
+			forget()
+		}
 	})
 </script>
 
-<svelte:window onkeydowncapture={key} onkeyupcapture={(e) => keyboard.play(e.code, false)} />
+<svelte:window onkeydowncapture={key} onkeyupcapture={(e) => strike(e.code, false)} />
 
 <div class="screen">
 	<header>
@@ -259,6 +354,7 @@
 </div>
 <input class="picker" type="file" accept=".md,.markdown,.txt,text/markdown,text/plain" multiple tabindex="-1" aria-hidden="true" bind:this={picker} onchange={(e) => void bring(e.currentTarget.files)} />
 {#if ask}{#key ask}<Commands {ask} {close} />{/key}{/if}
+{#if setting}<Settings rows={settings} close={openSettings} />{/if}
 
 <style>
 	.screen {
@@ -289,12 +385,14 @@
 		flex: 1;
 		min-height: 0;
 		display: flex;
+		/* Clear of the bar above, scroll bar and all. */
+		padding-top: 0.5rem;
 	}
 	nav {
-		width: 11.5rem;
+		width: calc(var(--cell) * 27);
 		flex: none;
 		overflow-y: auto;
-		padding: 0.8rem 0.8rem 0.5rem 0;
+		padding: 0.3rem 0.8rem 0.5rem 0;
 		border-right: 2px solid #4a4a4a;
 	}
 	nav button {
@@ -325,10 +423,10 @@
 		scrollbar-gutter: stable;
 		/* A whole number of rows, so none is cut at the foot. */
 		height: round(down, 100%, var(--row));
-		padding: var(--row) 0.6rem 0 2.4rem;
+		padding: 0 0.6rem 0 2.4rem;
 	}
 	.page {
-		max-width: 36rem;
+		max-width: calc(var(--cell) * 90);
 		margin: 0 auto;
 		padding-bottom: calc(var(--row) * 5);
 	}

@@ -8,16 +8,17 @@
  * cursors land on what is seen, and nothing in the editor has to know.
  */
 import './tube.css'
-import { type Monitor, type Phosphor, SCREEN_ID, type Surface } from '../surface'
+import { type Monitor, SCREEN_ID, type Surface } from '../surface'
 import { controls } from './controls'
 import { bow, bulge, pictureSize } from './geometry'
 import { Tube } from './gl'
-import { DEFAULTS, loadKnobs, saveKnobs } from './knobs'
+import { loadKnobs, type Phosphor, saveKnobs, SCENES } from './knobs'
 
 /** `fade` is how many milliseconds light lasts, until it is a third as bright, with Trail all the way up. */
 const COATINGS: Record<Phosphor, { color: number[]; fade: number }> = {
 	amber: { color: [1, 0.62, 0.13], fade: 150 },
 	green: { color: [0.26, 1, 0.42], fade: 190 },
+	blue: { color: [0.2, 0.62, 1], fade: 90 },
 	white: { color: [0.86, 0.94, 1], fade: 90 },
 	color: { color: [1, 1, 1], fade: 50 },
 }
@@ -105,11 +106,13 @@ export function start(script: string) {
 		frame.inert = !on
 		if (on) surface?.focus()
 	}
+	const watching = new Set<() => void>()
 	const change = () => {
 		saveKnobs(knobs)
 		frame.contentDocument!.documentElement.dataset.phosphor = knobs.phosphor
 		size()
 		panel.show()
+		for (const turned of watching) turned()
 	}
 	const monitor: Monitor = {
 		attach(s) {
@@ -118,19 +121,14 @@ export function start(script: string) {
 			for (const kind of ['pointermove', 'pointerdown'] as const) inner.addEventListener(kind, inside, { capture: true, passive: true })
 			switched = performance.now()
 		},
-		get phosphor() {
-			return knobs.phosphor
-		},
-		setPhosphor(phosphor) {
-			knobs.phosphor = phosphor
+		knobs,
+		set(part) {
+			Object.assign(knobs, part)
 			change()
 		},
-		get volume() {
-			return knobs.volume
-		},
-		reset() {
-			Object.assign(knobs, DEFAULTS)
-			change()
+		watch(turned) {
+			watching.add(turned)
+			return () => watching.delete(turned)
 		},
 		power,
 	}
@@ -180,6 +178,9 @@ export function start(script: string) {
 			lines: knobs.lines,
 			time: (now / 1000) % 1000,
 			motion: still.matches ? 0 : 1,
+			faults: [knobs.snow, knobs.jitter, knobs.flicker, knobs.roll],
+			lit: knobs.lit,
+			scene: SCENES.indexOf(knobs.scene),
 			raster: raster(now),
 			keep: lasts > 1 ? Math.exp(-gone / lasts) : 0,
 		})

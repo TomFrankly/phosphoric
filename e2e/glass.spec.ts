@@ -1,3 +1,4 @@
+import { FACES } from '../src/screen/faces'
 import { expect, type Frame, type Page, test } from '@playwright/test'
 import { bulge, pictureSize } from '../src/tube/geometry'
 
@@ -145,17 +146,23 @@ The end.
 [^1]: The note.
 `
 
-test('every block starts on a row, at every size of text', async ({ page }) => {
+test('every block starts on a row, at every size of text and in every typeface', async ({ page }) => {
 	await page.addInitScript((text) => {
 		localStorage['phosphoric:pages'] = JSON.stringify([{ id: 'all', name: 'all.md', edited: 1 }])
 		localStorage['phosphoric:page:all'] = text
 	}, EVERY_BLOCK)
 	const { screen } = await open(page)
-	for (const size of [18, 24, 32]) {
-		await screen.evaluate((s) => {
-			document.documentElement.style.setProperty('--text', `${s}px`)
-			document.documentElement.style.setProperty('--row-px', `${Math.round(s * 1.2)}px`)
-		}, size)
+	for (const [size, { family, scale }] of [18, 24, 32].flatMap((size) => FACES.map((face) => [size, face] as const))) {
+		await screen.evaluate(
+			async ({ size, family, scale }) => {
+				const { style } = document.documentElement
+				style.setProperty('--face', `"${family}", "IBM 3270", VT323, monospace`)
+				style.setProperty('--text', `${size * scale}px`)
+				style.setProperty('--row-px', `${Math.round(size * 1.2)}px`)
+				await document.fonts.load(`20px "${family}"`)
+			},
+			{ size, family, scale },
+		)
 		const off = await screen.evaluate((s) => {
 			const row = Math.round(s * 1.2)
 			const main = document.querySelector('main')!
@@ -163,7 +170,7 @@ test('every block starts on a row, at every size of text', async ({ page }) => {
 			const from = (n: number) => Math.abs(n / row - Math.round(n / row)) * row
 			return [...document.querySelectorAll('.ProseMirror > *')].filter((el) => from(el.getBoundingClientRect().top - top) > 0.6).map((el) => `${el.tagName}.${el.className}`).concat(from(main.clientHeight) > 0.6 ? ['main'] : [])
 		}, size)
-		expect(off, `${size}px`).toEqual([])
+		expect(off, `${family}, ${size}px`).toEqual([])
 	}
 })
 
@@ -189,18 +196,78 @@ test('keys sound only when they’re switched on, and once when held', async ({ 
 	const strokes = () => screen.evaluate(() => (window as unknown as { strokes?: number }).strokes ?? 0)
 	await page.keyboard.type('ab')
 	expect(await strokes()).toBe(0)
-	// F9 is heard coming up, once it has switched the sound on.
 	await page.keyboard.press('F9')
-	expect(await strokes()).toBe(1)
+	// The recording takes a moment to load.
+	await expect.poll(async () => (await page.keyboard.press('a'), strokes())).toBeGreaterThan(1)
+	const before = await strokes()
 	await page.keyboard.down('a')
 	await page.keyboard.down('a')
 	await page.keyboard.up('a')
-	expect(await strokes()).toBe(3)
+	expect(await strokes()).toBe(before + 2)
 	await page.keyboard.press('F9')
 	const heard = await strokes()
 	await page.keyboard.type('ab')
 	expect(await strokes()).toBe(heard)
 	expect(errors).toEqual([])
+})
+
+test('settings change by keyboard, show at once and are kept', async ({ page }) => {
+	const { screen, errors } = await open(page)
+	await page.keyboard.press('F10')
+	const row = (name: string) => screen.getByRole('spinbutton', { name, exact: true })
+	await expect(row('Preset')).toBeFocused()
+	// This page starts with a curve of its own, so the first step is back to the factory's look.
+	await expect(row('Preset')).toHaveAttribute('aria-valuetext', 'Your own')
+	await page.keyboard.press('ArrowRight')
+	await page.keyboard.press('ArrowRight')
+	await expect(row('Preset')).toHaveAttribute('aria-valuetext', 'Green snow')
+	await expect(row('Phosphor')).toHaveAttribute('aria-valuetext', 'Green')
+	for (let i = 0; i < 3; i++) await page.keyboard.press('ArrowDown')
+	await expect(row('Typeface')).toBeFocused()
+	await page.keyboard.press('ArrowRight')
+	await expect(row('Typeface')).toHaveAttribute('aria-valuetext', 'DEC VT220')
+	await page.keyboard.press('ArrowDown')
+	await page.keyboard.press('ArrowDown')
+	await page.keyboard.press('ArrowRight')
+	await expect(row('Scrolling')).toHaveAttribute('aria-valuetext', 'Smooth')
+	await page.keyboard.press('Escape')
+	await expect(screen.locator('.ProseMirror')).toBeFocused()
+	await page.reload()
+	const again = (await open(page)).screen
+	await page.keyboard.press('F10')
+	await expect(again.getByRole('spinbutton', { name: 'Preset' })).toHaveAttribute('aria-valuetext', 'Green snow')
+	await expect(again.getByRole('spinbutton', { name: 'Typeface' })).toHaveAttribute('aria-valuetext', 'DEC VT220')
+	expect(errors).toEqual([])
+})
+
+test('the phosphor buttons are in the middle, and the scroll bar is clear of the top bar', async ({ page }) => {
+	const { screen } = await open(page)
+	for (const width of [1440, 1280, 1000, 820, 390]) {
+		await page.setViewportSize({ width, height: 800 })
+		const box = (await page.locator('.bank').boundingBox())!
+		expect(Math.abs(box.x + box.width / 2 - width / 2), `${width}px`).toBeLessThan(1)
+		const parts = await page.evaluate(() => ['.name', '.bank', '.right'].map((s) => document.querySelector(s)!.getBoundingClientRect()).map(({ left, right }) => ({ left, right })))
+		expect(parts[0].right, `${width}px badge`).toBeLessThan(parts[1].left)
+		const first = await page.evaluate(() => Math.min(...[...document.querySelectorAll('.right > *')].map((el) => el.getBoundingClientRect()).filter((r) => r.width).map((r) => r.left)))
+		expect(first, `${width}px knobs`).toBeGreaterThan(parts[1].right)
+	}
+	const gap = await screen.evaluate(() => document.querySelector('main')!.getBoundingClientRect().top - document.querySelector('header')!.getBoundingClientRect().bottom)
+	expect(gap).toBeGreaterThan(6)
+})
+
+test('switched off, nothing on the glass is lit', async ({ page }) => {
+	await page.addInitScript(() => (localStorage['phosphoric:monitor'] = JSON.stringify({ scene: 'none', room: 0 })))
+	await open(page)
+	await page.locator('.power').click()
+	await page.waitForTimeout(1200)
+	const shot = await page.screenshot({ clip: { x: 540, y: 270, width: 200, height: 160 } })
+	const brightest = await page.evaluate(async (data) => {
+		const img = await createImageBitmap(await (await fetch(`data:image/png;base64,${data}`)).blob())
+		const ctx = Object.assign(document.createElement('canvas'), { width: img.width, height: img.height }).getContext('2d')!
+		ctx.drawImage(img, 0, 0)
+		return ctx.getImageData(0, 0, img.width, img.height).data.reduce((most, v, i) => (i % 4 === 3 ? most : Math.max(most, v)), 0)
+	}, shot.toString('base64'))
+	expect(brightest).toBeLessThan(12)
 })
 
 test('it runs under a Notion block’s policy', async ({ page }) => {

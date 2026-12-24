@@ -18,6 +18,10 @@ export type Look = {
 	lines: number
 	time: number
 	motion: number
+	/** Snow, jitter, flicker and roll. */
+	faults: number[]
+	lit: number
+	scene: number
 	raster: number[]
 	/** How much of the last frame's light is still there in this one. */
 	keep: number
@@ -174,6 +178,9 @@ export class Tube {
 			uBloom: look.bloom,
 			uRoom: look.room,
 			uLines: look.lines,
+			uFaults: look.faults,
+			uLit: look.lit,
+			uScene: look.scene,
 			uRaster: look.raster,
 		})
 	}

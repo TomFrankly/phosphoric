@@ -1,6 +1,5 @@
 /** The chin of the monitor: its badge, the phosphor buttons, the knobs and the power switch. */
-import { PHOSPHORS } from '../surface'
-import { DEFAULTS, type Knobs } from './knobs'
+import { DEFAULTS, type Knobs, PHOSPHORS } from './knobs'
 
 const DIALS = [
 	['bright', 'Bright'],
@@ -18,7 +17,9 @@ export function controls(knobs: Knobs, { change, power, done }: { change: () => 
 	const element = make('div', 'chin')
 	element.setAttribute('role', 'group')
 	element.setAttribute('aria-label', 'Monitor controls')
-	element.append(make('div', 'badge', 'Phosphoric'))
+	const badge = make('div', 'badge')
+	badge.append(make('span', 'line', 'markdown terminal'), make('span', 'name', 'Phosphoric'))
+	element.append(badge)
 
 	const bank = make('div', 'bank')
 	bank.setAttribute('role', 'group')
@@ -35,7 +36,8 @@ export function controls(knobs: Knobs, { change, power, done }: { change: () => 
 		bank.append(cap)
 		return cap
 	})
-	element.append(bank)
+	const right = make('div', 'right')
+	element.append(bank, right)
 
 	const dials = DIALS.map(([name, label]) => {
 		const dial = make('div', 'dial')
@@ -69,7 +71,7 @@ export function controls(knobs: Knobs, { change, power, done }: { change: () => 
 			set(knobs[name] + step)
 		}
 		dial.append(knob, make('span', 'label', label))
-		element.append(dial)
+		right.append(dial)
 		return { name, knob }
 	})
 
@@ -78,7 +80,7 @@ export function controls(knobs: Knobs, { change, power, done }: { change: () => 
 	button.title = button.ariaLabel = 'Power'
 	button.append(make('span', 'led'))
 	button.onclick = power
-	element.append(button)
+	right.append(button)
 
 	const show = () => {
 		caps.forEach((cap, i) => cap.setAttribute('aria-pressed', String(PHOSPHORS[i] === knobs.phosphor)))

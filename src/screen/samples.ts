@@ -22,6 +22,7 @@ A Markdown editor behind **curved glass**. Every word is live: click anywhere, s
 | F4  | Markdown source |
 | F8  | Next phosphor   |
 | F9  | Key sounds      |
+| F10 | Settings        |
 
 \`\`\`js
 const glow = (beam) => beam.map((light) => light * 0.62)

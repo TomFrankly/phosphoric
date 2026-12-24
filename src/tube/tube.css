@@ -1,4 +1,5 @@
 @import '@fontsource/vt323/latin-400.css';
+@import '@fontsource/orbitron/latin-900.css';
 
 html,
 body {
@@ -34,9 +35,11 @@ body {
 	height: var(--chin);
 	box-sizing: border-box;
 	padding: 0 48px 12px;
-	display: flex;
+	display: grid;
+	/* The buttons are in the middle of the monitor, whatever is on either side. */
+	grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
 	align-items: center;
-	gap: 22px;
+	gap: 20px;
 	filter: brightness(var(--room));
 	font: 17px/1 VT323, monospace;
 	color: #15120e;
@@ -46,15 +49,34 @@ body {
 .chinless .chin {
 	display: none;
 }
+/* Printed straight on the plastic, as the home computers of 1980 had it. */
 .badge {
-	margin-right: auto;
-	padding: 6px 11px 5px;
-	font-size: 21px;
-	letter-spacing: 0.04em;
-	color: #ddd6c2;
-	background: linear-gradient(#34302a, #1f1c18);
-	border-radius: 3px;
-	box-shadow: 0 1px 0 #fff5, inset 0 1px 2px #000a, 0 0 0 1px #0006;
+	display: grid;
+	justify-self: start;
+	gap: 3px;
+	font-family: Orbitron, sans-serif;
+	font-weight: 900;
+	line-height: 1;
+	white-space: nowrap;
+}
+.line {
+	font-size: 10.5px;
+	letter-spacing: 0.02em;
+	color: #211d18;
+}
+.name {
+	font-size: 23px;
+	letter-spacing: 0.075em;
+	text-transform: uppercase;
+	color: #ffa722;
+	-webkit-text-stroke: 2.5px #211d18;
+	paint-order: stroke fill;
+}
+.right {
+	display: flex;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 15px;
 }
 .bank {
 	display: flex;
@@ -94,6 +116,7 @@ body {
 }
 .cap.amber { --c: #ff9d1e; }
 .cap.green { --c: #35d95e; }
+.cap.blue { --c: #3a9bff; }
 .cap.white { --c: #f4f8ff; }
 .cap.color { --c: linear-gradient(90deg, #f2483c 33%, #37c95a 33% 66%, #3f7df2 66%); }
 .dial {
@@ -152,13 +175,20 @@ body {
 	outline: 2px solid #1d6fd8;
 	outline-offset: 3px;
 }
-@media (max-width: 1080px) {
-	.chin { gap: 14px; }
-}
-@media (max-width: 860px) {
+/* Fewer knobs where they'd crowd the middle. All of them are in the screen's settings too. */
+@media (max-width: 1200px) {
 	.dial:nth-of-type(n + 6) { display: none; }
 }
-@media (max-width: 640px) {
-	.chin { padding: 0 30px 10px; }
+@media (max-width: 1000px) {
+	.dial:nth-of-type(n + 4) { display: none; }
+}
+@media (max-width: 800px) {
 	.dial { display: none; }
+}
+@media (max-width: 640px) {
+	.chin { padding: 0 22px 10px; gap: 8px; }
+	.line { font-size: 5.5px; }
+	.name { font-size: 11px; letter-spacing: 0.05em; -webkit-text-stroke-width: 1.8px; }
+	.bank { gap: 2px; }
+	.cap { width: 21px; }
 }

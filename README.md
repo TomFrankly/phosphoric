@@ -4,17 +4,23 @@ A Markdown editor inside a CRT. The curved glass, glow, scan lines and fading ph
 
 ![Phosphoric with a page open on an amber screen](docs/amber.jpg)
 
-| Green | Color |
+| Green snow | Deep blue |
 | --- | --- |
-| ![The command box on a green screen](docs/green.jpg) | ![A table and highlighted code on a color screen](docs/color.jpg) |
+| ![A green screen with static](docs/green.jpg) | ![A screen lit bright blue behind white text](docs/blue.jpg) |
+| **Color** | **Settings, with a city in the glass** |
+| ![The color tube](docs/color.jpg) | ![The settings over a green page, with city lights reflected](docs/settings.jpg) |
 
 ## What it does
 
 - **Editing:** a slash menu, a formatting bar, drag handles, tables, footnotes, code blocks, find and replace, undo, and Markdown shortcuts and paste.
 - **Pages:** kept as Markdown in your browser's storage. Clearing your browsing data deletes them, so copy out what you want to keep.
-- **The monitor:** amber, green, white and color phosphors, and knobs for brightness, glow, trail, scan lines, curve, room light and volume. It also switches off.
-- **Scrolling by line:** everything but pictures is a whole number of rows tall, so the page moves a row at a time, as a terminal's does. You can switch to smooth scrolling in Commands.
-- **Key sounds:** a clicky buckling-spring keyboard, synthesized as you type (`src/screen/keys.ts`). Off until you turn it on.
+- **The monitor:** amber, green, blue, white and color phosphors, and knobs for brightness, glow, trail, scan lines, curve, room light and volume. It also switches off.
+- **Effects:** a lit background, snow, jitter, flicker and a rolling band, each from none to too much.
+- **Reflections:** a window, blinds, office lights, a desk lamp, a city at night, or nothing.
+- **Looks:** seven presets to start from, such as Green snow and Deep blue.
+- **Typefaces:** DEC VT320 and VT220, IBM 3270, the IBM PC's VGA and MDA, Departure Mono and IBM Plex Mono, or any font installed on your computer. If that font has Powerline symbols, they work.
+- **Scrolling by line:** everything but pictures is a whole number of rows tall, so the page moves a row at a time, as a terminal's does. Smooth scrolling is a setting.
+- **Key sounds:** recordings of an IBM buckling-spring keyboard, Cherry MX Blue and Cherry MX Brown. Off until you turn them on.
 
 | Key | Does |
 | --- | --- |
@@ -24,6 +30,7 @@ A Markdown editor inside a CRT. The curved glass, glow, scan lines and fading ph
 | F4 | Markdown source |
 | F8 | Next phosphor |
 | F9 | Key sounds on or off |
+| F10 | Settings |
 
 On a Mac, hold `fn` for these, or click them at the bottom of the screen.
 

@@ -258,6 +258,7 @@ export class Painter implements Surface {
 		const ctx = this.#ctx
 		const { up } = this.#font(style)
 		const bold = Number(style.fontWeight) >= 600
+		const thin = style.fontFamily.startsWith('"Glass TTY')
 		const upper = style.textTransform === 'uppercase'
 		const size = px(style.fontSize)
 		ctx.globalAlpha = pass.alpha
@@ -270,6 +271,8 @@ export class Painter implements Surface {
 			ctx.fillText(text, x, y)
 			// A terminal makes bold by striking twice.
 			if (bold) ctx.fillText(text, x + Math.max(0.8, size * 0.035), y)
+			// The VT220's letters are drawn as separate scan lines, too thin for a glass that adds its own.
+			if (thin) ctx.fillText(text, x, y + size * 0.03)
 			if (pass.under || pass.through) {
 				const width = ctx.measureText(text.trimEnd()).width
 				const thick = Math.max(1, size * 0.055)
