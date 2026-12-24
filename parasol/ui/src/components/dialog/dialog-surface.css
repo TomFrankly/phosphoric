@@ -1,0 +1,360 @@
+/* Declare the layer order first. Vite can put this file's chunk ahead of the page's own CSS
+   (popup.html loads dialog-danger-*.css before popup-*.css), and a layer is ordered by where it
+   first appears, so without this `components` would sit below Tailwind's base reset and every
+   dialog lost its padding. Same order as src/styles/twglobal.css. */
+@layer properties, theme, base, components, utilities, flourish;
+
+/*
+ * Parasol UI: the kit Dialog and Sheet with look="surface". Every part carries
+ * data-parasol-surface; the Content also carries data-size (Dialog) or data-side (Sheet).
+ *
+ *   Surface   the shadcn card (--card / --card-foreground), the dialog elevation
+ *             (--parasol-elevation-dialog), a 12px corner, over the dialog scrim.
+ *   Sizes     --parasol-modal-* (packages/tokens/tokens/component/modal.json). They are layout px:
+ *             the layout box is the card at its UI scale (.parasol-popup-menu-scale), so a dialog
+ *             fits the popup at 90%, 100% and 125% without any screen-pixel maths.
+ *   Motion    one keyframe moves opacity, transform and box-shadow together on the motion
+ *             tokens, so the shadow rises with the dialog instead of popping in at the end
+ *             (the card-shadow pop of t079). Enter: --parasol-ease-enter; exit: --parasol-ease-exit.
+ *             A Dialog takes --parasol-duration-base, a Sheet --parasol-duration-slow.
+ *   Reduced   prefers-reduced-motion or data-parasol-motion="reduced": no travel, no scale, a crossfade on
+ *   motion    --parasol-duration-fade (the one step reduced motion keeps). motionMs=0 (the
+ *             Disable animations setting) turns it off.
+ */
+
+[data-slot][data-parasol-surface] {
+	--parasol-modal-radius: calc(var(--radius) + 4px); /* 12px */
+	/* The card's own corner, for a Sheet's edge and the scrim. */
+	--parasol-modal-edge-radius: 0.75rem;
+	--parasol-modal-shadow: var(--parasol-elevation-dialog);
+	/* The same four layers as --parasol-elevation-dialog with no alpha and a short reach, so the
+	   two interpolate layer by layer. */
+	--parasol-modal-shadow-from:
+		0 0 0 0 rgb(0 0 0 / 0), 0 1px 2px 0 rgb(0 0 0 / 0),
+		0 2px 4px -4px rgb(0 0 0 / 0), 0 4px 8px -12px rgb(0 0 0 / 0);
+	--parasol-modal-duration: var(--parasol-duration-base);
+	--parasol-modal-from-x: 0px;
+	--parasol-modal-from-y: 6px;
+	--parasol-modal-from-scale: 0.98;
+	--parasol-modal-from-opacity: 0;
+}
+
+:root:is(.parasol-side-panel, .parasol-dev-window, .parasol-writer)
+	[data-slot][data-parasol-surface] {
+	--parasol-modal-edge-radius: 0px;
+	--parasol-modal-radius: var(
+		--radius
+	); /* 8px: no rounder than the panel it sits in */
+}
+
+/* A Sheet slides in from its edge, a little slower; it doesn't fade or scale. */
+[data-slot='dialog-content'][data-parasol-surface][data-side] {
+	--parasol-modal-duration: var(--parasol-duration-slow);
+	--parasol-modal-from-scale: 1;
+	--parasol-modal-from-opacity: 1;
+}
+[data-slot='dialog-content'][data-parasol-surface][data-side='bottom'] {
+	--parasol-modal-from-y: 100%;
+}
+[data-slot='dialog-content'][data-parasol-surface][data-side='top'] {
+	--parasol-modal-from-y: -100%;
+}
+[data-slot='dialog-content'][data-parasol-surface][data-side='right'] {
+	--parasol-modal-from-x: 100%;
+	--parasol-modal-from-y: 0px;
+}
+[data-slot='dialog-content'][data-parasol-surface][data-side='left'] {
+	--parasol-modal-from-x: -100%;
+	--parasol-modal-from-y: 0px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	[data-slot][data-parasol-surface],
+	[data-slot='dialog-content'][data-parasol-surface][data-side] {
+		--parasol-modal-duration: var(--parasol-duration-fade);
+		--parasol-modal-from-x: 0px;
+		--parasol-modal-from-y: 0px;
+		--parasol-modal-from-scale: 1;
+		--parasol-modal-from-opacity: 0;
+	}
+}
+/* The same crossfade when the app asks for reduced motion (setMotion, rule 74). Without it the
+   tokens' 0ms duration-base and -slow cut the dialog in and out. */
+:root[data-parasol-motion='reduced'] [data-slot][data-parasol-surface],
+:root[data-parasol-motion='reduced'] [data-slot='dialog-content'][data-parasol-surface][data-side] {
+	--parasol-modal-duration: var(--parasol-duration-fade);
+	--parasol-modal-from-x: 0px;
+	--parasol-modal-from-y: 0px;
+	--parasol-modal-from-scale: 1;
+	--parasol-modal-from-opacity: 0;
+}
+
+@keyframes parasol-modal-in {
+	from {
+		opacity: var(--parasol-modal-from-opacity);
+		transform: translate(var(--parasol-modal-from-x), var(--parasol-modal-from-y))
+			scale(var(--parasol-modal-from-scale));
+		box-shadow: var(--parasol-modal-shadow-from);
+	}
+	to {
+		opacity: 1;
+		transform: none;
+		box-shadow: var(--parasol-modal-shadow);
+	}
+}
+@keyframes parasol-modal-out {
+	from {
+		opacity: 1;
+		transform: none;
+		box-shadow: var(--parasol-modal-shadow);
+	}
+	to {
+		opacity: var(--parasol-modal-from-opacity);
+		transform: translate(var(--parasol-modal-from-x), var(--parasol-modal-from-y))
+			scale(var(--parasol-modal-from-scale));
+		box-shadow: var(--parasol-modal-shadow-from);
+	}
+}
+@keyframes parasol-modal-scrim-in {
+	from {
+		opacity: 0;
+	}
+}
+@keyframes parasol-modal-scrim-out {
+	to {
+		opacity: 0;
+	}
+}
+
+/* The layout box: centred for a Dialog, against its edge for a Sheet. Outside the layer, and
+   three attributes deep, so it wins over dialog-card-content.svelte's own layout rule.
+   It ends above a native shell's keyboard (setKeyboardInset; 0 in a browser). */
+[data-slot='dialog-layout'][data-parasol-surface]:not([data-side]) {
+	padding: var(--parasol-modal-margin-y) var(--parasol-modal-gutter);
+	padding-bottom: calc(var(--parasol-modal-margin-y) + var(--parasol-keyboard-inset, 0px));
+}
+[data-slot='dialog-layout'][data-parasol-surface][data-side] {
+	padding: 0 0 var(--parasol-keyboard-inset, 0px);
+}
+/* A phone's lg dialog fills the window: no room kept round it (the sheet above), except under the
+   status bar or notch of an app that draws under it (viewport-fit=cover), so its title shows. */
+@media (max-width: 719.98px) {
+	[data-slot='dialog-layout'][data-parasol-surface]:has(> [data-size='lg']) {
+		padding: env(safe-area-inset-top, 0px) 0 var(--parasol-keyboard-inset, 0px);
+	}
+}
+[data-slot='dialog-layout'][data-parasol-surface][data-side='bottom'] {
+	align-items: flex-end;
+}
+[data-slot='dialog-layout'][data-parasol-surface][data-side='top'] {
+	align-items: flex-start;
+}
+[data-slot='dialog-layout'][data-parasol-surface][data-side='right'] {
+	justify-content: flex-end;
+	align-items: stretch;
+}
+[data-slot='dialog-layout'][data-parasol-surface][data-side='left'] {
+	justify-content: flex-start;
+	align-items: stretch;
+}
+
+@layer components {
+	/* Scrim: the card's box, on the card's corner. */
+	[data-slot='dialog-overlay'][data-parasol-surface] {
+		background-color: var(--color-parasol-dialog-scrim);
+		border-radius: var(--parasol-modal-edge-radius);
+		animation: parasol-modal-scrim-in var(--parasol-modal-duration)
+			var(--parasol-ease-standard) both;
+	}
+	[data-slot='dialog-overlay'][data-parasol-surface][data-state='closed'] {
+		animation-name: parasol-modal-scrim-out;
+		/* Leaving takes 70% of arriving (rule 61), like the menus. */
+		animation-duration: calc(var(--parasol-modal-duration) * 0.7);
+	}
+
+	[data-slot='dialog-content'][data-parasol-surface] {
+		position: relative;
+		display: flex;
+		flex-direction: column;
+		gap: var(--parasol-modal-gap);
+		min-width: 0;
+		min-height: 0;
+		max-width: 100%;
+		max-height: 100%;
+		overflow: hidden;
+		background-color: var(--card);
+		color: var(--card-foreground);
+		border-radius: var(--parasol-modal-radius);
+		box-shadow: var(--parasol-modal-shadow);
+		font-size: var(--parasol-type-body);
+		outline: none;
+		animation: parasol-modal-in var(--parasol-modal-duration) var(--parasol-ease-enter)
+			both;
+	}
+	[data-slot='dialog-content'][data-parasol-surface][data-state='closed'] {
+		animation-name: parasol-modal-out;
+		animation-duration: calc(var(--parasol-modal-duration) * 0.7);
+		animation-timing-function: var(--parasol-ease-exit);
+	}
+
+	/* Dialog sizes. */
+	[data-slot='dialog-content'][data-parasol-surface][data-size='sm'] {
+		width: var(--parasol-modal-width-sm);
+	}
+	[data-slot='dialog-content'][data-parasol-surface][data-size='md'] {
+		width: var(--parasol-modal-width-md);
+	}
+	/* lg fills the card; at desktop density (a full window) it stops at the modal's lg size. */
+	[data-slot='dialog-content'][data-parasol-surface][data-size='lg'] {
+		width: 100%;
+		height: 100%;
+		max-width: min(100%, var(--parasol-modal-width-lg));
+		max-height: min(100%, var(--parasol-modal-height-lg));
+	}
+
+	/* A phone (the viewport's phone size class, below 720px): an lg dialog is a full-height sheet,
+	   as a row's page is in Notion on a phone and a page sheet is on iOS. It fills the window, slides
+	   up from the bottom edge, and its Close is a 44px target under a finger (below). A centred
+	   352px card can't hold a page: its labels wrap mid-word and its body scrolls in a slot. */
+	@media (max-width: 719.98px) {
+		[data-slot='dialog-content'][data-parasol-surface][data-size='lg'] {
+			--parasol-modal-from-x: 0px;
+			--parasol-modal-from-y: 100%;
+			--parasol-modal-from-scale: 1;
+			--parasol-modal-from-opacity: 1;
+			--parasol-modal-duration: var(--parasol-duration-slow);
+			width: 100%;
+			height: 100%;
+			max-width: 100%;
+			max-height: 100%;
+			border-radius: var(--parasol-modal-edge-radius);
+		}
+	}
+
+	/* Sheet sides: the edge it comes from keeps the card's corner, the others round. */
+	[data-slot='dialog-content'][data-parasol-surface]:is(
+			[data-side='bottom'],
+			[data-side='top']
+		) {
+		width: 100%;
+		max-height: calc(100% - 3rem);
+	}
+	[data-slot='dialog-content'][data-parasol-surface][data-side='bottom'] {
+		border-radius: var(--parasol-modal-radius) var(--parasol-modal-radius)
+			var(--parasol-modal-edge-radius) var(--parasol-modal-edge-radius);
+	}
+	[data-slot='dialog-content'][data-parasol-surface][data-side='top'] {
+		border-radius: var(--parasol-modal-edge-radius) var(--parasol-modal-edge-radius)
+			var(--parasol-modal-radius) var(--parasol-modal-radius);
+	}
+	[data-slot='dialog-content'][data-parasol-surface]:is(
+			[data-side='right'],
+			[data-side='left']
+		) {
+		width: min(var(--parasol-modal-sheet-width), calc(100% - 3rem));
+		height: 100%;
+	}
+	[data-slot='dialog-content'][data-parasol-surface][data-side='right'] {
+		border-radius: var(--parasol-modal-radius) var(--parasol-modal-edge-radius)
+			var(--parasol-modal-edge-radius) var(--parasol-modal-radius);
+	}
+	[data-slot='dialog-content'][data-parasol-surface][data-side='left'] {
+		border-radius: var(--parasol-modal-edge-radius) var(--parasol-modal-radius)
+			var(--parasol-modal-radius) var(--parasol-modal-edge-radius);
+	}
+
+	/* Parts. The header and footer keep their place; the body scrolls between them. */
+	[data-slot='dialog-header'][data-parasol-surface] {
+		display: flex;
+		flex-direction: column;
+		flex-shrink: 0;
+		gap: calc(var(--spacing) * 1);
+		padding: var(--parasol-modal-padding) var(--parasol-modal-padding) 0;
+		/* Room for the close button. */
+		padding-inline-end: calc(var(--parasol-modal-padding) + 1.75rem);
+	}
+	[data-slot='dialog-title'][data-parasol-surface] {
+		margin: 0;
+		font-size: var(--parasol-type-title);
+		line-height: 1.25rem;
+		font-weight: 600;
+		color: var(--foreground);
+	}
+	[data-slot='dialog-description'][data-parasol-surface] {
+		margin: 0;
+		font-size: var(--parasol-type-body);
+		line-height: 1.5;
+		color: var(--muted-foreground);
+	}
+	[data-slot='dialog-body'][data-parasol-surface] {
+		flex: 1 1 auto;
+		min-height: 0;
+		overflow-y: auto;
+		overscroll-behavior: none;
+		/* 8px of room inside the scroller, given back with the margin, so a control's widened hit
+		   area (the kit Switch's after:-inset-y-2) and its focus ring don't make it scroll. */
+		--parasol-modal-body-slack: 0.5rem;
+		padding: var(--parasol-modal-body-slack) var(--parasol-modal-padding);
+		margin-block: calc(var(--parasol-modal-body-slack) * -1);
+	}
+	/* With no header, the body takes the top padding; with no footer, the bottom. */
+	[data-slot='dialog-body'][data-parasol-surface]:not(
+			[data-slot='dialog-header'] ~ *
+		) {
+		padding-top: calc(
+			var(--parasol-modal-padding) + var(--parasol-modal-body-slack)
+		);
+	}
+	[data-slot='dialog-body'][data-parasol-surface]:not(
+			:has(~ [data-slot='dialog-footer'])
+		) {
+		padding-bottom: calc(
+			var(--parasol-modal-padding) + var(--parasol-modal-body-slack)
+		);
+	}
+	/* inset: the body is a well, bordered like the kit Textarea, that scrolls inside itself (a
+	   log, error details, a long list). The card's padding sits around it, not in it. */
+	[data-slot='dialog-body'][data-parasol-surface][data-inset] {
+		margin: 0 var(--parasol-modal-padding);
+		padding: 0.5rem 0.625rem;
+		border: 1px solid var(--input);
+		border-radius: var(--radius-lg, var(--radius));
+		background: color-mix(in srgb, var(--muted) 45%, transparent);
+	}
+	[data-slot='dialog-body'][data-parasol-surface][data-inset]:not(
+			[data-slot='dialog-header'] ~ *
+		) {
+		margin-top: var(--parasol-modal-padding);
+		padding-top: 0.5rem;
+	}
+	[data-slot='dialog-body'][data-parasol-surface][data-inset]:not(
+			:has(~ [data-slot='dialog-footer'])
+		) {
+		margin-bottom: var(--parasol-modal-padding);
+		padding-bottom: 0.5rem;
+	}
+	[data-slot='dialog-footer'][data-parasol-surface] {
+		display: flex;
+		flex-shrink: 0;
+		flex-direction: row;
+		align-items: center;
+		justify-content: flex-end;
+		gap: calc(var(--spacing) * 2);
+		padding: 0 var(--parasol-modal-padding) var(--parasol-modal-padding);
+	}
+}
+
+/* Under a finger (pointer: coarse, whatever the window's width), the dialog's Close is a 44px
+   target in its corner, and the header keeps room for it. Outside the layer, so it wins over the
+   button's own size utilities. */
+@media (pointer: coarse) {
+	[data-slot='dialog-content'][data-parasol-surface] > [data-slot='dialog-close'] {
+		top: var(--parasol-space-1);
+		right: var(--parasol-space-1);
+		width: var(--parasol-touch-target);
+		height: var(--parasol-touch-target);
+	}
+	[data-slot='dialog-header'][data-parasol-surface] {
+		padding-inline-end: calc(var(--parasol-space-1) + var(--parasol-touch-target));
+	}
+}

@@ -1,0 +1,618 @@
+/* ============================================================================
+ * Look (design/gradient-gallery). Customizations a person applies on
+ * top of whichever theme is on, as attributes set by `applyLook` (@parasolui/ui/look) on <html>.
+ *
+ * A look on part of a page (an element with data-parasol-look or data-parasol-layout, which the
+ * shells inside it take in place of the page's) needs look-nested.css instead of this file: the
+ * app imports parasol-nested-looks.css in place of parasol.css. look-nested.css is these rules in
+ * `@scope`, generated from this file, so change a rule here and run `npm run looks`
+ * (scripts/nested-looks.mjs says what a rule here may look like).
+ *
+ * Every rule here starts from `:root`, with no `@scope`: WebKit finds an element's scope again for
+ * every rule it tries on it, on every element of the page. And a rule ends in a class, an attribute
+ * or an element, never in `:is(…)`: a browser files rules by that last part, and one that ends in
+ * `:is(…)` is tried on every element. List the selectors instead. (look.test.ts checks both.)
+ * The one exception is what sits beside a docked pane, an app's own element with nothing to name it by.
+ * `:root [data-parasol-tone]` has its `:root` for the weight, so a pane's own class can't undo it.
+ *
+ *   data-parasol-layout="float|inset|islands"    Floating: the main area is a card with a gap all round.
+ *                                            Inset: a gap at the top and start only; the card runs
+ *                                            on to the window's end and bottom edges.
+ *                                            Islands: the sidebar and the main area are each a card
+ *                                            on a frame darker than the sidebar, and a page docked
+ *                                            in the main area makes it two cards, the frame showing
+ *                                            through the gap between them. No lines between them.
+ *   data-parasol-tone-window|sidebar|main="pale|tinted|deep|darker"
+ *                                            A surface's tone: a fill from the theme's accent, with
+ *                                            its text worked out to stay readable (look-tones.css,
+ *                                            from look-contrast.ts). Any other pane opts in with
+ *                                            data-parasol-tone on itself. No attribute: the theme's own.
+ *   data-parasol-sidebar="window"                The sidebar has no fill: it sits on the window, with the
+ *                                            backdrop behind it and round the card (Slack's look).
+ *   data-parasol-effect-window|sidebar="dither|icons"
+ *                                            A dithered band rising from the bottom of that surface,
+ *                                            of dots or of small icons
+ *                                            (any pane: data-parasol-effect on itself).
+ *   data-parasol-pane-shadow="soft|lifted"       The card's shadow. No attribute: none.
+ *   data-parasol-edges="lit|rim"                 The card's edge: a lit top edge, or a rim in the
+ *                                            theme's accent and hues. No attribute: a hairline.
+ *                                            Drawn above everything in the card, so a page header,
+ *                                            a data view's bar and an open page all share it.
+ *   data-parasol-backdrop="soft|glow|mesh|aurora" A gradient on the window, from the theme's accent and
+ *   data-parasol-backdrop-strength="subtle|medium|bold"   two of its hues (pink, sky).
+ *   data-parasol-panels="tint|glass|frost"       Panels let the window through, blurred for Glass and
+ *   data-parasol-panels-on="sidebar|menus"       Frost; all panels without -on. Solid: no attribute.
+ *                                            Menus: menus, popovers, the command bar and dialogs.
+ *   data-parasol-grain="on"                      Fine noise on the window.
+ *
+ * Every setting is a named level (design rule 33). Text colours change only inside a toned surface,
+ * and only to the colours worked out for that tone and theme (rule 33's one exception). Text
+ * always sits on a panel: once any of this is on, the main area has its own fill, so the backdrop
+ * shows in the gaps and through see-through panels only. How strong a backdrop may be behind
+ * which panels is worked out per theme (look-contrast.ts → look-levels.ts), and applyLook never
+ * sets a stronger one. Glass blurs what is behind a panel, never its text, and falls back to Solid
+ * under prefers-reduced-transparency and in High contrast themes. Forced colours and print get
+ * none of it, and nothing moves. Without the attributes nothing here applies.
+ *
+ * Pane geometry is two tokens any pane reads: --parasol-pane-gap and --parasol-pane-radius (0 when flush).
+ * ========================================================================== */
+
+:root {
+	--parasol-pane-gap: 0px;
+	--parasol-pane-radius: 0px;
+	/* The window behind the panes: the sidebar's colour, so the sidebar sits on it as one surface. */
+	--parasol-look-window: var(--sidebar);
+	/* The card's edge, drawn inward on a layer over the card. */
+	--parasol-look-edge: inset 0 0 0 1px var(--border-subtle);
+}
+:root[data-parasol-layout='float'],
+:root[data-parasol-layout='inset'],
+:root[data-parasol-layout='islands'] {
+	--parasol-pane-gap: 0.5rem;
+	--parasol-pane-radius: var(--parasol-radius-12);
+}
+/* Islands' frame: the theme's island-frame colour, a step below both cards (lighter themes too),
+   unless the window has a tone of its own. */
+:root[data-parasol-layout='islands']:not([data-parasol-tone-window]) {
+	--parasol-look-window: var(--color-parasol-island-frame);
+}
+
+/* Shadows under the card. */
+:root[data-parasol-pane-shadow='soft'] {
+	--parasol-look-shadow: var(--parasol-elevation-card);
+}
+:root[data-parasol-pane-shadow='lifted'] {
+	--parasol-look-shadow: var(--parasol-elevation-popover);
+}
+
+/* Edges. */
+:root[data-parasol-edges='lit'] {
+	--parasol-look-edge: inset 0 1px 0 var(--parasol-edge-hi), inset 0 0 0 1px var(--border-subtle);
+}
+:root[data-parasol-edges='rim'] {
+	--parasol-look-edge: none;
+}
+
+/* Panel levels: how much of the panel's own colour stays, and the blur behind it. */
+:root[data-parasol-panels='tint'] {
+	--parasol-look-panel-keep: 90%;
+	--parasol-look-panel-filter: none;
+}
+:root[data-parasol-panels='glass'] {
+	--parasol-look-panel-keep: 82%;
+	--parasol-look-panel-filter: blur(18px) saturate(1.5);
+}
+:root[data-parasol-panels='frost'] {
+	--parasol-look-panel-keep: 68%;
+	--parasol-look-panel-filter: blur(34px) saturate(1.8);
+}
+/* Dark themes keep more of the panel: a dark panel over a light or busy page shows through far
+   more than a light one does, and its text loses contrast first. */
+:root.dark[data-parasol-panels='tint'] {
+	--parasol-look-panel-keep: 94%;
+}
+:root.dark[data-parasol-panels='glass'] {
+	--parasol-look-panel-keep: 88%;
+}
+:root.dark[data-parasol-panels='frost'] {
+	--parasol-look-panel-keep: 76%;
+}
+
+/* The dither's band: a 4 × 4 ordered (Bayer) pattern that fills in toward the bottom. The Icons
+   pattern is dissolved through it too. */
+:root {
+	--parasol-look-dither-mask: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%274%27 height=%27128%27 shape-rendering=%27crispEdges%27%3E%3Cdefs%3E%3Cpattern id=%27p0%27 width=%274%27 height=%274%27 patternUnits=%27userSpaceOnUse%27%3E%3Crect x=%270%27 y=%270%27 width=%271%27 height=%271%27/%3E%3C/pattern%3E%3Cpattern id=%27p1%27 width=%274%27 height=%274%27 patternUnits=%27userSpaceOnUse%27%3E%3Crect x=%270%27 y=%270%27 width=%271%27 height=%271%27/%3E%3Crect x=%272%27 y=%272%27 width=%271%27 height=%271%27/%3E%3C/pattern%3E%3Cpattern id=%27p2%27 width=%274%27 height=%274%27 patternUnits=%27userSpaceOnUse%27%3E%3Crect x=%270%27 y=%270%27 width=%271%27 height=%271%27/%3E%3Crect x=%272%27 y=%270%27 width=%271%27 height=%271%27/%3E%3Crect x=%272%27 y=%272%27 width=%271%27 height=%271%27/%3E%3C/pattern%3E%3Cpattern id=%27p3%27 width=%274%27 height=%274%27 patternUnits=%27userSpaceOnUse%27%3E%3Crect x=%270%27 y=%270%27 width=%271%27 height=%271%27/%3E%3Crect x=%272%27 y=%270%27 width=%271%27 height=%271%27/%3E%3Crect x=%270%27 y=%272%27 width=%271%27 height=%271%27/%3E%3Crect x=%272%27 y=%272%27 width=%271%27 height=%271%27/%3E%3C/pattern%3E%3Cpattern id=%27p4%27 width=%274%27 height=%274%27 patternUnits=%27userSpaceOnUse%27%3E%3Crect x=%270%27 y=%270%27 width=%271%27 height=%271%27/%3E%3Crect x=%272%27 y=%270%27 width=%271%27 height=%271%27/%3E%3Crect x=%271%27 y=%271%27 width=%271%27 height=%271%27/%3E%3Crect x=%270%27 y=%272%27 width=%271%27 height=%271%27/%3E%3Crect x=%272%27 y=%272%27 width=%271%27 height=%271%27/%3E%3C/pattern%3E%3Cpattern id=%27p5%27 width=%274%27 height=%274%27 patternUnits=%27userSpaceOnUse%27%3E%3Crect x=%270%27 y=%270%27 width=%271%27 height=%271%27/%3E%3Crect x=%272%27 y=%270%27 width=%271%27 height=%271%27/%3E%3Crect x=%271%27 y=%271%27 width=%271%27 height=%271%27/%3E%3Crect x=%270%27 y=%272%27 width=%271%27 height=%271%27/%3E%3Crect x=%272%27 y=%272%27 width=%271%27 height=%271%27/%3E%3Crect x=%273%27 y=%273%27 width=%271%27 height=%271%27/%3E%3C/pattern%3E%3Cpattern id=%27p6%27 width=%274%27 height=%274%27 patternUnits=%27userSpaceOnUse%27%3E%3Crect x=%270%27 y=%270%27 width=%271%27 height=%271%27/%3E%3Crect x=%272%27 y=%270%27 width=%271%27 height=%271%27/%3E%3Crect x=%271%27 y=%271%27 width=%271%27 height=%271%27/%3E%3Crect x=%273%27 y=%271%27 width=%271%27 height=%271%27/%3E%3Crect x=%270%27 y=%272%27 width=%271%27 height=%271%27/%3E%3Crect x=%272%27 y=%272%27 width=%271%27 height=%271%27/%3E%3Crect x=%273%27 y=%273%27 width=%271%27 height=%271%27/%3E%3C/pattern%3E%3Cpattern id=%27p7%27 width=%274%27 height=%274%27 patternUnits=%27userSpaceOnUse%27%3E%3Crect x=%270%27 y=%270%27 width=%271%27 height=%271%27/%3E%3Crect x=%272%27 y=%270%27 width=%271%27 height=%271%27/%3E%3Crect x=%271%27 y=%271%27 width=%271%27 height=%271%27/%3E%3Crect x=%273%27 y=%271%27 width=%271%27 height=%271%27/%3E%3Crect x=%270%27 y=%272%27 width=%271%27 height=%271%27/%3E%3Crect x=%272%27 y=%272%27 width=%271%27 height=%271%27/%3E%3Crect x=%271%27 y=%273%27 width=%271%27 height=%271%27/%3E%3Crect x=%273%27 y=%273%27 width=%271%27 height=%271%27/%3E%3C/pattern%3E%3Cpattern id=%27p8%27 width=%274%27 height=%274%27 patternUnits=%27userSpaceOnUse%27%3E%3Crect x=%270%27 y=%270%27 width=%271%27 height=%271%27/%3E%3Crect x=%271%27 y=%270%27 width=%271%27 height=%271%27/%3E%3Crect x=%272%27 y=%270%27 width=%271%27 height=%271%27/%3E%3Crect x=%271%27 y=%271%27 width=%271%27 height=%271%27/%3E%3Crect x=%273%27 y=%271%27 width=%271%27 height=%271%27/%3E%3Crect x=%270%27 y=%272%27 width=%271%27 height=%271%27/%3E%3Crect x=%272%27 y=%272%27 width=%271%27 height=%271%27/%3E%3Crect x=%271%27 y=%273%27 width=%271%27 height=%271%27/%3E%3Crect x=%273%27 y=%273%27 width=%271%27 height=%271%27/%3E%3C/pattern%3E%3Cpattern id=%27p9%27 width=%274%27 height=%274%27 patternUnits=%27userSpaceOnUse%27%3E%3Crect x=%270%27 y=%270%27 width=%271%27 height=%271%27/%3E%3Crect x=%271%27 y=%270%27 width=%271%27 height=%271%27/%3E%3Crect x=%272%27 y=%270%27 width=%271%27 height=%271%27/%3E%3Crect x=%271%27 y=%271%27 width=%271%27 height=%271%27/%3E%3Crect x=%273%27 y=%271%27 width=%271%27 height=%271%27/%3E%3Crect x=%270%27 y=%272%27 width=%271%27 height=%271%27/%3E%3Crect x=%272%27 y=%272%27 width=%271%27 height=%271%27/%3E%3Crect x=%273%27 y=%272%27 width=%271%27 height=%271%27/%3E%3Crect x=%271%27 y=%273%27 width=%271%27 height=%271%27/%3E%3Crect x=%273%27 y=%273%27 width=%271%27 height=%271%27/%3E%3C/pattern%3E%3Cpattern id=%27p10%27 width=%274%27 height=%274%27 patternUnits=%27userSpaceOnUse%27%3E%3Crect x=%270%27 y=%270%27 width=%271%27 height=%271%27/%3E%3Crect x=%271%27 y=%270%27 width=%271%27 height=%271%27/%3E%3Crect x=%272%27 y=%270%27 width=%271%27 height=%271%27/%3E%3Crect x=%273%27 y=%270%27 width=%271%27 height=%271%27/%3E%3Crect x=%271%27 y=%271%27 width=%271%27 height=%271%27/%3E%3Crect x=%273%27 y=%271%27 width=%271%27 height=%271%27/%3E%3Crect x=%270%27 y=%272%27 width=%271%27 height=%271%27/%3E%3Crect x=%272%27 y=%272%27 width=%271%27 height=%271%27/%3E%3Crect x=%273%27 y=%272%27 width=%271%27 height=%271%27/%3E%3Crect x=%271%27 y=%273%27 width=%271%27 height=%271%27/%3E%3Crect x=%273%27 y=%273%27 width=%271%27 height=%271%27/%3E%3C/pattern%3E%3Cpattern id=%27p11%27 width=%274%27 height=%274%27 patternUnits=%27userSpaceOnUse%27%3E%3Crect x=%270%27 y=%270%27 width=%271%27 height=%271%27/%3E%3Crect x=%271%27 y=%270%27 width=%271%27 height=%271%27/%3E%3Crect x=%272%27 y=%270%27 width=%271%27 height=%271%27/%3E%3Crect x=%273%27 y=%270%27 width=%271%27 height=%271%27/%3E%3Crect x=%271%27 y=%271%27 width=%271%27 height=%271%27/%3E%3Crect x=%273%27 y=%271%27 width=%271%27 height=%271%27/%3E%3Crect x=%270%27 y=%272%27 width=%271%27 height=%271%27/%3E%3Crect x=%271%27 y=%272%27 width=%271%27 height=%271%27/%3E%3Crect x=%272%27 y=%272%27 width=%271%27 height=%271%27/%3E%3Crect x=%273%27 y=%272%27 width=%271%27 height=%271%27/%3E%3Crect x=%271%27 y=%273%27 width=%271%27 height=%271%27/%3E%3Crect x=%273%27 y=%273%27 width=%271%27 height=%271%27/%3E%3C/pattern%3E%3Cpattern id=%27p12%27 width=%274%27 height=%274%27 patternUnits=%27userSpaceOnUse%27%3E%3Crect x=%270%27 y=%270%27 width=%271%27 height=%271%27/%3E%3Crect x=%271%27 y=%270%27 width=%271%27 height=%271%27/%3E%3Crect x=%272%27 y=%270%27 width=%271%27 height=%271%27/%3E%3Crect x=%273%27 y=%270%27 width=%271%27 height=%271%27/%3E%3Crect x=%270%27 y=%271%27 width=%271%27 height=%271%27/%3E%3Crect x=%271%27 y=%271%27 width=%271%27 height=%271%27/%3E%3Crect x=%273%27 y=%271%27 width=%271%27 height=%271%27/%3E%3Crect x=%270%27 y=%272%27 width=%271%27 height=%271%27/%3E%3Crect x=%271%27 y=%272%27 width=%271%27 height=%271%27/%3E%3Crect x=%272%27 y=%272%27 width=%271%27 height=%271%27/%3E%3Crect x=%273%27 y=%272%27 width=%271%27 height=%271%27/%3E%3Crect x=%271%27 y=%273%27 width=%271%27 height=%271%27/%3E%3Crect x=%273%27 y=%273%27 width=%271%27 height=%271%27/%3E%3C/pattern%3E%3Cpattern id=%27p13%27 width=%274%27 height=%274%27 patternUnits=%27userSpaceOnUse%27%3E%3Crect x=%270%27 y=%270%27 width=%271%27 height=%271%27/%3E%3Crect x=%271%27 y=%270%27 width=%271%27 height=%271%27/%3E%3Crect x=%272%27 y=%270%27 width=%271%27 height=%271%27/%3E%3Crect x=%273%27 y=%270%27 width=%271%27 height=%271%27/%3E%3Crect x=%270%27 y=%271%27 width=%271%27 height=%271%27/%3E%3Crect x=%271%27 y=%271%27 width=%271%27 height=%271%27/%3E%3Crect x=%273%27 y=%271%27 width=%271%27 height=%271%27/%3E%3Crect x=%270%27 y=%272%27 width=%271%27 height=%271%27/%3E%3Crect x=%271%27 y=%272%27 width=%271%27 height=%271%27/%3E%3Crect x=%272%27 y=%272%27 width=%271%27 height=%271%27/%3E%3Crect x=%273%27 y=%272%27 width=%271%27 height=%271%27/%3E%3Crect x=%271%27 y=%273%27 width=%271%27 height=%271%27/%3E%3Crect x=%272%27 y=%273%27 width=%271%27 height=%271%27/%3E%3Crect x=%273%27 y=%273%27 width=%271%27 height=%271%27/%3E%3C/pattern%3E%3Cpattern id=%27p14%27 width=%274%27 height=%274%27 patternUnits=%27userSpaceOnUse%27%3E%3Crect x=%270%27 y=%270%27 width=%271%27 height=%271%27/%3E%3Crect x=%271%27 y=%270%27 width=%271%27 height=%271%27/%3E%3Crect x=%272%27 y=%270%27 width=%271%27 height=%271%27/%3E%3Crect x=%273%27 y=%270%27 width=%271%27 height=%271%27/%3E%3Crect x=%270%27 y=%271%27 width=%271%27 height=%271%27/%3E%3Crect x=%271%27 y=%271%27 width=%271%27 height=%271%27/%3E%3Crect x=%272%27 y=%271%27 width=%271%27 height=%271%27/%3E%3Crect x=%273%27 y=%271%27 width=%271%27 height=%271%27/%3E%3Crect x=%270%27 y=%272%27 width=%271%27 height=%271%27/%3E%3Crect x=%271%27 y=%272%27 width=%271%27 height=%271%27/%3E%3Crect x=%272%27 y=%272%27 width=%271%27 height=%271%27/%3E%3Crect x=%273%27 y=%272%27 width=%271%27 height=%271%27/%3E%3Crect x=%271%27 y=%273%27 width=%271%27 height=%271%27/%3E%3Crect x=%272%27 y=%273%27 width=%271%27 height=%271%27/%3E%3Crect x=%273%27 y=%273%27 width=%271%27 height=%271%27/%3E%3C/pattern%3E%3Cpattern id=%27p15%27 width=%274%27 height=%274%27 patternUnits=%27userSpaceOnUse%27%3E%3Crect x=%270%27 y=%270%27 width=%271%27 height=%271%27/%3E%3Crect x=%271%27 y=%270%27 width=%271%27 height=%271%27/%3E%3Crect x=%272%27 y=%270%27 width=%271%27 height=%271%27/%3E%3Crect x=%273%27 y=%270%27 width=%271%27 height=%271%27/%3E%3Crect x=%270%27 y=%271%27 width=%271%27 height=%271%27/%3E%3Crect x=%271%27 y=%271%27 width=%271%27 height=%271%27/%3E%3Crect x=%272%27 y=%271%27 width=%271%27 height=%271%27/%3E%3Crect x=%273%27 y=%271%27 width=%271%27 height=%271%27/%3E%3Crect x=%270%27 y=%272%27 width=%271%27 height=%271%27/%3E%3Crect x=%271%27 y=%272%27 width=%271%27 height=%271%27/%3E%3Crect x=%272%27 y=%272%27 width=%271%27 height=%271%27/%3E%3Crect x=%273%27 y=%272%27 width=%271%27 height=%271%27/%3E%3Crect x=%270%27 y=%273%27 width=%271%27 height=%271%27/%3E%3Crect x=%271%27 y=%273%27 width=%271%27 height=%271%27/%3E%3Crect x=%272%27 y=%273%27 width=%271%27 height=%271%27/%3E%3Crect x=%273%27 y=%273%27 width=%271%27 height=%271%27/%3E%3C/pattern%3E%3C/defs%3E%3Crect y=%270%27 width=%274%27 height=%278%27 fill=%27url(%23p0)%27/%3E%3Crect y=%278%27 width=%274%27 height=%278%27 fill=%27url(%23p1)%27/%3E%3Crect y=%2716%27 width=%274%27 height=%278%27 fill=%27url(%23p2)%27/%3E%3Crect y=%2724%27 width=%274%27 height=%278%27 fill=%27url(%23p3)%27/%3E%3Crect y=%2732%27 width=%274%27 height=%278%27 fill=%27url(%23p4)%27/%3E%3Crect y=%2740%27 width=%274%27 height=%278%27 fill=%27url(%23p5)%27/%3E%3Crect y=%2748%27 width=%274%27 height=%278%27 fill=%27url(%23p6)%27/%3E%3Crect y=%2756%27 width=%274%27 height=%278%27 fill=%27url(%23p7)%27/%3E%3Crect y=%2764%27 width=%274%27 height=%278%27 fill=%27url(%23p8)%27/%3E%3Crect y=%2772%27 width=%274%27 height=%278%27 fill=%27url(%23p9)%27/%3E%3Crect y=%2780%27 width=%274%27 height=%278%27 fill=%27url(%23p10)%27/%3E%3Crect y=%2788%27 width=%274%27 height=%278%27 fill=%27url(%23p11)%27/%3E%3Crect y=%2796%27 width=%274%27 height=%278%27 fill=%27url(%23p12)%27/%3E%3Crect y=%27104%27 width=%274%27 height=%278%27 fill=%27url(%23p13)%27/%3E%3Crect y=%27112%27 width=%274%27 height=%278%27 fill=%27url(%23p14)%27/%3E%3Crect y=%27120%27 width=%274%27 height=%278%27 fill=%27url(%23p15)%27/%3E%3C/svg%3E");
+}
+
+/* Backdrop strength: each colour's peak alpha over the window. */
+:root[data-parasol-backdrop-strength='subtle'] {
+	--parasol-look-strength: 12%;
+	--parasol-look-dither: 18%;
+	--parasol-look-icons: 8%;
+}
+:root[data-parasol-backdrop-strength='medium'] {
+	--parasol-look-strength: 24%;
+	--parasol-look-dither: 30%;
+	--parasol-look-icons: 12%;
+}
+:root[data-parasol-backdrop-strength='bold'] {
+	--parasol-look-strength: 42%;
+	--parasol-look-dither: 42%;
+	--parasol-look-icons: 18%;
+}
+:root[data-parasol-backdrop-strength] {
+	--parasol-look-c1: color-mix(in srgb, var(--primary) var(--parasol-look-strength, 12%), transparent);
+	--parasol-look-c2: color-mix(in srgb, var(--parasol-hue-pink) var(--parasol-look-strength, 12%), transparent);
+	--parasol-look-c3: color-mix(in srgb, var(--parasol-hue-sky) var(--parasol-look-strength, 12%), transparent);
+}
+/* Each colour fades out before it meets another, so their alphas barely add up (OVERLAP in
+   look-contrast.ts allows for what they do). */
+:root[data-parasol-backdrop='soft'],
+:root[data-parasol-backdrop='soft'] .parasol-desktop-shell,
+:root[data-parasol-backdrop='soft'] .parasol-sidebar,
+:root[data-parasol-backdrop='soft'] [data-parasol-tone] {
+	--parasol-look-backdrop: linear-gradient(160deg, var(--parasol-look-c1), transparent 55%), linear-gradient(340deg, var(--parasol-look-c3), transparent 55%);
+}
+:root[data-parasol-backdrop='glow'],
+:root[data-parasol-backdrop='glow'] .parasol-desktop-shell,
+:root[data-parasol-backdrop='glow'] .parasol-sidebar,
+:root[data-parasol-backdrop='glow'] [data-parasol-tone] {
+	--parasol-look-backdrop: radial-gradient(120% 70% at 50% 0%, var(--parasol-look-c1), transparent 70%);
+}
+:root[data-parasol-backdrop='mesh'],
+:root[data-parasol-backdrop='mesh'] .parasol-desktop-shell,
+:root[data-parasol-backdrop='mesh'] .parasol-sidebar,
+:root[data-parasol-backdrop='mesh'] [data-parasol-tone] {
+	--parasol-look-backdrop:
+		radial-gradient(60% 60% at 0% 0%, var(--parasol-look-c1), transparent), radial-gradient(55% 60% at 100% 10%, var(--parasol-look-c2), transparent),
+		radial-gradient(70% 55% at 60% 100%, var(--parasol-look-c3), transparent);
+}
+:root[data-parasol-backdrop='aurora'],
+:root[data-parasol-backdrop='aurora'] .parasol-desktop-shell,
+:root[data-parasol-backdrop='aurora'] .parasol-sidebar,
+:root[data-parasol-backdrop='aurora'] [data-parasol-tone] {
+	--parasol-look-backdrop:
+		radial-gradient(55% 45% at 18% 12%, var(--parasol-look-c1), transparent 70%), radial-gradient(45% 50% at 80% 35%, var(--parasol-look-c2), transparent 70%),
+		radial-gradient(60% 40% at 40% 92%, var(--parasol-look-c3), transparent 70%);
+}
+/* ---- Tones ------------------------------------------------------------------------------------
+   Each tone's colours per theme are in look-tones.css. A surface wearing a tone picks them up as
+   --parasol-t-*; the window takes only the fill (no text sits on the window itself). */
+:root[data-parasol-tone-window='pale'] {
+	--parasol-look-window: var(--parasol-tone-pale-bg);
+}
+:root[data-parasol-tone-window='tinted'] {
+	--parasol-look-window: var(--parasol-tone-tinted-bg);
+}
+:root[data-parasol-tone-window='deep'] {
+	--parasol-look-window: var(--parasol-tone-deep-bg);
+}
+:root[data-parasol-tone-window='darker'] {
+	--parasol-look-window: var(--parasol-tone-darker-bg);
+}
+:root[data-parasol-tone-window='pale'] .parasol-desktop-shell,
+:root[data-parasol-tone-sidebar='pale'] .parasol-desktop-shell > .parasol-sidebar,
+:root[data-parasol-tone-main='pale'] .parasol-desktop-main,
+:root[data-parasol-tone-main='pale'] [data-slot='dialog-content'],
+:root [data-parasol-tone='pale'] {
+	--parasol-t-bg: var(--parasol-tone-pale-bg);
+	--parasol-t-fg: var(--parasol-tone-pale-fg);
+	--parasol-t-muted: var(--parasol-tone-pale-muted);
+	--parasol-t-subtle: var(--parasol-tone-pale-subtle);
+	--parasol-t-c1: var(--parasol-tone-pale-c1);
+	--parasol-t-c2: var(--parasol-tone-pale-c2);
+	--parasol-t-c3: var(--parasol-tone-pale-c3);
+}
+:root[data-parasol-tone-window='tinted'] .parasol-desktop-shell,
+:root[data-parasol-tone-sidebar='tinted'] .parasol-desktop-shell > .parasol-sidebar,
+:root [data-parasol-tone='tinted'] {
+	--parasol-t-bg: var(--parasol-tone-tinted-bg);
+	--parasol-t-fg: var(--parasol-tone-tinted-fg);
+	--parasol-t-muted: var(--parasol-tone-tinted-muted);
+	--parasol-t-subtle: var(--parasol-tone-tinted-subtle);
+	--parasol-t-c1: var(--parasol-tone-tinted-c1);
+	--parasol-t-c2: var(--parasol-tone-tinted-c2);
+	--parasol-t-c3: var(--parasol-tone-tinted-c3);
+}
+:root[data-parasol-tone-window='deep'] .parasol-desktop-shell,
+:root[data-parasol-tone-sidebar='deep'] .parasol-desktop-shell > .parasol-sidebar,
+:root [data-parasol-tone='deep'] {
+	--parasol-t-bg: var(--parasol-tone-deep-bg);
+	--parasol-t-fg: var(--parasol-tone-deep-fg);
+	--parasol-t-muted: var(--parasol-tone-deep-muted);
+	--parasol-t-subtle: var(--parasol-tone-deep-subtle);
+	--parasol-t-c1: var(--parasol-tone-deep-c1);
+	--parasol-t-c2: var(--parasol-tone-deep-c2);
+	--parasol-t-c3: var(--parasol-tone-deep-c3);
+}
+:root[data-parasol-tone-window='darker'] .parasol-desktop-shell,
+:root[data-parasol-tone-sidebar='darker'] .parasol-desktop-shell > .parasol-sidebar,
+:root [data-parasol-tone='darker'] {
+	--parasol-t-bg: var(--parasol-tone-darker-bg);
+	--parasol-t-fg: var(--parasol-tone-darker-fg);
+	--parasol-t-muted: var(--parasol-tone-darker-muted);
+	--parasol-t-subtle: var(--parasol-tone-darker-subtle);
+	--parasol-t-c1: var(--parasol-tone-darker-c1);
+	--parasol-t-c2: var(--parasol-tone-darker-c2);
+	--parasol-t-c3: var(--parasol-tone-darker-c3);
+}
+/* On a toned surface the backdrop's colours are its hues at the tone's lightness (relight in
+   look-contrast.ts), so the gradient never lightens or darkens what's under its text. */
+:root[data-parasol-backdrop-strength][data-parasol-tone-window] .parasol-desktop-shell,
+:root[data-parasol-backdrop-strength][data-parasol-tone-sidebar] .parasol-desktop-shell > .parasol-sidebar,
+:root[data-parasol-backdrop-strength] [data-parasol-tone]:not([data-parasol-tone='theme']) {
+	--parasol-look-c1: color-mix(in srgb, var(--parasol-t-c1) var(--parasol-look-strength, 12%), transparent);
+	--parasol-look-c2: color-mix(in srgb, var(--parasol-t-c2) var(--parasol-look-strength, 12%), transparent);
+	--parasol-look-c3: color-mix(in srgb, var(--parasol-t-c3) var(--parasol-look-strength, 12%), transparent);
+}
+
+/* Grain at 7%: solid panels cover it, and a see-through one lets a trace through, too little to
+   move text contrast. Static (rule 33). */
+:root[data-parasol-grain='on'] {
+	--parasol-look-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+@media screen and (forced-colors: none) {
+	/* ---- The window, and the main area's own fill ------------------------------------------- */
+	:root:is([data-parasol-layout], [data-parasol-backdrop], [data-parasol-grain], [data-parasol-sidebar], [data-parasol-tone-window], [data-parasol-tone-sidebar], [data-parasol-tone-main], [data-parasol-effect-window], [data-parasol-effect-sidebar]) .parasol-desktop-shell {
+		background-color: var(--parasol-look-window);
+		background-image: var(--parasol-look-grain, none), var(--parasol-look-backdrop, none);
+		/* One size per layer: the grain tile, then up to three backdrop gradients (sizes cycle, so
+		   leaving these out would tile the third gradient at the grain's size). */
+		background-size:
+			160px 160px,
+			100% 100%,
+			100% 100%,
+			100% 100%;
+	}
+	:root:is([data-parasol-layout], [data-parasol-backdrop], [data-parasol-grain], [data-parasol-sidebar], [data-parasol-tone-window], [data-parasol-tone-sidebar], [data-parasol-tone-main], [data-parasol-effect-window], [data-parasol-effect-sidebar]) .parasol-desktop-main {
+		background-color: var(--background);
+	}
+
+	/* ---- Floating and Inset: the main area is a card ---------------------------------------- */
+	:root:is([data-parasol-layout='float'], [data-parasol-layout='inset'], [data-parasol-layout='islands']) .parasol-desktop-main {
+		border-radius: var(--parasol-pane-radius);
+		box-shadow: var(--parasol-look-shadow, none);
+		overflow: clip;
+	}
+	:root:is([data-parasol-layout='float'], [data-parasol-layout='islands']) .parasol-desktop-main {
+		margin: var(--parasol-pane-gap);
+	}
+	:root[data-parasol-layout='inset'] .parasol-desktop-main {
+		margin: var(--parasol-pane-gap) 0 0;
+		margin-inline-start: var(--parasol-pane-gap);
+		border-start-end-radius: 0;
+		border-end-start-radius: 0;
+		border-end-end-radius: 0;
+	}
+	/* The sidebar sits on the window: the card's gap is its edge, so it draws no line, and the
+	   card's margin on that side is the sidebar's own padding. Any sibling may sit between them
+	   (the resize drag's shield), so `~`; the copy drawn while it collapses isn't the sidebar. */
+	:root:is([data-parasol-layout='float'], [data-parasol-layout='inset']) .parasol-desktop-shell > .parasol-sidebar {
+		box-shadow: none;
+	}
+	:root:is([data-parasol-layout='float'], [data-parasol-layout='inset']) .parasol-desktop-shell > .parasol-sidebar:not([data-mode='hidden'], [data-sidebar-ghost]) ~ .parasol-desktop-main {
+		margin-inline-start: 0;
+	}
+	/* The card starts the gap down, so the sidebar does too: its header and the card's share one
+	   center line, as Islands' cards do (Arc's, Linear's). */
+	:root:is([data-parasol-layout='float'], [data-parasol-layout='inset']) .parasol-desktop-shell:not([data-stack]) > .parasol-sidebar:not([data-mode='hidden']) {
+		padding-block-start: var(--parasol-pane-gap);
+	}
+
+	/* ---- Islands: the sidebar is a card too, and a docked page is split off by a seam --------- */
+	/* The sidebar keeps its fill and sits on the frame as a card, the main area's gap beside it. */
+	:root[data-parasol-layout='islands'] .parasol-desktop-shell > .parasol-sidebar:not([data-mode='hidden']) {
+		margin: var(--parasol-pane-gap) 0 var(--parasol-pane-gap) var(--parasol-pane-gap);
+		border-radius: var(--parasol-pane-radius);
+		box-shadow: var(--parasol-look-edge);
+		overflow: clip;
+	}
+	:root[data-parasol-layout='islands'][data-parasol-edges='rim'] .parasol-desktop-shell > .parasol-sidebar:not([data-mode='hidden']) {
+		box-shadow: none;
+	}
+	/* A pane docked in the main area (an open page beside its list): the main area is no card of
+	   its own then. Each pane of its row is a card (the docked pane, and what sits beside it), and
+	   the gaps between them are holes onto the window, its fill, backdrop and pattern as round the
+	   cards, so they float on one surface. A pane docked in a docked pane (a details pane beside a
+	   conversation) splits that card the same way. A pane over the main area (floating) or
+	   filling its row (full page) splits nothing. A docked pane is `data-docked` and its row
+	   `data-parasol-dock-row` (DockPane): a `:has(> …)` here, mid-selector, made Chromium restyle
+	   the whole shell on any attribute change inside it. */
+	:root[data-parasol-layout='islands'] .parasol-desktop-main:has(.parasol-dock[data-docked]),
+	:root[data-parasol-layout='islands'] .parasol-desktop-main :is([data-parasol-dock-row] > :not(.parasol-dock), [data-parasol-dock-row] > .parasol-dock[data-docked] > .parasol-dock-clip > .parasol-dock-body):has(.parasol-dock[data-docked]) {
+		background-color: transparent;
+		box-shadow: none;
+	}
+	:root[data-parasol-layout='islands'] .parasol-desktop-main:has(.parasol-dock[data-docked])::after,
+	:root[data-parasol-layout='islands'] .parasol-desktop-main :is([data-parasol-dock-row] > :not(.parasol-dock), [data-parasol-dock-row] > .parasol-dock[data-docked] > .parasol-dock-clip > .parasol-dock-body):has(.parasol-dock[data-docked])::after {
+		content: none;
+	}
+	/* The cards: the main area's fill and corners, and its edge on a layer above the content. */
+	:root[data-parasol-layout='islands'] .parasol-desktop-main :is([data-parasol-dock-row] > :not(.parasol-dock), [data-parasol-dock-row] > .parasol-dock[data-docked] > .parasol-dock-clip > .parasol-dock-body) {
+		position: relative;
+		background-color: var(--background);
+		border-radius: var(--parasol-pane-radius);
+		overflow: clip;
+	}
+	:root[data-parasol-layout='islands'] .parasol-desktop-main :is([data-parasol-dock-row] > :not(.parasol-dock), [data-parasol-dock-row] > .parasol-dock[data-docked] > .parasol-dock-clip > .parasol-dock-body)::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		z-index: 10;
+		border-radius: var(--parasol-pane-radius);
+		box-shadow: var(--parasol-look-edge);
+		pointer-events: none;
+	}
+	:root[data-parasol-layout='islands'][data-parasol-edges='rim'] .parasol-desktop-main :is([data-parasol-dock-row] > :not(.parasol-dock), [data-parasol-dock-row] > .parasol-dock[data-docked] > .parasol-dock-clip > .parasol-dock-body)::after {
+		padding: 1px;
+		background: linear-gradient(135deg, var(--primary), var(--parasol-hue-pink) 50%, var(--parasol-hue-sky));
+		mask:
+			linear-gradient(#000 0 0) content-box exclude,
+			linear-gradient(#000 0 0);
+		opacity: 0.7;
+	}
+	/* The docked pane's line becomes the gap: a clear border as wide as the gap, its fill inside it.
+	   On the gap's side the corner's horizontal radius takes the border's width, so the fill's
+	   corner (the padding edge's) is round. */
+	:root[data-parasol-layout='islands'] .parasol-desktop-main .parasol-dock[data-docked] > .parasol-dock-clip > .parasol-dock-body {
+		--s: var(--parasol-pane-gap);
+		--r: var(--parasol-pane-radius);
+		background-clip: padding-box;
+	}
+	:root[data-parasol-layout='islands'] .parasol-desktop-main .parasol-dock[data-side='end'][data-docked] > .parasol-dock-clip > .parasol-dock-body {
+		border-inline-start: var(--s) solid transparent;
+		border-start-start-radius: calc(var(--r) + var(--s)) var(--r);
+		border-end-start-radius: calc(var(--r) + var(--s)) var(--r);
+	}
+	:root[data-parasol-layout='islands'] .parasol-desktop-main .parasol-dock[data-side='start'][data-docked] > .parasol-dock-clip > .parasol-dock-body {
+		border-inline-end: var(--s) solid transparent;
+		border-start-end-radius: calc(var(--r) + var(--s)) var(--r);
+		border-end-end-radius: calc(var(--r) + var(--s)) var(--r);
+	}
+	/* The card's edge, on a layer above its content (decoration: no room, no clicks). Inset's end
+	   and bottom edges run off the window, so its layer reaches past them and they're clipped. */
+	:root:is([data-parasol-layout='float'], [data-parasol-layout='inset'], [data-parasol-layout='islands']) .parasol-desktop-main::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		z-index: 10;
+		border-radius: inherit;
+		box-shadow: var(--parasol-look-edge);
+		pointer-events: none;
+	}
+	:root[data-parasol-layout='inset'] .parasol-desktop-main::after {
+		inset-inline-end: -1px;
+		inset-block-end: -1px;
+	}
+	/* Rim: a 1px border in the theme's accent and two of its hues, masked so it follows the corner. */
+	:root:is([data-parasol-layout='float'], [data-parasol-layout='inset'], [data-parasol-layout='islands'])[data-parasol-edges='rim'] .parasol-desktop-main::after {
+		padding: 1px;
+		background: linear-gradient(135deg, var(--primary), var(--parasol-hue-pink) 50%, var(--parasol-hue-sky));
+		mask:
+			linear-gradient(#000 0 0) content-box exclude,
+			linear-gradient(#000 0 0);
+		opacity: 0.7;
+	}
+
+	/* ---- A stacked shell (a phone): each screen fills the window, so no card ---------------- */
+	/* One screen at a time has nothing beside it to sit apart from: the card's gap, corners and
+	   edge go, as do the sidebar's, and the window's fill shows nowhere. */
+	:root:is([data-parasol-layout='float'], [data-parasol-layout='inset'], [data-parasol-layout='islands']) .parasol-desktop-shell[data-stack] > .parasol-desktop-main,
+	:root:is([data-parasol-layout='float'], [data-parasol-layout='inset'], [data-parasol-layout='islands']) .parasol-desktop-shell[data-stack] > .parasol-sidebar:not([data-mode='hidden']) {
+		margin: 0;
+		border-radius: 0;
+	}
+	:root:is([data-parasol-layout='float'], [data-parasol-layout='inset'], [data-parasol-layout='islands']) .parasol-desktop-shell[data-stack] > .parasol-desktop-main::after {
+		content: none;
+	}
+
+	/* The command bar and dialogs float like the card, so they take its edge: Lit's top edge, or
+	   the Rim. On a layer over the content, as the card's is. */
+	:root[data-parasol-layout][data-parasol-edges] .parasol-palette::after,
+	:root[data-parasol-layout][data-parasol-edges] [data-slot='dialog-content']::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		z-index: 10;
+		border-radius: inherit;
+		box-shadow: var(--parasol-look-edge);
+		pointer-events: none;
+	}
+	:root[data-parasol-layout][data-parasol-edges='rim'] .parasol-palette::after,
+	:root[data-parasol-layout][data-parasol-edges='rim'] [data-slot='dialog-content']::after {
+		padding: 1px;
+		background: linear-gradient(135deg, var(--primary), var(--parasol-hue-pink) 50%, var(--parasol-hue-sky));
+		mask:
+			linear-gradient(#000 0 0) content-box exclude,
+			linear-gradient(#000 0 0);
+		opacity: 0.7;
+	}
+
+	/* Sidebar: Window. Its text sits on the backdrop, so the backdrop's cap allows for that
+	   (lookStrengthCapOpenSidebar). */
+	:root[data-parasol-sidebar='window'] .parasol-desktop-shell > .parasol-sidebar {
+		background: none;
+		backdrop-filter: none;
+	}
+	/* In a card layout the gap is the edge between the sidebar and the main card, so the sidebar
+	   draws none. Flush has no gap: its edge line stays, or nothing would part the two. */
+	:root[data-parasol-sidebar='window']:is([data-parasol-layout='float'], [data-parasol-layout='inset'], [data-parasol-layout='islands']) .parasol-desktop-shell > .parasol-sidebar {
+		box-shadow: none;
+	}
+
+	/* ---- Toned surfaces: their text tokens ---------------------------------------------------- */
+	:root[data-parasol-tone-sidebar] .parasol-desktop-shell > .parasol-sidebar,
+	/* A dialog sits over the main area, so it wears the main area's tone: its page and its side
+	   list (Settings') start from the same colour, as they do on the theme's own. */
+	:root[data-parasol-tone-main] .parasol-desktop-main,
+	:root[data-parasol-tone-main] [data-slot='dialog-content'],
+	:root [data-parasol-tone]:not([data-parasol-tone='theme']) {
+		--sidebar: var(--parasol-t-bg);
+		--background: var(--parasol-t-bg);
+		--sidebar-foreground: var(--parasol-t-fg);
+		--foreground: var(--parasol-t-fg);
+		--foreground-strong: var(--parasol-t-fg);
+		--muted-foreground: color-mix(in srgb, var(--parasol-t-fg) var(--parasol-t-muted), var(--parasol-t-bg));
+		--subtle-foreground: color-mix(in srgb, var(--parasol-t-fg) var(--parasol-t-subtle), var(--parasol-t-bg));
+		--parasol-tint-hover: color-mix(in srgb, var(--parasol-t-fg) 8%, transparent);
+		--parasol-tint-active: color-mix(in srgb, var(--parasol-t-fg) 14%, transparent);
+		--parasol-icon-hover-bg: color-mix(in srgb, var(--parasol-t-fg) 8%, transparent);
+		--border-subtle: color-mix(in srgb, var(--parasol-t-fg) 12%, transparent);
+		--border: color-mix(in srgb, var(--parasol-t-fg) 18%, transparent);
+		--sidebar-border: color-mix(in srgb, var(--parasol-t-fg) 12%, transparent);
+		/* A raised pane (a side peek) and a see-through dialog take the tone too, so a row's page
+		   reads as part of the list it opened from. */
+		--parasol-glass-popover: var(--parasol-t-bg);
+		/* Data views paint their own area (--color-parasol-view-bg); on a tone it's the tone's. */
+		--color-parasol-view-bg: var(--parasol-t-bg);
+		color: var(--parasol-t-fg);
+	}
+	/* A toned sidebar of its own carries the backdrop too, fixed to the window so it lines up. */
+	:root[data-parasol-tone-sidebar]:not([data-parasol-sidebar]) .parasol-desktop-shell > .parasol-sidebar,
+	:root [data-parasol-tone]:not([data-parasol-tone='theme']) {
+		background-color: var(--parasol-t-bg);
+		background-image: var(--parasol-look-backdrop, none);
+		background-attachment: fixed;
+	}
+
+	/* ---- Dither: a band of ordered dots rising from the surface's bottom edge. The dots go away
+	   from the surface's text, so they add contrast rather than take it: black under light text,
+	   white under dark text (--parasol-look-ink-away, from the text colour the dots inherit). Going away can't cost text any
+	   contrast, so it runs stronger than a tint toward the text would. A bare window, with no text
+	   of its own, takes the backdrop's first colour instead. A stacked shell has none: its window
+	   never shows, and its ::before is the scrim over home. */
+	:root[data-parasol-effect-sidebar] .parasol-desktop-shell > .parasol-sidebar,
+	:root [data-parasol-effect] {
+		position: relative;
+		isolation: isolate;
+	}
+	/* The shell has a position of its own, and one that fills the window is fixed: relative, it
+	   would be as tall as its content. */
+	:root[data-parasol-effect-window] .parasol-desktop-shell {
+		isolation: isolate;
+	}
+	:root[data-parasol-effect-window] .parasol-desktop-shell:not([data-stack])::before,
+	:root[data-parasol-effect-sidebar] .parasol-desktop-shell > .parasol-sidebar::before,
+	:root [data-parasol-effect]::before {
+		content: '';
+		position: absolute;
+		inset-inline: 0;
+		inset-block-end: 0;
+		block-size: 256px;
+		z-index: -1;
+		background-color: color-mix(in srgb, var(--parasol-look-ink-away) var(--parasol-look-dither, 30%), transparent);
+		mask: var(--parasol-look-dither-mask) repeat-x left bottom / 8px 256px;
+		pointer-events: none;
+	}
+	/* ---- Icons: the same band of small icons (look-icons.css, or an app's own on
+	   --parasol-look-icons-tile), dissolved through the dither's pixels and nearer the surface's colour. */
+	:root[data-parasol-effect-window='icons'] .parasol-desktop-shell:not([data-stack])::before,
+	:root[data-parasol-effect-sidebar='icons'] .parasol-desktop-shell > .parasol-sidebar::before,
+	:root [data-parasol-effect='icons']::before {
+		background-color: color-mix(in srgb, var(--parasol-look-ink-away) var(--parasol-look-icons, 12%), transparent);
+		mask:
+			var(--parasol-look-icons-tile) left bottom / var(--parasol-look-icons-size),
+			var(--parasol-look-dither-mask) repeat-x left bottom / 8px 256px;
+		mask-composite: intersect;
+	}
+
+	:root[data-parasol-effect-window]:not([data-parasol-tone-window], [data-parasol-sidebar]) .parasol-desktop-shell:not([data-stack])::before {
+		background-color: var(--parasol-look-c1);
+	}
+	/* A toned window's text is its tone's (the shell keeps the theme's tokens for what's on it). */
+	:root[data-parasol-effect-window][data-parasol-tone-window] .parasol-desktop-shell:not([data-stack])::before {
+		color: var(--parasol-t-fg);
+	}
+
+	/* ---- Panels ------------------------------------------------------------------------------ */
+	:root[data-parasol-panels]:not([data-parasol-panels-on='menus'], [data-parasol-sidebar='window'], [data-parasol-tone-sidebar]) .parasol-sidebar {
+		background-color: color-mix(in srgb, var(--sidebar) var(--parasol-look-panel-keep), transparent);
+		backdrop-filter: var(--parasol-look-panel-filter);
+	}
+	/* The main area stays solid at every panel level: anything see-through there has to be matched
+	   by every pane, sticky header and frozen column inside it, and blurs nested in a blur glitch. */
+	:root[data-parasol-panels]:not([data-parasol-panels-on='sidebar']) [data-parasol-menu]:not([data-slot='destination-list']) {
+		background-color: color-mix(in srgb, var(--parasol-glass-panel) var(--parasol-look-panel-keep), transparent);
+		backdrop-filter: var(--parasol-look-panel-filter);
+	}
+	:root[data-parasol-panels]:not([data-parasol-panels-on='sidebar']) [data-slot='popover-content'],
+	:root[data-parasol-panels]:not([data-parasol-panels-on='sidebar']) [data-parasol-toast-item] {
+		background-color: color-mix(in srgb, var(--parasol-glass-popover) var(--parasol-look-panel-keep), transparent);
+		backdrop-filter: var(--parasol-look-panel-filter);
+	}
+	/* The command bar and dialogs (Settings among them) float over the app like a popover, so they
+	   are see-through like one. Inside, a dialog's own side list (Settings' pages) is tinted with
+	   the sidebar's colour, not blurred again: blurs nested in a blur glitch. */
+	/* On a see-through panel its divider lines are see-through too, as the window's are (a solid
+	   grey line on glass reads as a stripe). */
+	:root[data-parasol-panels]:not([data-parasol-panels-on='sidebar']) .parasol-palette,
+	:root[data-parasol-panels]:not([data-parasol-panels-on='sidebar']) [data-slot='dialog-content']:not([data-parasol-solid]),
+	:root[data-parasol-panels]:not([data-parasol-panels-on='sidebar']) [data-slot='popover-content'],
+	:root[data-parasol-panels]:not([data-parasol-panels-on='sidebar']) [data-parasol-menu] {
+		--border-subtle: color-mix(in srgb, var(--foreground) 10%, transparent);
+	}
+	:root[data-parasol-panels]:not([data-parasol-panels-on='sidebar']) .parasol-palette,
+	:root[data-parasol-panels]:not([data-parasol-panels-on='sidebar']) [data-slot='dialog-content']:not([data-parasol-surface]) {
+		background-color: color-mix(in srgb, var(--parasol-glass-popover) var(--parasol-look-panel-keep), transparent);
+		backdrop-filter: var(--parasol-look-panel-filter);
+	}
+	:root[data-parasol-panels]:not([data-parasol-panels-on='sidebar']) [data-slot='dialog-content'][data-parasol-surface]:not([data-parasol-solid]) {
+		background-color: color-mix(in srgb, var(--card) var(--parasol-look-panel-keep), transparent);
+		backdrop-filter: var(--parasol-look-panel-filter);
+	}
+	/* A dialog marked solid (Dialog.Content `solid`: one holding a data view) stays the theme's card
+	   with its own lines, like a window: the rules above and below leave it out. */
+	/* Over a toned main area a dialog is filled with the tone, solid or see-through (see the toned
+	   surfaces above), never the theme's card: its page would stand apart from its own side list. */
+	:root[data-parasol-tone-main] [data-slot='dialog-content'] {
+		background-color: var(--parasol-t-bg);
+	}
+	:root[data-parasol-panels][data-parasol-tone-main]:not([data-parasol-panels-on='sidebar']) [data-slot='dialog-content']:not([data-parasol-solid]) {
+		background-color: color-mix(in srgb, var(--parasol-t-bg) var(--parasol-look-panel-keep), transparent);
+	}
+	/* A settings dialog is one surface, the sidebar's color, under its list and its page alike:
+	   the page on the lighter popover color read as a second, paler panel. */
+	:root[data-parasol-panels]:not([data-parasol-panels-on='sidebar']) [data-slot='dialog-content'].parasol-settings-dialog:not([data-parasol-solid]) {
+		background-color: color-mix(in srgb, var(--sidebar) var(--parasol-look-panel-keep), transparent);
+		/* A data view on a settings page (a word list) is the dialog's surface too, not an opaque
+		   block of the page color; its sticky header and frozen column take the solid sidebar color,
+		   so rows scrolling under them don't show through. */
+		--color-parasol-view-bg: transparent;
+		--parasol-sticky-fill: var(--sidebar);
+	}
+	:root[data-parasol-panels]:not([data-parasol-panels-on='sidebar']) [data-slot='dialog-content'] .parasol-settings.split .parasol-settings-list {
+		background-color: transparent;
+	}
+	/* A raised pane (a floating side peek, a split pane over the list) is see-through like a popover. */
+	:root[data-parasol-panels]:not([data-parasol-panels-on='sidebar']) [data-parasol-pane='raised'] {
+		--parasol-raised-fill: color-mix(in srgb, var(--parasol-glass-popover) var(--parasol-look-panel-keep), transparent);
+		--parasol-raised-filter: var(--parasol-look-panel-filter);
+		--parasol-pane-fill: transparent;
+		--parasol-sticky-fill: var(--parasol-glass-popover);
+		--parasol-cover-fill: var(--parasol-glass-popover);
+	}
+	:root[data-parasol-panels][data-parasol-edges='lit']:not([data-parasol-panels-on='sidebar']) [data-parasol-menu],
+	:root[data-parasol-panels][data-parasol-edges='lit']:not([data-parasol-panels-on='sidebar']) [data-slot='popover-content'] {
+		box-shadow: inset 0 1px 0 var(--parasol-edge-hi), var(--parasol-elevation-popover);
+	}
+}
+
+/* Solid fallback (design rule 33): no see-through panels and no blur when the person asks for
+   less transparency. Forced colours never get any of the above (the block is screen and
+   forced-colors: none only). */
+@media (prefers-reduced-transparency: reduce) {
+	:root[data-parasol-panels] {
+		--parasol-look-panel-keep: 100%;
+		--parasol-look-panel-filter: none;
+	}
+}
+
+/* High contrast themes keep Solid panels and no backdrop: their contrast is the point of them. */
+:root:is(.parasol-highContrastLight, .parasol-highContrastDark)[data-parasol-panels] {
+	--parasol-look-panel-keep: 100%;
+	--parasol-look-panel-filter: none;
+}
+:root:is(.parasol-highContrastLight, .parasol-highContrastDark)[data-parasol-backdrop] {
+	--parasol-look-backdrop: none;
+}

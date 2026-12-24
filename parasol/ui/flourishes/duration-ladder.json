@@ -1,0 +1,24 @@
+{
+	"id": "duration-ladder",
+	"name": "Speed by size",
+	"number": 3,
+	"kind": "token-preset",
+	"from": "polish-gallery:motion/duration-ladder",
+	"what": "Small things move fast and big things slower: tooltips 100ms, menus and popovers 150ms, dialogs 220ms, whole pages 320ms. Each leaves over 70% of its step (Exit faster than enter). The steps are @parasolui/tokens' motion.duration values.",
+	"tokens": {
+		"motion.duration.fast": "100ms",
+		"motion.duration.slow": "220ms",
+		"motion.duration.page": "320ms"
+	},
+	"css": "duration-ladder.css",
+	"applies": [
+		"Tooltip",
+		"Popover",
+		"DropdownMenu",
+		"Select",
+		"Combobox",
+		"Dialog"
+	],
+	"ios": "same tokens",
+	"default": true
+}

@@ -1,0 +1,8 @@
+{
+	"resize-handle": {
+		"$type": "color",
+		"$value": "{border.control}",
+		"$description": "The edge a pane resize handle draws under the pointer and while dragged (SplitPane, Sidebar, DockPane and doc groups). A mid gray, a step above the resting hairline (border.subtle) and well below the focus color, so pointing at an edge doesn't flash a bright line. Keyboard focus still draws the focus color.",
+		"$extensions": { "com.parasolui": { "css": "--parasol-resize-handle" } }
+	}
+}

@@ -1,0 +1,47 @@
+{
+	"radius": {
+		"$type": "dimension",
+		"$description": "Corner radii in px steps (radius.8 = 0.5rem). Primitive.",
+		"$extensions": {
+			"com.parasolui": {
+				"css": "--parasol-radius"
+			}
+		},
+		"2": {
+			"$value": {
+				"value": 0.125,
+				"unit": "rem"
+			}
+		},
+		"4": {
+			"$value": {
+				"value": 0.25,
+				"unit": "rem"
+			}
+		},
+		"6": {
+			"$value": {
+				"value": 0.375,
+				"unit": "rem"
+			}
+		},
+		"8": {
+			"$value": {
+				"value": 0.5,
+				"unit": "rem"
+			}
+		},
+		"12": {
+			"$value": {
+				"value": 0.75,
+				"unit": "rem"
+			}
+		},
+		"full": {
+			"$value": {
+				"value": 9999,
+				"unit": "px"
+			}
+		}
+	}
+}

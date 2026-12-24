@@ -1,0 +1,31 @@
+{
+	"name": "@parasolui/tree",
+	"version": "0.1.0",
+	"description": "One tree of nodes for an app's pages, folders, docs, databases and views: create, move (with a cycle guard), fractional-index ordering, trash and restore, lazy children, a kinds registry and the `pages` service an editor uses. Plain TypeScript with no dependencies; `@parasolui/tree/svelte` is the reactive wrapper.",
+	"type": "module",
+	"sideEffects": false,
+	"exports": {
+		".": "./src/index.ts",
+		"./svelte": "./src/tree.svelte.ts"
+	},
+	"peerDependencies": {
+		"svelte": "^5.33.0"
+	},
+	"peerDependenciesMeta": {
+		"svelte": {
+			"optional": true
+		}
+	},
+	"license": "MIT",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/TomFrankly/parasolui.git",
+		"directory": "packages/tree"
+	},
+	"homepage": "https://github.com/TomFrankly/parasolui/tree/main/packages/tree#readme",
+	"bugs": "https://github.com/TomFrankly/parasolui/issues",
+	"publishConfig": {
+		"access": "public",
+		"provenance": true
+	}
+}

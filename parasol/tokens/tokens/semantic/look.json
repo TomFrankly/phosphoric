@@ -1,0 +1,15 @@
+{
+	"$description": "The look's ink (packages/ui/styles/look.css, createLook): colors the look derives from the text it sits under, so a theme gets them in its own colors. A theme can replace any of them with its own semantic/look.<id>.json.",
+	"look": {
+		"$extensions": {
+			"com.parasolui": {
+				"css": "--parasol-look-ink"
+			}
+		},
+		"away": {
+			"$type": "color",
+			"$value": "rgb(from currentColor calc(255 * round(1 - (0.3 * r + 0.59 * g + 0.11 * b) / 255, 1)) calc(255 * round(1 - (0.3 * r + 0.59 * g + 0.11 * b) / 255, 1)) calc(255 * round(1 - (0.3 * r + 0.59 * g + 0.11 * b) / 255, 1)))",
+			"$description": "Black under light text, white under dark text (by the luma of the element's own color, currentColor, resolved where it's used). The dither's dots are mixed from it, so they push the surface away from its text and add contrast rather than take it."
+		}
+	}
+}

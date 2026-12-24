@@ -1,0 +1,347 @@
+.media-lightbox {
+	/* The kit's tokens it uses, each with a fallback, so the lightbox looks right on a page that
+	   loads it alone without the kit's tokens.css (@parasolui/ui/lightbox/standalone). Where the tokens
+	   are loaded, theirs win. Media black and white are the same in every theme. */
+	--media-lightbox-black: var(--parasol-media-black, #000); /* palette-data: media black, the same in every theme */
+	--media-lightbox-white: var(--parasol-media-white, #fff); /* palette-data: media white, the same in every theme */
+	--media-lightbox-fast: var(--parasol-duration-fast, 100ms);
+	--media-lightbox-base: var(--parasol-duration-base, 150ms);
+	--media-lightbox-fade: var(--parasol-duration-fade, 120ms);
+	--media-lightbox-ease: var(--parasol-ease-enter, cubic-bezier(0.2, 0.8, 0.2, 1));
+	--media-lightbox-radius-2: var(--parasol-radius-2, 0.125rem);
+	--media-lightbox-radius-8: var(--parasol-radius-8, 0.5rem);
+	--media-lightbox-radius-12: var(--parasol-radius-12, 0.75rem);
+	--media-lightbox-type-label: var(--parasol-type-label, 0.75rem);
+	--media-lightbox-fit-padding: 34px;
+	/* Where a phone's status bar and rounded corners are, for the fit (lightbox.ts). */
+	--media-lightbox-safe-top: env(safe-area-inset-top, 0px);
+	--media-lightbox-safe-left: env(safe-area-inset-left, 0px);
+	--media-lightbox-safe-right: env(safe-area-inset-right, 0px);
+	position: fixed;
+	inset: 0;
+	z-index: 12000;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 0;
+	pointer-events: auto;
+	background: color-mix(in srgb, var(--media-lightbox-black) calc(72% - var(--media-lightbox-away, 0%)), transparent);
+	opacity: 1;
+	transition: opacity 220ms ease;
+}
+
+@media (max-width: 1024px) {
+	.media-lightbox {
+		--media-lightbox-fit-padding: 24px;
+	}
+}
+
+@media (max-width: 640px) {
+	.media-lightbox {
+		--media-lightbox-fit-padding: 16px;
+	}
+}
+
+/* focus-ok: the dialog takes the focus so Esc and the zoom keys reach it, but it is the whole viewport:
+   no ring around it (launcher round 7). Its buttons keep their own focus rings. */
+.media-lightbox:focus,
+.media-lightbox:focus-visible {
+	outline: none;
+}
+
+.media-lightbox[hidden] {
+	display: none !important;
+}
+
+.media-lightbox.is-opening {
+	opacity: 0;
+}
+
+.media-lightbox.is-closing {
+	opacity: 0;
+	pointer-events: none;
+}
+
+.media-lightbox-content {
+	position: relative;
+	width: 100vw;
+	height: 100vh;
+	/* The visible height on a phone, under its browser's bars. */
+	height: 100dvh;
+	max-width: 100vw;
+	max-height: 100dvh;
+}
+
+/* In a page's box (`inline`): it fills the box, over the page's own background. */
+.media-lightbox.is-inline {
+	position: absolute;
+	z-index: auto;
+	background: transparent;
+	transition: none;
+}
+.media-lightbox.is-inline .media-lightbox-content {
+	width: 100%;
+	height: 100%;
+	max-width: none;
+	max-height: none;
+}
+
+.media-lightbox-viewport {
+	position: relative;
+	width: 100%;
+	height: 100%;
+	overflow: hidden;
+	border-radius: var(--media-lightbox-radius-12);
+	touch-action: none;
+}
+
+.media-lightbox-viewport.is-pannable {
+	cursor: grab;
+}
+
+.media-lightbox-viewport.is-panning {
+	cursor: grabbing;
+}
+
+.media-lightbox-image {
+	position: absolute;
+	top: 0;
+	left: 0;
+	display: block;
+	transform-origin: top left;
+	max-width: none;
+	max-height: none;
+	will-change: transform;
+	user-select: none;
+	-webkit-user-drag: none;
+}
+
+.media-lightbox-image.is-zoom-animating {
+	transition: transform 260ms var(--media-lightbox-ease);
+}
+
+/* A clip (`video`): where the poster is, at its shown size, with the browser's controls. Zoom and
+   the picture's tools don't apply to it. */
+.media-lightbox-video {
+	position: absolute;
+	top: 0;
+	left: 0;
+	display: block;
+	background: black;
+}
+.media-lightbox.is-video .media-lightbox-toolbar {
+	display: none;
+}
+
+/* Reduced motion (the OS setting or setMotion's data-parasol-motion, rule 74): the picture doesn't
+   zoom; the lightbox crossfades in and out over --parasol-duration-fade instead of cutting. */
+@media (prefers-reduced-motion: reduce) {
+	.media-lightbox {
+		transition: opacity var(--media-lightbox-fade) linear;
+	}
+	.media-lightbox-image.is-zoom-animating {
+		transition: none !important;
+	}
+}
+:root[data-parasol-motion='reduced'] .media-lightbox {
+	transition: opacity var(--media-lightbox-fade) linear;
+}
+:root[data-parasol-motion='reduced'] .media-lightbox-image.is-zoom-animating {
+	transition: none !important;
+}
+
+body.animations-disabled .media-lightbox,
+body.animations-disabled .media-lightbox-image.is-zoom-animating {
+	transition: none !important;
+}
+
+.media-lightbox-close-btn {
+	position: absolute;
+	/* Clear of a phone's status bar and its rounded corners, where the page runs under them. */
+	top: calc(12px + var(--media-lightbox-safe-top));
+	right: calc(12px + var(--media-lightbox-safe-right));
+	border: none;
+	border-radius: var(--media-lightbox-radius-8);
+	width: 36px;
+	height: 36px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	color: color-mix(in srgb, var(--media-lightbox-white) 78%, transparent);
+	background: color-mix(in srgb, var(--media-lightbox-black) 48%, transparent);
+	cursor: pointer;
+	appearance: none;
+	padding: 0;
+	transition:
+		background var(--media-lightbox-fast) ease,
+		color var(--media-lightbox-fast) ease;
+	z-index: 2;
+}
+
+.media-lightbox-close-btn:focus-visible {
+	background: color-mix(in srgb, var(--media-lightbox-black) 88%, transparent);
+	color: var(--media-lightbox-white);
+}
+@media (hover: hover) {
+	.media-lightbox-close-btn:hover {
+		background: color-mix(in srgb, var(--media-lightbox-black) 88%, transparent);
+		color: var(--media-lightbox-white);
+	}
+}
+
+.media-lightbox-toolbar {
+	position: absolute;
+	left: 50%;
+	bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+	transform: translateX(-50%);
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 6px;
+	border-radius: var(--media-lightbox-radius-12);
+	background: color-mix(in srgb, var(--media-lightbox-black) 62%, transparent);
+	backdrop-filter: blur(3px);
+	z-index: 2;
+	font-family: var(--font-family, ui-sans-serif, system-ui, sans-serif);
+}
+
+.media-lightbox-toolbar-btn {
+	border: none;
+	width: 34px;
+	height: 34px;
+	border-radius: var(--media-lightbox-radius-8);
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	color: color-mix(in srgb, var(--media-lightbox-white) 82%, transparent);
+	background: transparent;
+	cursor: pointer;
+	appearance: none;
+	padding: 0;
+	font: inherit;
+	transition:
+		background var(--media-lightbox-fast) ease,
+		color var(--media-lightbox-fast) ease,
+		opacity var(--media-lightbox-fast) ease;
+}
+
+.media-lightbox-toolbar-btn:focus-visible {
+	background: color-mix(in srgb, var(--media-lightbox-white) 16%, transparent);
+	color: var(--media-lightbox-white);
+}
+@media (hover: hover) {
+	.media-lightbox-toolbar-btn:hover:not(.is-active) {
+		background: color-mix(in srgb, var(--media-lightbox-white) 16%, transparent);
+		color: var(--media-lightbox-white);
+	}
+}
+
+.media-lightbox-toolbar-btn.is-active {
+	background: color-mix(in srgb, var(--media-lightbox-white) 22%, transparent);
+	color: var(--media-lightbox-white);
+}
+
+.media-lightbox-toolbar-btn:disabled {
+	opacity: 0.42;
+	pointer-events: none;
+}
+
+.media-lightbox-toolbar-sep {
+	width: 1px;
+	height: 18px;
+	margin: 0 2px;
+	background: color-mix(in srgb, var(--media-lightbox-white) 28%, transparent);
+	flex-shrink: 0;
+}
+
+.media-lightbox-zoom-readout {
+	min-width: 56px;
+	padding: 0 6px;
+	color: color-mix(in srgb, var(--media-lightbox-white) 90%, transparent);
+	font-family: var(--font-family, ui-sans-serif, system-ui, sans-serif);
+	font-size: var(--media-lightbox-type-label);
+	font-weight: 500;
+	line-height: 1;
+	text-align: center;
+	font-variant-numeric: tabular-nums;
+	user-select: none;
+}
+
+.media-lightbox-tooltip {
+	/* The kit tooltip's look (tooltip.variants.ts): an inverted fill, no border, an arrow,
+	   text-xs, rounded-md, px-3 py-1.5. Where kit.css is loaded the
+	   [data-slot][data-parasol-tooltip] tokens apply; the page lightbox's shadow root and other
+	   hosts without them use shadcn's defaults below. */
+	--media-lightbox-tooltip-bg: var(--media-lightbox-black);
+	--media-lightbox-tooltip-fg: var(--media-lightbox-white);
+	--media-lightbox-tooltip-arrow: var(--parasol-tooltip-arrow, 10px);
+	position: absolute;
+	z-index: 3;
+	display: inline-flex;
+	align-items: center;
+	width: max-content;
+	max-width: min(var(--parasol-tooltip-max-width, 20rem), calc(100vw - 16px));
+	pointer-events: none;
+	padding: var(--parasol-tooltip-py, 6px) var(--parasol-tooltip-px, 12px);
+	border-radius: var(--parasol-tooltip-radius, 6px);
+	background: var(--parasol-tooltip-bg, var(--media-lightbox-tooltip-bg));
+	color: var(--parasol-tooltip-fg, var(--media-lightbox-tooltip-fg));
+	font-family: var(--font-family, ui-sans-serif, system-ui, sans-serif);
+	font-size: var(--parasol-tooltip-text, 12px);
+	font-weight: 400;
+	line-height: var(--parasol-tooltip-line, 16px);
+	text-align: left;
+	white-space: normal;
+	opacity: 0;
+	visibility: hidden;
+	transform: translateY(0.5rem) scale(0.95);
+	transform-origin: bottom center;
+	transition:
+		opacity var(--media-lightbox-base) ease,
+		transform var(--media-lightbox-base) ease,
+		visibility 0s linear var(--media-lightbox-base);
+}
+
+.media-lightbox-tooltip[data-side='bottom'] {
+	transform: translateY(-0.5rem) scale(0.95);
+	transform-origin: top center;
+}
+
+.media-lightbox-tooltip.is-dark {
+	--media-lightbox-tooltip-bg: var(--media-lightbox-white);
+	--media-lightbox-tooltip-fg: var(--media-lightbox-black);
+}
+
+.media-lightbox-tooltip.is-visible {
+	opacity: 1;
+	visibility: visible;
+	transform: none;
+	transition:
+		opacity var(--media-lightbox-base) ease,
+		transform var(--media-lightbox-base) ease,
+		visibility 0s;
+}
+
+.media-lightbox-tooltip-arrow {
+	position: absolute;
+	top: 100%;
+	width: var(--media-lightbox-tooltip-arrow);
+	height: var(--media-lightbox-tooltip-arrow);
+	margin-left: calc(var(--media-lightbox-tooltip-arrow) / -2);
+	border-radius: var(--media-lightbox-radius-2);
+	background: inherit;
+	transform: translateY(calc(-50% - 1px)) rotate(45deg);
+}
+
+.media-lightbox-tooltip[data-side='bottom'] .media-lightbox-tooltip-arrow {
+	top: auto;
+	bottom: 100%;
+	transform: translateY(calc(50% + 1px)) rotate(45deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.media-lightbox-tooltip,
+	.media-lightbox-tooltip.is-visible {
+		transition: none;
+	}
+}

@@ -1,0 +1,16 @@
+{
+	"id": "hit-area",
+	"name": "Hit area beyond the icon",
+	"number": 44,
+	"kind": "behaviour",
+	"from": "polish-gallery:a11y/hit-area",
+	"what": "A small icon button keeps its look but gets an invisible target of at least 24 × 24 px (WCAG 2.5.8) from a ::before, so a near miss still lands. Each inset is min(0px, 50% − 12px): it reaches out only on a side shorter than 24px and does nothing on a bigger button. `hitArea` in button.variants.ts, on the kit Button's xs and icon sizes, and on hand-built small buttons (TagPicker's and GalleryPicker's clear).",
+	"applies": [
+		"Button",
+		"TagPicker",
+		"GalleryPicker"
+	],
+	"ios": "hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }} on Pressable (or hitSlop={12}) gives 44pt around a 20pt glyph; pressRetentionOffset keeps the press alive if the…",
+	"default": true,
+	"code": "packages/ui/src/components/button/button.variants.ts"
+}

@@ -1,0 +1,27 @@
+{
+	"$description": "Nord Polar Night: from github.com/nordtheme/nord (MIT). Card #3b4252 is the page (bg-0), the gallery's page color #2e3440 is bg-1. Arctic blue-greys with frost accents. Calm and low-chroma. Light uses the official Snow Storm colors; the dark muted text is derived (the palette has no mid gray for text).",
+	"id": "nordDark",
+	"scheme": "dark",
+	"contrast": "faithful",
+	"colors": {
+		"background": "#3b4252",
+		"surface1": "#2e3440",
+		"foreground": "#e5e9f0",
+		"accent": "#88c0d0",
+		"danger": "#bf616a",
+		"warning": "#ebcb8b",
+		"success": "#a3be8c",
+		"info": "#8fbcbb",
+		"hues": {
+			"red": "#bf616a",
+			"orange": "#d08770",
+			"yellow": "#ebcb8b",
+			"green": "#a3be8c",
+			"cyan": "#8fbcbb",
+			"blue": "#81a1c1",
+			"purple": "#b48ead",
+			"pink": "#b48ead",
+			"gray": "#aab3c5"
+		}
+	}
+}

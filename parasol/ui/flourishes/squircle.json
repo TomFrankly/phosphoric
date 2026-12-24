@@ -1,0 +1,17 @@
+{
+	"id": "squircle",
+	"name": "Continuous corners",
+	"number": 17,
+	"kind": "token-preset",
+	"from": "polish-gallery:materials/squircle",
+	"what": "Apple-style continuous (\"squircle\") corners: the curve eases out of the straight edge instead of a circle arc snapping onto it.",
+	"applies": [
+		"Card",
+		"Dialog",
+		"Popover",
+		"Button"
+	],
+	"ios": "Native: borderCurve: 'continuous' on any React Native View (iOS) gives true continuous corners for free.",
+	"default": false,
+	"proposed": true
+}

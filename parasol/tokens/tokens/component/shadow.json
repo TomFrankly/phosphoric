@@ -1,0 +1,320 @@
+{
+	"shadow-part": {
+		"$type": "shadow",
+		"$description": "Shadows that belong to one component and match no elevation token (t111). Values are today's, unchanged.",
+		"$extensions": {
+			"com.parasolui": {
+				"css": "--parasol-shadow-part"
+			}
+		},
+		"card-rest": {
+			"$value": {
+				"color": {
+					"colorSpace": "srgb",
+					"components": [
+						0,
+						0,
+						0
+					],
+					"alpha": 0.04
+				},
+				"offsetX": {
+					"value": 0,
+					"unit": "px"
+				},
+				"offsetY": {
+					"value": 1,
+					"unit": "px"
+				},
+				"blur": {
+					"value": 2,
+					"unit": "px"
+				},
+				"spread": {
+					"value": 0,
+					"unit": "px"
+				}
+			},
+			"$description": "Editor card (embed) at rest, light.",
+			"$extensions": {
+				"com.parasolui": {
+					"css": "--parasol-shadow-part-card-rest"
+				}
+			}
+		},
+		"card-rest-dark": {
+			"$value": {
+				"color": {
+					"colorSpace": "srgb",
+					"components": [
+						0,
+						0,
+						0
+					],
+					"alpha": 0.45
+				},
+				"offsetX": {
+					"value": 0,
+					"unit": "px"
+				},
+				"offsetY": {
+					"value": 1,
+					"unit": "px"
+				},
+				"blur": {
+					"value": 2,
+					"unit": "px"
+				},
+				"spread": {
+					"value": 0,
+					"unit": "px"
+				}
+			},
+			"$description": "Editor card (embed) at rest, dark.",
+			"$extensions": {
+				"com.parasolui": {
+					"css": "--parasol-shadow-part-card-rest-dark"
+				}
+			}
+		},
+		"segment-thumb": {
+			"$value": {
+				"color": {
+					"colorSpace": "srgb",
+					"components": [
+						0,
+						0,
+						0
+					],
+					"alpha": 0.12
+				},
+				"offsetX": {
+					"value": 0,
+					"unit": "px"
+				},
+				"offsetY": {
+					"value": 1,
+					"unit": "px"
+				},
+				"blur": {
+					"value": 2,
+					"unit": "px"
+				},
+				"spread": {
+					"value": 0,
+					"unit": "px"
+				}
+			},
+			"$description": "The selected segment of the desktop SegmentedControl.",
+			"$extensions": {
+				"com.parasolui": {
+					"css": "--parasol-shadow-part-segment-thumb"
+				}
+			}
+		},
+		"tools-list": {
+			"$value": [
+				{
+					"color": {
+						"colorSpace": "srgb",
+						"components": [
+							0,
+							0,
+							0
+						],
+						"alpha": 0.1
+					},
+					"offsetX": {
+						"value": 0,
+						"unit": "px"
+					},
+					"offsetY": {
+						"value": 10,
+						"unit": "px"
+					},
+					"blur": {
+						"value": 15,
+						"unit": "px"
+					},
+					"spread": {
+						"value": -3,
+						"unit": "px"
+					}
+				},
+				{
+					"color": {
+						"colorSpace": "srgb",
+						"components": [
+							0,
+							0,
+							0
+						],
+						"alpha": 0.1
+					},
+					"offsetX": {
+						"value": 0,
+						"unit": "px"
+					},
+					"offsetY": {
+						"value": 4,
+						"unit": "px"
+					},
+					"blur": {
+						"value": 6,
+						"unit": "px"
+					},
+					"spread": {
+						"value": -4,
+						"unit": "px"
+					}
+				}
+			],
+			"$description": "Dev Tools list.",
+			"$extensions": {
+				"com.parasolui": {
+					"css": "--parasol-shadow-part-tools-list"
+				}
+			}
+		},
+		"float-bar": {
+			"$value": {
+				"color": {
+					"colorSpace": "srgb",
+					"components": [
+						0,
+						0,
+						0
+					],
+					"alpha": 0.12
+				},
+				"offsetX": {
+					"value": 0,
+					"unit": "px"
+				},
+				"offsetY": {
+					"value": 4,
+					"unit": "px"
+				},
+				"blur": {
+					"value": 16,
+					"unit": "px"
+				},
+				"spread": {
+					"value": 0,
+					"unit": "px"
+				}
+			},
+			"$description": "The block editor's floating bar.",
+			"$extensions": {
+				"com.parasolui": {
+					"css": "--parasol-shadow-part-float-bar"
+				}
+			}
+		},
+		"cover-chip": {
+			"$value": {
+				"color": {
+					"colorSpace": "srgb",
+					"components": [
+						0,
+						0,
+						0
+					],
+					"alpha": 0.1
+				},
+				"offsetX": {
+					"value": 0,
+					"unit": "px"
+				},
+				"offsetY": {
+					"value": 0,
+					"unit": "px"
+				},
+				"blur": {
+					"value": 0.5,
+					"unit": "rem"
+				},
+				"spread": {
+					"value": 0,
+					"unit": "px"
+				}
+			},
+			"$description": "Cover strip button.",
+			"$extensions": {
+				"com.parasolui": {
+					"css": "--parasol-shadow-part-cover-chip"
+				}
+			}
+		},
+		"cover-chip-hover": {
+			"$value": {
+				"color": {
+					"colorSpace": "srgb",
+					"components": [
+						0,
+						0,
+						0
+					],
+					"alpha": 0.2
+				},
+				"offsetX": {
+					"value": 0,
+					"unit": "px"
+				},
+				"offsetY": {
+					"value": 0,
+					"unit": "px"
+				},
+				"blur": {
+					"value": 0.5,
+					"unit": "rem"
+				},
+				"spread": {
+					"value": 0,
+					"unit": "px"
+				}
+			},
+			"$description": "Cover strip button on hover.",
+			"$extensions": {
+				"com.parasolui": {
+					"css": "--parasol-shadow-part-cover-chip-hover"
+				}
+			}
+		},
+		"icon-chip": {
+			"$value": {
+				"color": {
+					"colorSpace": "srgb",
+					"components": [
+						0,
+						0,
+						0
+					],
+					"alpha": 0.18
+				},
+				"offsetX": {
+					"value": 0,
+					"unit": "px"
+				},
+				"offsetY": {
+					"value": 1,
+					"unit": "px"
+				},
+				"blur": {
+					"value": 3,
+					"unit": "px"
+				},
+				"spread": {
+					"value": 0,
+					"unit": "px"
+				}
+			},
+			"$description": "Launcher icon chip over a cover.",
+			"$extensions": {
+				"com.parasolui": {
+					"css": "--parasol-shadow-part-icon-chip"
+				}
+			}
+		}
+	}
+}

@@ -1,0 +1,24 @@
+/*
+  The app's one stylesheet, imported first by main.ts.
+
+  - Tailwind, scanning this folder for classes (`source('.')`). The kit's stylesheets add their own
+    packages' sources with @source, so their classes are built too.
+  - parasol.css: the kit's tokens (Light and Dark; other themes load when chosen), its component rules,
+    scrollbars, focus ring and font. Always after Tailwind.
+  - An app that uses @parasolui/views (data views, or PageShell for a page) also imports
+    '@parasolui/views/styles/views.css' after parasol.css; it brings the editor's styles with it.
+    An app that uses only the editor (@parasolui/editor) imports
+    '@parasolui/editor/styles/editor.css' instead.
+*/
+@import 'tailwindcss' source('.');
+@import '@parasolui/ui/styles/parasol.css';
+
+html,
+body {
+	margin: 0;
+	height: 100%;
+	overflow: hidden;
+	overscroll-behavior: none;
+	background: var(--background);
+	color: var(--foreground);
+}

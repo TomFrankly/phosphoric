@@ -1,0 +1,26 @@
+{
+	"$description": "Matcha Hojicha: a Parasol UI original palette. Card #251f19 is the page (bg-0), the gallery's page color #1a1612 is bg-1. Pale green-tea light with a deep leaf accent; dark is Hojicha, roasted brown with a fresh green. Gentle, in a rounded sans. A cousin of Everforest, lighter and sweeter.",
+	"id": "matchaDark",
+	"scheme": "dark",
+	"colors": {
+		"background": "#251f19",
+		"surface1": "#1a1612",
+		"foreground": "#ebe3d1",
+		"accent": "#a6c967",
+		"danger": "#e07a5f",
+		"warning": "#d9b95a",
+		"success": "#a6c967",
+		"info": "#72bfae",
+		"hues": {
+			"red": "#e07a5f",
+			"orange": "#e0955f",
+			"yellow": "#d9b95a",
+			"green": "#a6c967",
+			"cyan": "#72bfae",
+			"blue": "#82a8d8",
+			"purple": "#b69be0",
+			"pink": "#dc8fb0",
+			"gray": "#b0a58f"
+		}
+	}
+}

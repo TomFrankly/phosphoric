@@ -1,0 +1,354 @@
+/* ============================================================================
+ * Tactility (design/tactility-gallery, Recipe 3 "Quiet tactile"). Depth
+ * you can feel: a lit top edge and a soft shadow on filled buttons, a press that sinks a pixel,
+ * raised switch thumbs and select triggers, keycap shortcut chips, menu rows that give under a
+ * press. Behind a flag while we try it: the UI tester's Tactility row sets data-parasol-tact on <html>
+ * (shared/debugging/tactility.ts). Without the attribute, or with "off", nothing here applies.
+ *
+ * Two layers:
+ *   levels (here, design rule 33's fixed points): Subtle and Full set the amounts below;
+ *   slots (packages/tokens/tokens/semantic/tact.json, --parasol-tact-*): every part drawn (filled
+ *     buttons, the chosen segment and its track, chips and tags, ghost icon buttons), built from
+ *     those amounts, the shape layer (gloss, soft) and the theme's own tokens. A theme replaces a
+ *     whole slot in its semantic/tact.<id>.json (Aqua's gel), so nothing here names a theme
+ *     (rule 67). The rules below only place slots.
+ *
+ * Layout-neutral like shape.css: insets, box-shadows, background images, a translate and a scale.
+ * Imported after shape.css (twglobal.css), whose rings and lifts stay first in every list.
+ * ========================================================================== */
+
+/* The amounts the slots are built from. */
+:root[data-parasol-tact='subtle'] {
+	--parasol-tact-hi: 0.16; /* top highlight on accent fills (light) */
+	--parasol-tact-sheen-a: 0.07; /* the gradient's top stop on accent fills */
+	--parasol-tact-sheen-mix: 30%; /* the gradient's top stop on neutral fills, of --parasol-edge-hi */
+	--parasol-tact-lo: 0.08; /* the shaded bottom edge */
+	--parasol-tact-d1: 0.09; /* contact shadow */
+	--parasol-tact-d2: 0.12; /* ambient shadow */
+	--parasol-tact-glow: 28%; /* the accent's glow under an accent fill */
+}
+:root[data-parasol-tact='full'] {
+	--parasol-tact-hi: 0.22;
+	--parasol-tact-sheen-a: 0.1;
+	--parasol-tact-sheen-mix: 40%;
+	--parasol-tact-lo: 0.12;
+	--parasol-tact-d1: 0.14;
+	--parasol-tact-d2: 0.18;
+	--parasol-tact-glow: 42%;
+}
+
+/* Filled buttons (kit primary, secondary, danger; Capture; Scratchpad's Capture to; the footer
+   Actions button). Accent fills (the kit primary's bg-primary too; a hand-drawn one says so with
+   data-parasol-raised="accent") get a white sheen and an accent ring and glow; neutral fills the theme's highlight. A button with an
+   image fill (the parasolButton base's bg-cover) keeps its image. */
+:root[data-parasol-tact]:not([data-parasol-tact='off']) .parasol-raised:not([style*='background-image']) {
+	background-image: var(--parasol-tact-sheen);
+	box-shadow: var(--parasol-shape-ring-md), var(--parasol-shape-drop-md), var(--parasol-tact-edge), var(--parasol-tact-drop);
+}
+:root[data-parasol-tact]:not([data-parasol-tact='off']) .parasol-raised:is(.bg-primary-solid, .bg-primary, .capture-button, [data-parasol-raised='accent']):not([style*='background-image']) {
+	background-image: var(--parasol-tact-sheen-accent), var(--parasol-tact-fill);
+	box-shadow:
+		var(--parasol-shape-ring-md),
+		var(--parasol-shape-drop-md),
+		var(--parasol-tact-edge-accent),
+		var(--parasol-tact-drop),
+		var(--parasol-tact-glow-accent);
+}
+/* Pressed: down a pixel into an inset shadow, the sheen gone. A theme with its own press
+   (Neo-Brutal's --parasol-shape-press) keeps it: the larger of the two wins. */
+:root[data-parasol-tact]:not([data-parasol-tact='off']) .parasol-raised:active:not(:disabled, [aria-haspopup], [aria-pressed], [data-parasol-row-button]) {
+	background-image: none;
+	box-shadow: var(--parasol-shape-ring-md), var(--parasol-tact-pressed);
+	translate: var(--parasol-shape-press) max(var(--parasol-shape-press), var(--parasol-tact-sink));
+}
+:root[data-parasol-tact]:not([data-parasol-tact='off'])
+	.parasol-raised:is(.bg-primary-solid, .bg-primary, .capture-button, [data-parasol-raised='accent']):active:not(:disabled, [aria-haspopup], [style*='background-image']) {
+	background-image: var(--parasol-tact-pressed-fill);
+}
+
+/* Quiet buttons (icon, ghost, minimal, outline): half a pixel down with the inset shadow. A value
+   drawn as a button so a click edits it (a page's property, `data-parasol-field`) is a field, not a
+   button: it doesn't sink, and nor does a row or heading drawn as one (`data-parasol-row-button`). */
+:root[data-parasol-tact]:not([data-parasol-tact='off'])
+	[data-slot='button']:not(.parasol-raised):active:not(:disabled, [aria-haspopup], [aria-pressed], [data-parasol-field], [data-parasol-row-button]) {
+	box-shadow: var(--parasol-tact-pressed);
+	translate: 0 calc(var(--parasol-tact-sink) / 2);
+}
+
+/* Switch thumb: stands up off the track. */
+:root[data-parasol-tact]:not([data-parasol-tact='off']) [data-slot='switch-thumb'] {
+	background-image: var(--parasol-tact-thumb-image);
+	box-shadow: var(--parasol-tact-thumb);
+}
+
+/* Switch tracks and checkboxes: a theme's skin over the accent fill while on, and a shadow
+   (none by default). Their shape edge is an outline, and the focus ring keeps its own. */
+:root[data-parasol-tact]:not([data-parasol-tact='off']) [data-slot='switch'][data-state='checked'] {
+	background-image: var(--parasol-tact-switch-fill);
+}
+:root[data-parasol-tact]:not([data-parasol-tact='off']) [data-slot='switch']:not(:focus-visible) {
+	box-shadow: var(--parasol-tact-switch-shadow);
+}
+:root[data-parasol-tact]:not([data-parasol-tact='off']) [data-slot='checkbox']:is([data-state='checked'], [data-state='indeterminate']) {
+	background-image: var(--parasol-tact-checkbox-fill);
+}
+:root[data-parasol-tact]:not([data-parasol-tact='off']) [data-slot='checkbox']:not(:focus-visible) {
+	box-shadow: var(--parasol-tact-checkbox-shadow);
+}
+
+/* Select triggers: raised like a key, sunk while open or pressed. */
+:root[data-parasol-tact]:not([data-parasol-tact='off']) [data-slot='select-trigger'] {
+	background-image: var(--parasol-tact-sheen);
+	box-shadow: var(--parasol-shape-ring-sm), inset 0 1px 0 var(--parasol-tact-edge-hi), var(--parasol-tact-drop);
+}
+:root[data-parasol-tact]:not([data-parasol-tact='off']) [data-slot='select-trigger']:is(:active, [data-state='open']) {
+	background-image: none;
+	box-shadow: var(--parasol-shape-ring-sm), var(--parasol-tact-pressed);
+}
+
+/* The chosen segment (Radio, switchers) and tab: raised a little, in the theme's selected skin.
+   Under a sliding pill (toggle-group/slide.ts) the pill wears it, copied from here (--tw-shadow
+   is the shadow it copies), and the segment itself stays clear so the skin slides with it. */
+:root[data-parasol-tact]:not([data-parasol-tact='off'])
+	:is([data-slot='toggle-group-item'][data-state='on'], [data-slot='tabs-trigger'][data-state='active']) {
+	--tw-shadow: var(--parasol-tact-segment);
+	background-image: var(--parasol-tact-sheen), var(--parasol-tact-segment-fill);
+	box-shadow: var(--parasol-tact-segment);
+}
+:root[data-parasol-tact]:not([data-parasol-tact='off'])
+	[data-sliding-pill] > :is([data-slot='toggle-group-item'][data-state='on'], [data-slot='tabs-trigger'][data-state='active']) {
+	background-image: none;
+	box-shadow: none;
+}
+/* An app's Radio track (data-parasol-radio): its own fill and edge until a theme sets a
+   skin. The kit's tab rows have no track, tactile or not. */
+:root[data-parasol-tact]:not([data-parasol-tact='off']) [data-slot='toggle-group'][data-parasol-radio] {
+	background-image: var(--parasol-tact-track);
+	box-shadow: var(--parasol-tact-track-shadow);
+}
+/* A flat tab row (data-parasol-tact-flat): the home screen's scope rail sits among plain rows, so its
+   chosen tab keeps the flat tint and the row no track. */
+:root[data-parasol-tact]:not([data-parasol-tact='off'])
+	[data-parasol-tact-flat] :is([data-slot='tabs-trigger'][data-state='active'], [data-slot='tabs-list'][data-parasol-tabs]) {
+	background-image: none;
+	box-shadow: none;
+}
+/* A checked select option and a selected row that opts in: the selected skin only (none by default). */
+:root[data-parasol-tact]:not([data-parasol-tact='off'])
+	:is([data-slot='select-item'][data-state='checked'], [data-parasol-tact-row]:is([aria-selected='true'], [data-selected='true'])) {
+	background-image: var(--parasol-tact-selected);
+}
+
+/* Chips and tags (Tag, StatusBadge, a coloured select value): a gradient, ring and sheen in the
+   chip's own hue over its wash. Every amount is 0 by default, so nothing shows until a theme sets
+   them; the hue is set here because a token can't see an element's own variables. */
+:root[data-parasol-tact]:not([data-parasol-tact='off']) .parasol-tag {
+	--parasol-chip-hue: var(--tag-text);
+}
+:root[data-parasol-tact]:not([data-parasol-tact='off']) .parasol-status {
+	--parasol-chip-hue: var(--tone);
+}
+:root[data-parasol-tact]:not([data-parasol-tact='off']) [data-parasol-chip] {
+	--parasol-chip-hue: var(--option-color);
+}
+:root[data-parasol-tact]:not([data-parasol-tact='off']) :is(.parasol-tag, .parasol-status, [data-parasol-chip]) {
+	background-image:
+		linear-gradient(to bottom, color-mix(in srgb, var(--parasol-tact-light) calc(var(--parasol-tact-chip-sheen) * var(--parasol-shape-gloss, 1) * 100%), transparent) 0 50%, transparent 50%),
+		linear-gradient(to bottom, color-mix(in srgb, var(--parasol-chip-hue) calc(var(--parasol-tact-chip-top) * 100%), transparent), color-mix(in srgb, var(--parasol-chip-hue) calc(var(--parasol-tact-chip-bottom) * 100%), transparent));
+	box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--parasol-chip-hue) calc(var(--parasol-tact-chip-ring) * 100%), transparent);
+}
+:root[data-parasol-tact]:not([data-parasol-tact='off']) .parasol-status-dot {
+	background-image: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--parasol-tact-light) calc(var(--parasol-tact-chip-dot) * var(--parasol-shape-gloss, 1) * 100%), transparent), transparent 60%);
+}
+
+/* Ghost icon buttons in a window bar (the popup and flow-editor headers: back, close, the more-menu
+   buttons; toolbars stay flat): a theme's glass skin at rest, and a rounder corner. The focus ring
+   and the press keep theirs. */
+:root[data-parasol-tact]:not([data-parasol-tact='off']) :is([data-popup-header], [data-flow-editor-header]) [data-slot='button'][data-variant='ghost'][data-size^='icon'] {
+	background-image: var(--parasol-tact-icon-button);
+}
+:root[data-parasol-tact]:not([data-parasol-tact='off']) :is([data-popup-header], [data-flow-editor-header]) [data-slot='button'][data-variant='ghost'][data-size^='icon']:not(:focus-visible, :active) {
+	box-shadow: var(--parasol-tact-icon-button-shadow);
+}
+:root[data-parasol-tact]:not([data-parasol-tact='off']) :is([data-popup-header], [data-flow-editor-header]) [data-slot='button'][data-variant='ghost']:is([data-size='icon-xs']) {
+	border-radius: max(min(var(--radius-md), 10px), calc(var(--parasol-tact-icon-button-round) * 999px));
+}
+:root[data-parasol-tact]:not([data-parasol-tact='off']) :is([data-popup-header], [data-flow-editor-header]) [data-slot='button'][data-variant='ghost']:is([data-size='icon-sm'], [data-size='icon-bar']) {
+	border-radius: max(min(var(--radius-md), 12px), calc(var(--parasol-tact-icon-button-round) * 999px));
+}
+
+/* Shortcut chips: a key's bottom edge. */
+:root[data-parasol-tact]:not([data-parasol-tact='off']) kbd[data-slot='kbd'] {
+	box-shadow: var(--parasol-shape-ring-sm), var(--parasol-tact-key);
+}
+
+/* Rows: menu items, select options and any row that opts in (data-parasol-tact-row) give under a
+   press, fast down and a springy release. */
+:root[data-parasol-tact]:not([data-parasol-tact='off'])
+	:is([data-slot='dropdown-menu-item'], [data-slot='select-item'], [data-parasol-tact-row]) {
+	transition:
+		scale 320ms cubic-bezier(0.34, 1.56, 0.64, 1),
+		background-color var(--parasol-duration-fast, 120ms);
+}
+:root[data-parasol-tact]:not([data-parasol-tact='off'])
+	:is([data-slot='dropdown-menu-item'], [data-slot='select-item'], [data-parasol-tact-row]):active:not([data-disabled]) {
+	scale: var(--parasol-tact-row-press);
+	transition-duration: 80ms;
+}
+
+/* Reduced motion (the OS or Disable animations): the depth stays, the movement goes. */
+:root[data-parasol-tact][data-parasol-motion='reduced'] :is(.parasol-raised, [data-slot='button']):active {
+	translate: none;
+}
+:root[data-parasol-tact][data-parasol-motion='reduced'] :is([data-slot='dropdown-menu-item'], [data-slot='select-item'], [data-parasol-tact-row]):active {
+	scale: none;
+}
+
+/* ---------------------------------------------------------------------------------------------
+ * Aqua next's slots (design/theme-ideas-gallery/aqua-next.html, pieces 1 to 10). Each one is
+ * none, 0 or the part's own value by default, so a theme that doesn't set it looks as it did.
+ * ------------------------------------------------------------------------------------------- */
+
+/* 1. Window bars: the popup and flow-editor headers and the Capture footer wear the theme's
+   chrome, a gloss over the card's surface, with inset light and shade (inset only, so nothing
+   paints over a neighbour). */
+:root[data-parasol-tact]:not([data-parasol-tact='off']) :is([data-popup-header], [data-flow-editor-header]) {
+	background-image: var(--parasol-tact-chrome);
+	box-shadow: var(--parasol-tact-chrome-shadow);
+}
+:root[data-parasol-tact]:not([data-parasol-tact='off']) [data-flow-footer] {
+	background-color: var(--parasol-tact-surface-layer);
+	background-image: var(--parasol-tact-chrome);
+	box-shadow: var(--parasol-tact-foot-shadow);
+}
+
+/* 2. The card's surface: one light across the whole card (Main's <main>), and the layers inside
+   it (the list, the flow editor, its destination card and property list) clear to show it when
+   the theme says so (surface-layer; bg-0 by default). */
+:root[data-parasol-tact]:not([data-parasol-tact='off']) [data-parasol-surface='card'] {
+	background-image: var(--parasol-tact-surface);
+}
+:root[data-parasol-tact]:not([data-parasol-tact='off']) [data-parasol-surface='layer'] {
+	background-color: var(--parasol-tact-surface-layer);
+}
+
+/* 3. Floating panels (menus, select lists, context menus, popovers, toasts): the theme's glass,
+   a gloss at the top and a rim. The glass tokens carry their Solid fallback (design rule 33). */
+:root[data-parasol-tact]:not([data-parasol-tact='off']) [data-parasol-menu]:not([data-slot='destination-list']) {
+	background-color: var(--parasol-glass-panel);
+	background-image: var(--parasol-tact-panel);
+	backdrop-filter: var(--parasol-glass-panel-filter);
+	box-shadow: var(--parasol-menu-shadow), var(--parasol-tact-panel-rim);
+}
+:root[data-parasol-tact]:not([data-parasol-tact='off']) :is([data-slot='popover-content'], [data-parasol-toast-item]) {
+	background-color: var(--parasol-glass-popover);
+	background-image: var(--parasol-tact-panel);
+	backdrop-filter: var(--parasol-glass-panel-filter);
+	box-shadow: var(--parasol-elevation-popover-ring), var(--parasol-tact-panel-rim);
+}
+
+/* 4. Text fields: pressed into the surface. The neutral focus halo stays (design rule 8). */
+:root[data-parasol-tact]:not([data-parasol-tact='off']) [data-slot][data-parasol-input]:not(.minimal) {
+	box-shadow: var(--parasol-tact-field);
+}
+:root[data-parasol-tact]:not([data-parasol-tact='off']) [data-slot][data-parasol-input]:not(.minimal):is(.focused, :focus-within) {
+	box-shadow: 0 0 0 var(--parasol-input-ring-width) var(--parasol-input-ring), var(--parasol-tact-field);
+}
+
+/* 5. Flow icon tiles: a gem in the tile's own hue, a gloss dome over the top half, a rim and a
+   tinted drop. Both amounts are 0 by default, which mixes every layer to transparent. */
+:root[data-parasol-tact]:not([data-parasol-tact='off']) [data-parasol-icon][data-tone] {
+	background-image:
+		linear-gradient(to bottom, color-mix(in srgb, var(--parasol-tact-light) calc(var(--parasol-tact-gem-sheen) * var(--parasol-shape-gloss, 1) * 100%), transparent), transparent 50%),
+		linear-gradient(to bottom, color-mix(in srgb, var(--tone-text) calc(var(--parasol-tact-gem-depth) * 6%), transparent), color-mix(in srgb, var(--tone-text) calc(var(--parasol-tact-gem-depth) * 22%), transparent));
+	box-shadow:
+		inset 0 0 0 1px color-mix(in srgb, var(--tone-text) calc(var(--parasol-tact-gem-depth) * 26%), transparent),
+		0 1px 2px color-mix(in srgb, var(--tone-text) calc(var(--parasol-tact-gem-depth) * 24%), transparent);
+}
+
+/* 6. Scrollbar thumbs: a gel lit down one side, over the thumb's own tone. No track (rule 13). */
+:root[data-parasol-tact]:not([data-parasol-tact='off']) *::-webkit-scrollbar-thumb {
+	background-image: var(--parasol-tact-scrollbar-thumb);
+}
+
+/* 7. Capture breathes (pulse, an amount of light that fades in and out inside it) and fills with
+   moving gel stripes while it saves (busy). Opacity and translate only (rule 12); both stop under
+   reduced motion, and the stripes repeat every 12px across, so one step is 12px * sqrt(2). */
+:root[data-parasol-tact]:not([data-parasol-tact='off']) .capture-button::before,
+:root[data-parasol-tact]:not([data-parasol-tact='off']) .capture-button::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	pointer-events: none;
+	border-radius: inherit;
+}
+:root[data-parasol-tact]:not([data-parasol-tact='off']) .capture-button::before {
+	background-image: radial-gradient(120% 140% at 50% 120%, var(--parasol-tact-light), transparent 70%);
+	opacity: 0;
+}
+:root[data-parasol-tact]:not([data-parasol-tact='off']):not([data-parasol-motion='reduced']) .capture-button:not(.busy, .disabled)::before {
+	animation: parasol-tact-breathe 3.2s ease-in-out infinite;
+}
+:root[data-parasol-tact]:not([data-parasol-tact='off']) .capture-button::after {
+	right: -18px;
+	background-image: var(--parasol-tact-busy);
+	opacity: 0;
+}
+:root[data-parasol-tact]:not([data-parasol-tact='off']) .capture-button.busy::after {
+	opacity: 1;
+}
+:root[data-parasol-tact]:not([data-parasol-tact='off']):not([data-parasol-motion='reduced']) .capture-button.busy::after {
+	animation: parasol-tact-stripes 0.6s linear infinite;
+}
+@keyframes parasol-tact-breathe {
+	50% {
+		opacity: var(--parasol-tact-pulse);
+	}
+}
+@keyframes parasol-tact-stripes {
+	to {
+		translate: calc(-12px * 1.41421) 0;
+	}
+}
+
+/* 8. Jelly: the switch thumb travels on the theme's curve (the stretch itself is
+   packages/ui/src/motion/squish.ts). The kit's own curve and duration by default. */
+:root[data-parasol-tact]:not([data-parasol-tact='off']):not([data-parasol-motion='reduced']) [data-slot='switch-thumb'] {
+	transition-timing-function: var(--parasol-tact-thumb-ease);
+	transition-duration: var(--parasol-tact-thumb-duration);
+}
+
+/* 9. Panels grow out of their trigger (Bits sets the transform origin) from further down, on the
+   theme's curve; toasts rise on it. The kit's 96%, curve and duration by default.
+   The knobs are the .parasol-pop ones (motion.css); under reduced motion it only fades, so this
+   stays out of the way there. */
+@media (prefers-reduced-motion: no-preference) {
+	:root[data-parasol-tact]:not([data-parasol-tact='off']):not([data-parasol-motion='reduced'])
+		:is([data-parasol-menu], [data-slot='popover-content']):where([data-state='open'], [data-open]:not([data-open='false'])) {
+		--parasol-pop-scale: min(0.96, calc(1 - var(--parasol-tact-pop)));
+		--parasol-pop-in-ease: var(--parasol-tact-pop-ease);
+		--parasol-pop-in: var(--parasol-tact-pop-duration);
+	}
+}
+:root[data-parasol-tact]:not([data-parasol-tact='off']) [data-parasol-toast-item]:not([data-leaving], [data-swiping], [data-reduced]) {
+	/* The toast's own three transitions, in its order; only the first (transform) changes. */
+	transition-duration: max(var(--parasol-duration-page), var(--parasol-tact-pop-duration)), var(--parasol-duration-slow), var(--parasol-duration-page);
+	transition-timing-function: var(--parasol-tact-pop-ease), var(--parasol-ease-standard), var(--parasol-ease-enter);
+}
+
+/* 10. Keycaps get the theme's glass face; today in a calendar its fill, number and ring, and the
+   chosen day the accent fill's gel. */
+:root[data-parasol-tact]:not([data-parasol-tact='off']) kbd[data-slot='kbd'] {
+	background-image: var(--parasol-tact-key-fill);
+}
+:root[data-parasol-tact]:not([data-parasol-tact='off']) [data-slot][data-parasol-date] {
+	--parasol-date-today-bg: var(--parasol-tact-today-fill);
+	--parasol-date-today-fg: var(--parasol-tact-today-text);
+}
+:root[data-parasol-tact]:not([data-parasol-tact='off']) [data-parasol-date-calendar] [data-bits-day][data-today] {
+	box-shadow: var(--parasol-tact-today);
+}
+:root[data-parasol-tact]:not([data-parasol-tact='off']) [data-parasol-date-calendar] [data-bits-day][data-selected]:not([data-today]) {
+	background-image: var(--parasol-tact-sheen-accent), var(--parasol-tact-fill);
+}

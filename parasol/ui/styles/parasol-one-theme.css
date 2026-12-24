@@ -1,0 +1,5 @@
+/*
+  The same as parasol.css, which now has only Light's and Dark's tokens and loads every other theme when it is shown.
+  Kept for apps that imported it by this name.
+*/
+@import './parasol.css';

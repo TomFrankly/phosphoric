@@ -1,0 +1,17 @@
+{
+	"id": "fade-truncate",
+	"name": "Fade truncation + reveal",
+	"number": 61,
+	"kind": "css",
+	"from": "polish-gallery:type/fade-truncate",
+	"what": "Long Notion page titles fade out softly at the edge instead of ending in \"…\", and hovering a title that was actually cut reveals the whole thing in place; titles that fit show nothing.",
+	"applies": [
+		"ListRow",
+		"SidebarItem",
+		"Table",
+		"Gallery"
+	],
+	"ios": "Touch has no hover: use numberOfLines={1} with ellipsizeMode=\"tail\" and show the full title in the long-press preview (context menu) instead.",
+	"default": false,
+	"proposed": true
+}

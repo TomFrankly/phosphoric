@@ -1,0 +1,14 @@
+{
+	"id": "condense-header",
+	"name": "Condensing title",
+	"number": 34,
+	"kind": "behaviour",
+	"from": "polish-gallery:layout/condense-header",
+	"what": "A big page title that scrolls up into a compact bar title, with the bar gaining its blur and hairline only once content actually slides under it.",
+	"applies": [
+		"PageHeader"
+	],
+	"ios": "Free and native: headerLargeTitle: true in React Navigation's native stack, with headerTransparent and headerBlurEffect: 'systemMaterial' for the blur.",
+	"default": false,
+	"proposed": true
+}

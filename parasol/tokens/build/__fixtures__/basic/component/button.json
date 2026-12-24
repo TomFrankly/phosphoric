@@ -1,0 +1,21 @@
+{
+	"button": {
+		"$extensions": { "com.parasolui": { "css": "--parasol-button" } },
+		"bg": { "$type": "color", "$value": "{fill.primary-solid}" },
+		"text": { "$type": "color", "$value": "{text.muted-foreground}" },
+		"shadow": {
+			"$type": "shadow",
+			"$value": {
+				"color": "{edge.hair}",
+				"offsetX": { "value": 0, "unit": "px" },
+				"offsetY": { "value": 1, "unit": "px" },
+				"blur": { "value": 2, "unit": "px" },
+				"spread": { "value": 0, "unit": "px" }
+			}
+		},
+		"press": {
+			"$type": "transition",
+			"$value": { "duration": "{motion.duration.fast}", "timingFunction": "{motion.spring.snappy}" }
+		}
+	}
+}

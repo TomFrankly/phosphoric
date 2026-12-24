@@ -1,0 +1,68 @@
+/* The copy of what's being dragged, and the line where it lands (./ghost.ts). Its corners and
+   fill are the held thing's own, set from ghost.ts, so nothing shows past the copy's corners. */
+.parasol-drag-ghost {
+	box-shadow: var(--parasol-elevation-popover);
+	opacity: 0.94;
+}
+/* Stepping clear of what the drop goes inside (`data-drop-inside`), so its name and ring show. */
+@media (prefers-reduced-motion: no-preference) {
+	.parasol-drag-ghost {
+		transition: translate var(--parasol-duration-fast) var(--parasol-ease-out);
+	}
+}
+/* The 'offset' drop look (setDropLook): the ghost hangs off the pointer, see-through, so the drop
+   line under it shows. Along an axis it hangs off along the axis only. */
+.parasol-drag-ghost[data-look='offset'] {
+	translate: var(--parasol-space-4) var(--parasol-space-3);
+	opacity: 0.6;
+}
+.parasol-drag-ghost[data-look='offset'][data-axis='y'] {
+	translate: 0 var(--parasol-space-3);
+}
+.parasol-drag-ghost[data-look='offset'][data-axis='x'] {
+	translate: var(--parasol-space-4) 0;
+}
+.parasol-drag-ghost-count {
+	position: absolute;
+	top: var(--parasol-space-1);
+	right: var(--parasol-space-1);
+	min-width: var(--parasol-space-5);
+	padding: 0 var(--parasol-space-1-5);
+	border-radius: var(--parasol-radius-full);
+	background: var(--primary);
+	color: var(--primary-foreground);
+	font-size: var(--parasol-type-caption);
+	font-weight: 600;
+	line-height: var(--parasol-space-5);
+	text-align: center;
+}
+html.parasol-dragging,
+html.parasol-dragging * {
+	cursor: grabbing !important;
+}
+.parasol-drop-line {
+	position: fixed;
+	z-index: 999;
+	border-radius: var(--parasol-radius-full);
+	background: var(--primary);
+	pointer-events: none;
+}
+.parasol-lifted {
+	opacity: 0.4;
+}
+
+/* An area whose presses hold to drag (holdsTouch): on a touch screen a long press is the area's own
+   (a menu, a drag), so the system doesn't also select its text or give a link or picture its
+   callout. What you type in keeps its selection. */
+@media (any-pointer: coarse) {
+	[data-holds-touch] {
+		-webkit-touch-callout: none;
+		-webkit-user-select: none;
+		user-select: none;
+	}
+	[data-holds-touch] :is(input, textarea, [contenteditable]:not([contenteditable='false'])) {
+		-webkit-touch-callout: default;
+		-webkit-user-select: text;
+		user-select: text;
+	}
+}

@@ -1,0 +1,17 @@
+{
+	"id": "search-scrolls-to-top",
+	"name": "Search scrolls to the top",
+	"number": 68,
+	"kind": "behaviour",
+	"from": "polish-gallery:lists/search-scrolls-to-top",
+	"what": "When the search text of a list or menu changes, the list scrolls back to its top with the first match highlighted, so a list scrolled down never hides the first match above the view. It does nothing when the list first opens. Design rule 22, always on in the app.",
+	"code": "packages/ui/src/search-scroll.ts",
+	"applies": [
+		"Combobox",
+		"ContextMenu",
+		"CommandPalette",
+		"Sidebar"
+	],
+	"ios": "searchable() lists: scrollTo the first row's id (ScrollViewReader) when the query changes.",
+	"default": false
+}

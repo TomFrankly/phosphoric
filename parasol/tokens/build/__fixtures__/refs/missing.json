@@ -1,0 +1,5 @@
+{
+	"$type": "dimension",
+	"a": { "$value": "{b}" },
+	"b": { "$value": "{nowhere.at-all}" }
+}

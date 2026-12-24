@@ -1,0 +1,14 @@
+{
+	"id": "color-blind",
+	"name": "Not colour alone",
+	"number": 46,
+	"kind": "behaviour",
+	"from": "polish-gallery:a11y/color-blind",
+	"what": "Status that relies on red versus green turns into two identical olive dots for deuteranopia. StatusBadge's dot takes a shape per tone (ok a dot, warn a triangle, error a diamond, info a ring, neutral a dash: STATUS_SHAPE), beside the word, and keeps its fill under forced colours.",
+	"applies": [
+		"StatusBadge"
+	],
+	"ios": "Same icons in the app (SF Symbols checkmark.circle.fill / xmark.circle.fill); read Differentiate Without Colour through a small native module…",
+	"default": true,
+	"code": "packages/ui/src/desktop/StatusBadge.svelte"
+}

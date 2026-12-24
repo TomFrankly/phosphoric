@@ -1,0 +1,409 @@
+{
+	"name": "tokens",
+	"version": "2025.10",
+	"sets": {
+		"primitive": {
+			"sources": [
+				{ "$ref": "primitive/color.json" },
+				{ "$ref": "primitive/motion.json" },
+				{ "$ref": "primitive/space.json" },
+				{ "$ref": "primitive/radius.json" },
+				{ "$ref": "primitive/type.json" },
+				{ "$ref": "primitive/shadow.json" }
+			]
+		},
+		"semantic": {
+			"sources": [
+				{ "$ref": "semantic/motion.json" },
+				{ "$ref": "semantic/space.json" },
+				{ "$ref": "semantic/radius.json" },
+				{ "$ref": "semantic/type.json" },
+				{ "$ref": "semantic/shadow.json" },
+				{ "$ref": "semantic/shape.json" },
+				{ "$ref": "semantic/tact.json" },
+				{ "$ref": "semantic/glass.json" },
+				{ "$ref": "semantic/look.json" },
+				{ "$ref": "semantic/chip.json" }
+			]
+		},
+		"component": {
+			"sources": [
+				{ "$ref": "component/button.json" },
+				{ "$ref": "component/switch.json" },
+				{ "$ref": "component/checkbox.json" },
+				{ "$ref": "component/segment.json" },
+				{ "$ref": "component/modal.json" },
+				{ "$ref": "component/focus-ring.json" },
+				{ "$ref": "component/shadow.json" },
+				{ "$ref": "component/icon.json" },
+				{ "$ref": "component/resize-handle.json" },
+				{ "$ref": "component/settings.json" }
+			]
+		}
+	},
+	"modifiers": {
+		"theme": {
+			"default": "light",
+			"contexts": {
+				"light": [{ "$ref": "semantic/color.light.json" }, { "$ref": "semantic/elevation.light.json" }, { "$ref": "semantic/chip.light.json" }],
+				"dark": [{ "$ref": "semantic/color.dark.json" }, { "$ref": "semantic/elevation.dark.json" }, { "$ref": "semantic/chip.dark.json" }],
+				"sepia": [{ "$ref": "semantic/color.sepia.json" }, { "$ref": "semantic/elevation.sepia.json" }],
+				"warmStudioLight": [{ "$ref": "semantic/color.warmStudioLight.json" }, { "$ref": "semantic/elevation.warmStudioLight.json" }],
+				"warmStudioDark": [{ "$ref": "semantic/color.warmStudioDark.json" }, { "$ref": "semantic/elevation.warmStudioDark.json" }],
+				"highContrastLight": [{ "$ref": "semantic/color.highContrastLight.json" }, { "$ref": "semantic/elevation.highContrastLight.json" }, { "$ref": "semantic/shape.highContrastLight.json" }],
+				"highContrastDark": [{ "$ref": "semantic/color.highContrastDark.json" }, { "$ref": "semantic/elevation.highContrastDark.json" }, { "$ref": "semantic/shape.highContrastDark.json" }],
+				"solarizedLight": [{ "$ref": "semantic/color.solarizedLight.json" }, { "$ref": "semantic/elevation.solarizedLight.json" }],
+				"solarizedDark": [{ "$ref": "semantic/color.solarizedDark.json" }, { "$ref": "semantic/elevation.solarizedDark.json" }],
+				"synthwave": [{ "$ref": "semantic/color.synthwave.json" }, { "$ref": "semantic/elevation.synthwave.json" }],
+				"everforestLight": [{ "$ref": "semantic/color.everforestLight.json" }, { "$ref": "semantic/elevation.everforestLight.json" }],
+				"everforestDark": [{ "$ref": "semantic/color.everforestDark.json" }, { "$ref": "semantic/elevation.everforestDark.json" }],
+				"catppuccinLight": [{ "$ref": "semantic/color.catppuccinLight.json" }, { "$ref": "semantic/elevation.catppuccinLight.json" }],
+				"catppuccinDark": [{ "$ref": "semantic/color.catppuccinDark.json" }, { "$ref": "semantic/elevation.catppuccinDark.json" }],
+				"nordLight": [{ "$ref": "semantic/color.nordLight.json" }, { "$ref": "semantic/elevation.nordLight.json" }],
+				"nordDark": [{ "$ref": "semantic/color.nordDark.json" }, { "$ref": "semantic/elevation.nordDark.json" }],
+				"gruvboxLight": [{ "$ref": "semantic/color.gruvboxLight.json" }, { "$ref": "semantic/elevation.gruvboxLight.json" }],
+				"gruvboxDark": [{ "$ref": "semantic/color.gruvboxDark.json" }, { "$ref": "semantic/elevation.gruvboxDark.json" }],
+				"rosePineLight": [{ "$ref": "semantic/color.rosePineLight.json" }, { "$ref": "semantic/elevation.rosePineLight.json" }],
+				"rosePineDark": [{ "$ref": "semantic/color.rosePineDark.json" }, { "$ref": "semantic/elevation.rosePineDark.json" }],
+				"tokyoNight": [{ "$ref": "semantic/color.tokyoNight.json" }, { "$ref": "semantic/elevation.tokyoNight.json" }],
+				"yin": [{ "$ref": "semantic/color.yin.json" }, { "$ref": "semantic/elevation.yin.json" }],
+				"yang": [{ "$ref": "semantic/color.yang.json" }, { "$ref": "semantic/elevation.yang.json" }],
+				"hacker": [{ "$ref": "semantic/color.hacker.json" }, { "$ref": "semantic/elevation.hacker.json" }],
+				"terminalAmber": [{ "$ref": "semantic/color.terminalAmber.json" }, { "$ref": "semantic/elevation.terminalAmber.json" }],
+				"lofiLight": [{ "$ref": "semantic/color.lofiLight.json" }, { "$ref": "semantic/elevation.lofiLight.json" }],
+				"lofiDark": [{ "$ref": "semantic/color.lofiDark.json" }, { "$ref": "semantic/elevation.lofiDark.json" }],
+				"matchaLight": [{ "$ref": "semantic/color.matchaLight.json" }, { "$ref": "semantic/elevation.matchaLight.json" }],
+				"matchaDark": [{ "$ref": "semantic/color.matchaDark.json" }, { "$ref": "semantic/elevation.matchaDark.json" }],
+				"deepSeaLight": [{ "$ref": "semantic/color.deepSeaLight.json" }, { "$ref": "semantic/elevation.deepSeaLight.json" }],
+				"deepSeaDark": [{ "$ref": "semantic/color.deepSeaDark.json" }, { "$ref": "semantic/elevation.deepSeaDark.json" }],
+				"neoBrutalLight": [{ "$ref": "semantic/color.neoBrutalLight.json" }, { "$ref": "semantic/elevation.neoBrutalLight.json" }, { "$ref": "semantic/shape.neoBrutalLight.json" }],
+				"neoBrutalDark": [{ "$ref": "semantic/color.neoBrutalDark.json" }, { "$ref": "semantic/elevation.neoBrutalDark.json" }, { "$ref": "semantic/shape.neoBrutalDark.json" }],
+				"aquaLight": [{ "$ref": "semantic/color.aquaLight.json" }, { "$ref": "semantic/elevation.aquaLight.json" }, { "$ref": "semantic/shape.aquaLight.json" }, { "$ref": "semantic/tact.aquaLight.json" }, { "$ref": "semantic/glass.aquaLight.json" }],
+				"aquaDark": [{ "$ref": "semantic/color.aquaDark.json" }, { "$ref": "semantic/elevation.aquaDark.json" }, { "$ref": "semantic/shape.aquaDark.json" }, { "$ref": "semantic/tact.aquaDark.json" }, { "$ref": "semantic/glass.aquaDark.json" }]
+			},
+			"$extensions": {
+				"com.parasolui": {
+					"categories": [
+						{ "id": "standard", "label": "Standard" },
+						{ "id": "highContrast", "label": "High contrast" },
+						{ "id": "community", "label": "Community" },
+						{ "id": "playful", "label": "Playful" }
+					],
+					"themes": {
+						"light": { "label": "Light", "scheme": "light", "icon": "lucide:sun", "category": "standard", "tier": "free" },
+						"dark": { "label": "Dark", "scheme": "dark", "icon": "lucide:moon", "category": "standard", "tier": "free" },
+						"sepia": { "label": "Sepia", "scheme": "light", "icon": "lucide:book", "category": "standard", "tier": "pro" },
+						"highContrastLight": { "label": "High Contrast Light", "scheme": "light", "icon": "lucide:contrast", "contrast": "high", "category": "highContrast", "tier": "free" },
+						"highContrastDark": { "label": "High Contrast Dark", "scheme": "dark", "icon": "lucide:eclipse", "contrast": "high", "category": "highContrast", "tier": "free" },
+						"solarizedLight": { "label": "Solarized Light", "scheme": "light", "icon": "lucide:sun-medium", "category": "community", "tier": "pro" },
+						"solarizedDark": { "label": "Solarized Dark", "scheme": "dark", "icon": "lucide:moon-star", "category": "community", "tier": "pro" },
+						"synthwave": {
+							"label": "Synthwave",
+							"category": "playful",
+							"tier": "pro",
+							"scheme": "dark",
+							"icon": "lucide:audio-lines",
+							"channel": "insider",
+							"credit": "Inspired by Synthwave '84 by Robb Owen (MIT)",
+							"effects": {
+								"offers": ["glow"],
+								"default": "subtle",
+								"presets": {
+									"subtle": { "values": { "glow": "subtle" } },
+									"full": { "values": { "glow": "strong" } }
+								}
+							}
+						},
+						"everforestLight": {
+							"label": "Everforest Light",
+							"category": "community",
+							"tier": "pro",
+							"scheme": "light",
+							"icon": "lucide:trees",
+							"channel": "insider",
+							"contrast": "faithful",
+							"credit": "Everforest by sainnhe (MIT)"
+						},
+						"everforestDark": {
+							"label": "Everforest Dark",
+							"category": "community",
+							"tier": "pro",
+							"scheme": "dark",
+							"icon": "lucide:tree-pine",
+							"channel": "insider",
+							"contrast": "faithful",
+							"credit": "Everforest by sainnhe (MIT)"
+						},
+						"catppuccinLight": {
+							"hues": { "solidLightness": 0.62 },
+							"label": "Catppuccin Latte",
+							"category": "community",
+							"tier": "pro",
+							"scheme": "light",
+							"icon": "lucide:coffee",
+							"channel": "insider",
+							"credit": "Catppuccin (MIT)"
+						},
+						"catppuccinDark": {
+							"label": "Catppuccin Mocha",
+							"category": "community",
+							"tier": "pro",
+							"scheme": "dark",
+							"icon": "lucide:cat",
+							"channel": "insider",
+							"credit": "Catppuccin (MIT)"
+						},
+						"nordLight": {
+							"hues": { "solidLightness": 0.61 },
+							"label": "Nord Light",
+							"category": "community",
+							"tier": "pro",
+							"scheme": "light",
+							"icon": "lucide:snowflake",
+							"channel": "insider",
+							"credit": "Nord by Sven Greb (MIT)"
+						},
+						"nordDark": {
+							"hues": { "textLightness": 0.85 },
+							"label": "Nord Dark",
+							"category": "community",
+							"tier": "pro",
+							"scheme": "dark",
+							"icon": "lucide:mountain-snow",
+							"channel": "insider",
+							"contrast": "faithful",
+							"credit": "Nord by Arctic Ice Studio (MIT)"
+						},
+						"gruvboxLight": {
+							"hues": { "solidLightness": 0.62 },
+							"label": "Gruvbox Light",
+							"category": "community",
+							"tier": "pro",
+							"scheme": "light",
+							"icon": "lucide:wheat",
+							"channel": "insider",
+							"credit": "Gruvbox by Pavel Pertsev (MIT)"
+						},
+						"gruvboxDark": {
+							"label": "Gruvbox Dark",
+							"category": "community",
+							"tier": "pro",
+							"scheme": "dark",
+							"icon": "lucide:flame",
+							"channel": "insider",
+							"credit": "Gruvbox by Pavel Pertsev (MIT)"
+						},
+						"rosePineLight": {
+							"label": "Rosé Pine Dawn",
+							"category": "community",
+							"tier": "pro",
+							"scheme": "light",
+							"icon": "lucide:flower-2",
+							"channel": "insider",
+							"credit": "Rosé Pine (MIT)"
+						},
+						"rosePineDark": {
+							"label": "Rosé Pine",
+							"category": "community",
+							"tier": "pro",
+							"scheme": "dark",
+							"icon": "lucide:flower",
+							"channel": "insider",
+							"credit": "Rosé Pine (MIT)"
+						},
+						"tokyoNight": {
+							"label": "Tokyo Night",
+							"category": "community",
+							"tier": "pro",
+							"scheme": "dark",
+							"icon": "lucide:building-complex",
+							"channel": "insider",
+							"credit": "Tokyo Night by Enkia (MIT)"
+						},
+						"yin": {
+							"label": "Yin",
+							"category": "community",
+							"tier": "pro",
+							"scheme": "dark",
+							"icon": "lucide:sunset",
+							"channel": "insider",
+							"credit": "Based on Vesper by Rauno Freiberg (MIT)"
+						},
+						"yang": {
+							"label": "Yang",
+							"category": "community",
+							"tier": "pro",
+							"scheme": "light",
+							"icon": "lucide:sunrise",
+							"channel": "insider"
+						},
+						"hacker": {
+							"label": "Hacker Green",
+							"category": "playful",
+							"tier": "pro",
+							"scheme": "dark",
+							"icon": "lucide:terminal",
+							"channel": "insider",
+							"monochrome": true,
+							"hues": { "neutral": { "angle": 148, "chroma": 0.2 } },
+							"effects": {
+								"offers": ["glow", "crt", "phosphor", "terminal-font", "editor-terminal-font", "line-bubbles", "monochrome-media"],
+								"default": "subtle",
+								"presets": {
+									"subtle": { "values": { "glow": "subtle", "crt": "subtle", "terminal-font": "on", "line-bubbles": "on" } },
+									"full": { "values": { "glow": "strong", "crt": "full", "phosphor": "soft", "terminal-font": "on", "line-bubbles": "on", "monochrome-media": "on" } }
+								}
+							}
+						},
+						"terminalAmber": {
+							"label": "Hacker Amber",
+							"category": "playful",
+							"tier": "pro",
+							"scheme": "dark",
+							"icon": "lucide:square-terminal",
+							"channel": "insider",
+							"monochrome": true,
+							"hues": { "neutral": { "angle": 75, "chroma": 0.16 } },
+							"effects": {
+								"offers": ["glow", "crt", "phosphor", "terminal-font", "editor-terminal-font", "line-bubbles", "monochrome-media"],
+								"default": "subtle",
+								"presets": {
+									"subtle": { "values": { "glow": "subtle", "crt": "subtle", "terminal-font": "on", "line-bubbles": "on" } },
+									"full": { "values": { "glow": "strong", "crt": "full", "phosphor": "soft", "terminal-font": "on", "line-bubbles": "on", "monochrome-media": "on" } }
+								}
+							}
+						},
+						"lofiLight": {
+							"hues": { "solidLightness": 0.61 },
+							"label": "Lo-fi Cassette Side A",
+							"category": "playful",
+							"tier": "pro",
+							"scheme": "light",
+							"icon": "lucide:cassette-tape",
+							"channel": "insider"
+						},
+						"lofiDark": {
+							"label": "Lo-fi Cassette Side B",
+							"category": "playful",
+							"tier": "pro",
+							"scheme": "dark",
+							"icon": "lucide:disc-3",
+							"channel": "insider"
+						},
+						"matchaLight": {
+							"label": "Matcha",
+							"category": "playful",
+							"tier": "pro",
+							"scheme": "light",
+							"icon": "lucide:leaf",
+							"channel": "insider"
+						},
+						"matchaDark": {
+							"label": "Hojicha",
+							"category": "playful",
+							"tier": "pro",
+							"scheme": "dark",
+							"icon": "lucide:cookie",
+							"channel": "insider"
+						},
+						"deepSeaLight": {
+							"hues": { "solidLightness": 0.625 },
+							"label": "Deep Sea Shallows",
+							"category": "playful",
+							"tier": "pro",
+							"scheme": "light",
+							"icon": "lucide:waves",
+							"channel": "insider"
+						},
+						"deepSeaDark": {
+							"label": "Deep Sea Abyss",
+							"category": "playful",
+							"tier": "pro",
+							"scheme": "dark",
+							"icon": "lucide:fish",
+							"channel": "insider",
+							"effects": {
+								"offers": ["glow"],
+								"default": "subtle",
+								"presets": {
+									"subtle": { "values": { "glow": "subtle" } },
+									"full": { "values": { "glow": "strong" } }
+								}
+							}
+						},
+						"neoBrutalLight": {
+							"label": "Neo-Brutal Light",
+							"category": "playful",
+							"tier": "pro",
+							"scheme": "light",
+							"icon": "lucide:square",
+							"channel": "dev"
+						},
+						"neoBrutalDark": {
+							"label": "Neo-Brutal Dark",
+							"category": "playful",
+							"tier": "pro",
+							"scheme": "dark",
+							"icon": "lucide:layers",
+							"channel": "dev"
+						},
+						"aquaLight": {
+							"label": "Aqua Light",
+							"category": "playful",
+							"tier": "pro",
+							"scheme": "light",
+							"icon": "lucide:fish",
+							"channel": "dev"
+						},
+						"aquaDark": {
+							"label": "Aqua Dark",
+							"category": "playful",
+							"tier": "pro",
+							"scheme": "dark",
+							"icon": "lucide:waves",
+							"channel": "dev"
+						},
+						"warmStudioLight": {
+							"label": "Warm Studio Light",
+							"category": "standard",
+							"tier": "free",
+							"scheme": "light",
+							"icon": "lucide:sun-dim"
+						},
+						"warmStudioDark": {
+							"label": "Warm Studio Dark",
+							"category": "standard",
+							"tier": "free",
+							"scheme": "dark",
+							"icon": "lucide:moon-star"
+						}
+					}
+				}
+			}
+		},
+		"density": {
+			"default": "compact",
+			"contexts": {
+				"compact": [],
+				"desktop": [{ "$ref": "semantic/space.desktop.json" }],
+				"large": [{ "$ref": "semantic/space.desktop.json" }, { "$ref": "semantic/space.large.json" }, { "$ref": "semantic/type.large.json" }]
+			},
+			"$extensions": {
+				"com.parasolui": {
+					"contexts": {
+						"compact": { "label": "Compact" },
+						"desktop": { "label": "Desktop", "selectors": [".parasol-desktop", "[data-parasol-density='desktop']"] },
+						"large": { "label": "Large", "selectors": ["[data-parasol-density='large']", "[data-parasol-density='large'] .parasol-desktop"] }
+					}
+				}
+			}
+		}
+	},
+	"resolutionOrder": [
+		{ "$ref": "#/sets/primitive" },
+		{ "$ref": "#/sets/semantic" },
+		{ "$ref": "#/modifiers/theme" },
+		{ "$ref": "#/modifiers/density" },
+		{ "$ref": "#/sets/component" }
+	]
+}

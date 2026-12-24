@@ -1,0 +1,334 @@
+{
+	"$description": "Tactility's slots (packages/ui/styles/tact.css, design/tactility-gallery): every part of the depth tactility draws, as tokens a theme can replace whole. A theme writes its own semantic/tact.<id>.json (listed in its resolver context after its color and elevation files, and its shape file if it has one) setting any of these paths; Aqua's gel and bevel are such a file. The levels (Off, Subtle, Full: the UI tester's Tactility row puts data-parasol-tact on <html>) set the amounts these are built from in tact.css (--parasol-tact-hi, -lo, -d1, -d2, -sheen-a, -sheen-mix, -glow); nothing here shows while tactility is off. Several values are CSS text built from those amounts and from the shape layer (gloss, soft) and the theme's own tokens, so a theme that leaves this file alone gets the stock look in its own colors.",
+	"tact": {
+		"$extensions": {
+			"com.parasolui": {
+				"css": "--parasol-tact"
+			}
+		},
+		"ink": {
+			"$type": "color",
+			"$value": "#000000",
+			"$description": "What shadows and shaded bottom edges are mixed from. Aqua: a teal navy."
+		},
+		"light": {
+			"$type": "color",
+			"$value": "#ffffff",
+			"$description": "What highlights on accent fills (the sheen, the lit top edge) and on switch thumbs are mixed from."
+		},
+		"sink": {
+			"$type": "dimension",
+			"$value": "1px",
+			"$description": "How far a pressed filled button moves down (the larger of this and the shape layer's press wins). 0px: it stays put and only its shading changes."
+		},
+		"row-press": {
+			"$type": "number",
+			"$value": 0.985,
+			"$description": "How small a menu row or list row gets while pressed (a scale). 1: it doesn't move."
+		},
+		"dark": {
+			"$type": "number",
+			"$value": "calc(1 + max(0, var(--parasol-popover-a2, 0.04) - 0.04) * 4.6)",
+			"$description": "How much stronger shadows are on this theme: 1 on light themes, about 2.2 on dark ones (from the elevation tokens' popover alpha), since a shadow on a dark fill reads at half strength."
+		},
+		"shade": {
+			"$type": "number",
+			"$value": "calc(var(--parasol-shape-soft, 1) * var(--parasol-tact-dark))",
+			"$description": "What every soft tactility shadow's alpha is multiplied by: the shape layer's soft share times dark."
+		},
+		"edge-hi": {
+			"$type": "color",
+			"$value": "color-mix(in srgb, var(--parasol-edge-hi) min(100%, calc(var(--parasol-shape-gloss, 1) * 100%)), transparent)",
+			"$description": "The lit top edge on neutral parts: the theme's highlight (--parasol-edge-hi) at the shape layer's gloss."
+		},
+		"fill": {
+			"$type": "gradient",
+			"$value": "none",
+			"$description": "The accent fill's own gradient, under its sheen (Aqua's gel). none: the button's own fill shows, with its hover and pressed colors."
+		},
+		"pressed-fill": {
+			"$type": "gradient",
+			"$value": "none",
+			"$description": "The accent fill while pressed. none: the button's own pressed color."
+		},
+		"selected": {
+			"$type": "gradient",
+			"$value": "none",
+			"$description": "The skin of a selected row or chosen option (a chosen segment or tab, a checked select option, a selected list row), under its sheen. none: today's selected fill."
+		},
+		"segment-fill": {
+			"$type": "gradient",
+			"$value": "{tact.selected}",
+			"$description": "The chosen segment's or tab's skin, under its sheen: the selected skin by default. A theme sets its own when the chosen option and a selected row differ (Aqua: a white pill, a teal row)."
+		},
+		"track": {
+			"$type": "gradient",
+			"$value": "none",
+			"$description": "The track behind a switcher's options (Radio), over its own fill. none: today's flat track."
+		},
+		"track-shadow": {
+			"$type": "shadow",
+			"$value": "inset 0 0 0 1px var(--color-parasol-control-track-edge)",
+			"$description": "The track's shadow, replacing today's 1px inset edge (the default). A sunken track is an inset shadow here."
+		},
+		"segment": {
+			"$type": "shadow",
+			"$value": "var(--parasol-shape-ring-sm), inset 0 1px 0 var(--parasol-tact-edge-hi), 0 0 0 0.5px var(--parasol-edge-hair), 0 1px 2px color-mix(in srgb, var(--parasol-tact-ink) calc(var(--parasol-tact-d1) * var(--parasol-tact-shade) * 100%), transparent)",
+			"$description": "The chosen segment's or tab's whole shadow: the shape ring, a lit top edge, a hairline and a small drop. A raised pill sets a larger drop here and a white selected."
+		},
+		"chip-top": {
+			"$type": "number",
+			"$value": 0,
+			"$description": "Chips and tags (Tag, StatusBadge, colored select values): the share of the chip's hue at the top of a gradient laid over its own wash, 0 to 1. 0: no gradient."
+		},
+		"chip-bottom": {
+			"$type": "number",
+			"$value": 0,
+			"$description": "The share of the chip's hue at the bottom of that gradient, 0 to 1."
+		},
+		"chip-ring": {
+			"$type": "number",
+			"$value": 0,
+			"$description": "The share of the chip's hue in a 1px inset ring, 0 to 1. 0: no ring."
+		},
+		"chip-sheen": {
+			"$type": "number",
+			"$value": 0,
+			"$description": "A white highlight over the chip's top half, 0 to 1, times the shape gloss. 0: none."
+		},
+		"chip-dot": {
+			"$type": "number",
+			"$value": 0,
+			"$description": "A white glint on a status dot (an orb), 0 to 1, times the shape gloss. 0: a flat dot."
+		},
+		"icon-button": {
+			"$type": "gradient",
+			"$value": "none",
+			"$description": "The fill of a ghost icon button in a window bar (the popup and flow-editor headers: back, close, the more-menu buttons; not toolbars) at rest. none: today's transparent ghost."
+		},
+		"icon-button-shadow": {
+			"$type": "shadow",
+			"$value": "none",
+			"$description": "A ghost icon button's shadow at rest (a glass button's soft drop). none: no shadow."
+		},
+		"icon-button-round": {
+			"$type": "number",
+			"$value": 0,
+			"$description": "How round a ghost icon button is: 0 keeps its corner, 1 makes it a circle."
+		},
+		"switch-fill": {
+			"$type": "gradient",
+			"$value": "none",
+			"$description": "An on switch's track, over its accent fill (a gel). none: today's flat fill."
+		},
+		"switch-shadow": {
+			"$type": "shadow",
+			"$value": "none",
+			"$description": "A switch track's shadow, on or off (a sunken track is an inset shadow). none: no shadow."
+		},
+		"checkbox-fill": {
+			"$type": "gradient",
+			"$value": "none",
+			"$description": "A checked (or mixed) checkbox, over its accent fill. none: today's flat fill."
+		},
+		"checkbox-shadow": {
+			"$type": "shadow",
+			"$value": "none",
+			"$description": "A checkbox's shadow, checked or not. none: no shadow."
+		},
+		"sheen": {
+			"$type": "gradient",
+			"$value": "linear-gradient(to bottom, color-mix(in srgb, var(--parasol-edge-hi) calc(var(--parasol-tact-sheen-mix) * var(--parasol-shape-gloss, 1)), transparent), transparent 80%)",
+			"$description": "The highlight gradient on neutral raised parts (secondary buttons, select triggers, the chosen segment)."
+		},
+		"sheen-accent": {
+			"$type": "gradient",
+			"$value": "linear-gradient(to bottom, color-mix(in srgb, var(--parasol-tact-light) calc(var(--parasol-tact-sheen-a) * var(--parasol-shape-gloss, 1) * 100%), transparent), transparent 75%)",
+			"$description": "The highlight gradient on accent fills (primary buttons, Capture)."
+		},
+		"thumb-image": {
+			"$type": "gradient",
+			"$value": "linear-gradient(to bottom, color-mix(in srgb, var(--parasol-tact-light) calc(0.5 * var(--parasol-shape-gloss, 1) * 100%), transparent), transparent)",
+			"$description": "The highlight on a switch thumb."
+		},
+		"edge": {
+			"$type": "shadow",
+			"$value": [
+				"inset 0 1px 0 var(--parasol-tact-edge-hi)",
+				"inset 0 -1px 0 color-mix(in srgb, var(--parasol-tact-ink) calc(var(--parasol-tact-lo) * 0.6 * var(--parasol-shape-gloss, 1) * 100%), transparent)",
+				"0 0 0 1px color-mix(in srgb, var(--parasol-edge-hair) calc(var(--parasol-shape-soft, 1) * 100%), transparent)"
+			],
+			"$description": "A neutral raised part's edges: lit top, shaded bottom, a hairline ring."
+		},
+		"edge-accent": {
+			"$type": "shadow",
+			"$value": [
+				"inset 0 1px 0 color-mix(in srgb, var(--parasol-tact-light) calc(var(--parasol-tact-hi) * var(--parasol-shape-gloss, 1) * 100%), transparent)",
+				"inset 0 -1px 0 color-mix(in srgb, var(--parasol-tact-ink) calc(var(--parasol-tact-lo) * var(--parasol-shape-gloss, 1) * 100%), transparent)",
+				"0 0 0 1px color-mix(in oklab, var(--primary-solid) calc(80% * var(--parasol-shape-soft, 1)), transparent)"
+			],
+			"$description": "An accent fill's edges: lit top, shaded bottom, a ring of the accent."
+		},
+		"drop": {
+			"$type": "shadow",
+			"$value": [
+				"0 1px 2px color-mix(in srgb, var(--parasol-tact-ink) calc(var(--parasol-tact-d1) * var(--parasol-tact-shade) * 100%), transparent)",
+				"0 2px 6px -2px color-mix(in srgb, var(--parasol-tact-ink) calc(var(--parasol-tact-d2) * var(--parasol-tact-shade) * 100%), transparent)"
+			],
+			"$description": "The soft shadow under a raised part: contact and ambient."
+		},
+		"glow-accent": {
+			"$type": "shadow",
+			"$value": "0 3px 10px -3px color-mix(in srgb, var(--primary-solid) calc(var(--parasol-tact-glow) * var(--parasol-shape-soft, 1)), transparent)",
+			"$description": "The accent's glow under an accent fill."
+		},
+		"pressed": {
+			"$type": "shadow",
+			"$value": "inset 0 1px 2.5px color-mix(in srgb, var(--parasol-tact-ink) calc(0.16 * var(--parasol-tact-shade) * 100%), transparent)",
+			"$description": "The inset shadow of anything pressed or open."
+		},
+		"thumb": {
+			"$type": "shadow",
+			"$value": [
+				"0 0 0 0.5px color-mix(in srgb, var(--parasol-tact-ink) calc(0.06 * var(--parasol-tact-shade) * 100%), transparent)",
+				"0 1px 2px color-mix(in srgb, var(--parasol-tact-ink) calc(var(--parasol-tact-d1) * 1.3 * var(--parasol-tact-shade) * 100%), transparent)",
+				"0 2px 5px -1px color-mix(in srgb, var(--parasol-tact-ink) calc(var(--parasol-tact-d2) * var(--parasol-tact-shade) * 100%), transparent)"
+			],
+			"$description": "A switch thumb's shadow, standing it off the track."
+		},
+		"key": {
+			"$type": "shadow",
+			"$value": [
+				"inset 0 -1px 0 color-mix(in srgb, var(--parasol-tact-ink) calc(0.14 * var(--parasol-tact-dark) * 100%), transparent)",
+				"inset 0 1px 0 var(--parasol-tact-edge-hi)",
+				"0 0.5px 0 color-mix(in srgb, var(--parasol-tact-ink) calc(0.08 * var(--parasol-tact-shade) * 100%), transparent)"
+			],
+			"$description": "A shortcut chip's keycap edges."
+		},
+		"chrome": {
+			"$type": "gradient",
+			"$value": "none",
+			"$description": "The popup's and flow editor's window bars (the header, and the popup footer that holds Capture): an image over the bar's own fill (Aqua: a glass gloss split at the middle). none: the bar is the card's flat color."
+		},
+		"chrome-shadow": {
+			"$type": "shadow",
+			"$value": "none",
+			"$description": "The header bar's shadow: a lit top edge and a soft shade where it meets the body. none: no shadow."
+		},
+		"foot-shadow": {
+			"$type": "shadow",
+			"$value": "none",
+			"$description": "The popup footer's shadow: its lit top edge and a soft shade above it. none: no shadow."
+		},
+		"surface": {
+			"$type": "gradient",
+			"$value": "none",
+			"$description": "The popup card's body, under all its content: an image over bg-0 (Aqua: a sky gradient and faint water light). The theme check samples text over it. none: the flat card."
+		},
+		"surface-layer": {
+			"$type": "color",
+			"$value": "var(--color-parasol-bg-0)",
+			"$description": "The card's inner layers (the list, the flow editor, its destination and property list) while tactility is on: bg-0 by default, as without tactility; a theme with a surface makes them clear so its light runs across the card in one piece."
+		},
+		"panel": {
+			"$type": "gradient",
+			"$value": "none",
+			"$description": "Floating panels (menus, popovers, select lists, tooltips): an image over their fill, such as a gloss at the top. none: their own flat fill. Glass itself is --parasol-glass-panel."
+		},
+		"panel-rim": {
+			"$type": "shadow",
+			"$value": "0 0 #0000",
+			"$description": "An inset rim drawn inside a floating panel, after its own shadow (a white glass rim). 0 0 #0000: none."
+		},
+		"field": {
+			"$type": "shadow",
+			"$value": "0 0 #0000",
+			"$description": "A text field's depth at rest and in focus, before its focus halo (an inset field is an inner shadow and a lit lower lip). The fill stays neutral (design rule 8). 0 0 #0000: none."
+		},
+		"gem-sheen": {
+			"$type": "number",
+			"$value": 0,
+			"$description": "Icon tiles marked data-parasol-icon-tile (a flow's or workflow's icon in its colored square): a gloss dome over the tile's top half, 0 to 1, times the shape gloss. 0: a flat tile."
+		},
+		"gem-depth": {
+			"$type": "number",
+			"$value": 0,
+			"$description": "How much of the tile's own hue becomes a lit gradient, a darker rim and a tinted drop, 0 to 1. 0: the tile's own flat tint."
+		},
+		"scrollbar-thumb": {
+			"$type": "gradient",
+			"$value": "none",
+			"$description": "An image on the scrollbar thumb (a gel), over its own color. Scrollbars keep no track (design rule 13). none: the plain thumb."
+		},
+		"pulse": {
+			"$type": "number",
+			"$value": 0,
+			"$description": "The default button (Capture) breathes: the strength of a slow glow that fades in and out, 0 to 1. Off under reduced motion and while the button is busy. 0: none."
+		},
+		"busy": {
+			"$type": "gradient",
+			"$value": "none",
+			"$description": "A filled button that is working (Capture while it saves): an image that moves across it (Aqua: gel stripes). Still under reduced motion. none: only the spinner."
+		},
+		"spring": {
+			"$type": "cubicBezier",
+			"$value": "{motion.spring.snappy}",
+			"$description": "The curve a switch thumb, the sliding switcher pill and a checkbox's check travel on: a spring (motion.spring.*). A theme picks a springier one ({motion.spring.jelly}). The build writes its settle time beside it (--parasol-tact-spring-duration), 0ms under reduced motion.",
+			"$extensions": { "com.parasolui": { "native": false } }
+		},
+		"squish": {
+			"$type": "number",
+			"$value": 0,
+			"$description": "How much a switch thumb and the sliding pill stretch along their travel and settle back (a scale), 0 to 0.3. 0: they keep their shape."
+		},
+		"pop": {
+			"$type": "number",
+			"$value": 0,
+			"$description": "How much smaller floating panels (menus, select lists, popovers) and toasts start as they open from their trigger, 0 to 0.4. Below the kit's own 4% it changes nothing. 0: the kit's entry."
+		},
+		"pop-ease": {
+			"$type": "cubicBezier",
+			"$value": "{motion.ease.enter}",
+			"$description": "The curve floating panels open on and toasts rise on (Aqua: the jelly spring, which overshoots a little). The kit's enter curve by default.",
+			"$extensions": { "com.parasolui": { "native": false } }
+		},
+		"pop-duration": {
+			"$type": "duration",
+			"$value": "{motion.duration.base}",
+			"$description": "How long they open for: a spring's settle time (Aqua: 520ms, the jelly spring's). The kit's duration by default.",
+			"$extensions": { "com.parasolui": { "native": false } }
+		},
+		"thumb-ease": {
+			"$type": "cubicBezier",
+			"$value": "{motion.ease.standard}",
+			"$description": "The curve a switch thumb travels on (Aqua: the jelly spring). The kit's standard curve by default, as without tactility.",
+			"$extensions": { "com.parasolui": { "native": false } }
+		},
+		"thumb-duration": {
+			"$type": "duration",
+			"$value": "{motion.duration.base}",
+			"$description": "How long the thumb travels for (Aqua: 520ms).",
+			"$extensions": { "com.parasolui": { "native": false } }
+		},
+		"key-fill": {
+			"$type": "gradient",
+			"$value": "none",
+			"$description": "A shortcut chip's keycap face, over its own fill (a glass keycap). none: its flat fill."
+		},
+		"today": {
+			"$type": "shadow",
+			"$value": "0 0 #0000",
+			"$description": "Today in a calendar: a ring drawn inside the day (Aqua: a glass ring). 0 0 #0000: no ring."
+		},
+		"today-fill": {
+			"$type": "color",
+			"$value": "transparent",
+			"$description": "Today's fill in a calendar while tactility is on. None by default, as without tactility: today is its red number, quieter than the chosen day's fill (macOS Calendar's mini month)."
+		},
+		"today-text": {
+			"$type": "color",
+			"$value": "var(--destructive-text)",
+			"$description": "Today's number, over today-fill (none by default); keeps 4.5:1 on it."
+		}
+	}
+}

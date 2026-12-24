@@ -1,0 +1,20 @@
+{
+	"id": "interruptible",
+	"name": "Interruptible motion",
+	"number": 2,
+	"kind": "behaviour",
+	"from": "polish-gallery:motion/interruptible",
+	"what": "Click a toggle again mid-animation and it turns around from where it is, instead of jumping to the end or restarting. Menus, popovers, Select, Combobox and tooltips open and close on CSS transitions (.parasol-pop in motion.css), not keyframes.",
+	"applies": [
+		"Popover",
+		"DropdownMenu",
+		"ContextMenu",
+		"Select",
+		"Combobox",
+		"Tooltip",
+		"Switch"
+	],
+	"ios": "Reanimated shared values retarget by default (withSpring from the current value).",
+	"default": true,
+	"code": "packages/ui/styles/motion.css"
+}

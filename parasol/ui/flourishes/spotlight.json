@@ -1,0 +1,16 @@
+{
+	"id": "spotlight",
+	"name": "Cursor spotlight",
+	"number": 13,
+	"kind": "css",
+	"from": "polish-gallery:materials/spotlight",
+	"what": "A soft glow and a lit edge follow the pointer across a grid of cards, catching neighbouring cards' borders too.",
+	"applies": [
+		"Tile",
+		"RecordCard",
+		"Gallery"
+	],
+	"ios": "Not applicable as a hover effect.",
+	"default": false,
+	"proposed": true
+}

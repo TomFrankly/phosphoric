@@ -1,0 +1,16 @@
+{
+	"id": "glass-blur",
+	"name": "Frosted header",
+	"number": 11,
+	"kind": "token-preset",
+	"from": "polish-gallery:materials/glass-blur",
+	"what": "The popup's header stays put while the flow list scrolls underneath it, frosted with backdrop-filter: blur() saturate() so you see colour moving behind it, not a hard cut.",
+	"applies": [
+		"PageHeader",
+		"Table",
+		"Dialog"
+	],
+	"ios": "expo-blur <BlurView intensity tint=\"systemChromeMaterial\"> behind a header, or the native large-title navigation bar, which does this for free.",
+	"default": false,
+	"proposed": true
+}

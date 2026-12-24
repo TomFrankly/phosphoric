@@ -1,0 +1,147 @@
+/*
+  The screen's look: Parasol UI's dark theme in white on black, square and still, in a terminal's font.
+  The tube gives it its colour. The kit is sized in rems, so --text sizes all of it.
+*/
+@import 'tailwindcss' source('.');
+@import '@parasolui/ui/styles/parasol.css';
+@import '@parasolui/editor/styles/editor.css';
+@import '@fontsource/vt323/latin-400.css';
+@import '@fontsource/vt323/latin-ext-400.css';
+
+@font-face {
+	font-family: 'IBM 3270';
+	src: url('../fonts/3270.woff2') format('woff2');
+	font-display: block;
+}
+
+:root:root {
+	--text: 24px;
+	--face: VT323, 'IBM 3270', monospace;
+	font-size: var(--text);
+	--font-family: var(--face);
+	--font-sans: var(--face);
+	--font-mono: var(--face);
+	--parasol-font-theme: var(--face);
+	--parasol-font-mono: var(--face);
+
+	--bar: #b4b4b4;
+	--heading: #fff;
+	--background: #000;
+	--foreground: #c4c4c4;
+	--foreground-strong: #fff;
+	--muted-foreground: #8f8f8f;
+	--subtle-foreground: #777;
+	--primary: #fff;
+	--primary-foreground: #000;
+	--primary-text: #fff;
+	--border: #5a5a5a;
+	--ring: #fff;
+	--muted: #1c1c1c;
+	--popover: #000;
+	--popover-foreground: #c4c4c4;
+	--accent: #2c2c2c;
+	--accent-foreground: #fff;
+	--color-parasol-menu-bg: #000;
+	--color-parasol-menu-panel-bg: #000;
+	--parasol-glass-popover: #000;
+	--parasol-glass-panel: #000;
+	--parasol-tint-hover: #2e2e2e;
+	--parasol-tint-active: #3a3a3a;
+	--color-parasol-menu-highlight: #3a3a3a;
+	--color-parasol-hover: #2e2e2e;
+	--color-parasol-selection: transparent;
+	--parasol-type-page-h1: 2.1rem;
+	--parasol-type-page-h2: 1.5rem;
+	--parasol-type-page-h3: 1.15rem;
+	--parasol-leading-page-body: 1.2rem;
+	--parasol-leading-page-heading: 1.05;
+}
+:root:root[data-phosphor='color'] {
+	--bar: #5fc9d6;
+	--heading: #ffd75e;
+	--primary-text: #7fbcff;
+}
+:root:root[data-face='3270'] {
+	--face: 'IBM 3270', VT323, monospace;
+}
+
+*,
+*::before,
+*::after {
+	border-radius: 0 !important;
+	box-shadow: none !important;
+	text-shadow: none !important;
+	letter-spacing: 0 !important;
+	font-variant-numeric: normal !important;
+	font-feature-settings: normal !important;
+	font-variant-ligatures: none !important;
+	animation-duration: 1ms !important;
+	animation-delay: 0s !important;
+	transition: none !important;
+}
+
+html,
+body {
+	margin: 0;
+	height: 100%;
+	overflow: hidden;
+	overscroll-behavior: none;
+	background: #000;
+	color: var(--foreground);
+	font-family: var(--face);
+}
+
+.pm-doc :is(h1, h2, h3) {
+	color: var(--heading);
+}
+.pm-doc strong,
+.pm-doc th {
+	color: #fff;
+}
+.pm-doc h2 {
+	border-bottom: 2px solid #4c4c4c;
+	padding-bottom: 0.1em;
+}
+.pm-doc em {
+	color: #ddd;
+}
+.pm-doc a {
+	color: var(--primary-text);
+	text-decoration: underline;
+	background: none;
+}
+.pm-doc :not(pre) > code {
+	color: #fff;
+	background: #2b2b2b;
+	border: 0;
+	padding: 0 0.2em;
+	font-size: 1em;
+}
+.pm-doc blockquote {
+	border-left: 0.3rem solid #8a8a8a;
+	padding-left: 0.8rem;
+	color: #a9a9a9;
+}
+.pm-doc > .flat-list-item.pm-after-row {
+	margin-top: 0;
+}
+.pm-doc .flat-list-item[data-kind='todo'] {
+	padding-left: 2.1rem;
+}
+.pm-doc .flat-list-item[data-kind='todo']::after {
+	left: 0;
+	top: 0;
+	width: 1.6rem;
+	height: var(--pm-line);
+}
+/* What floats over the page needs an edge, with no shadow to lift it. */
+.pm-float,
+[data-bits-floating-content-wrapper] > *,
+[role='menu'],
+[role='dialog'] {
+	background: #000 !important;
+	border: 2px solid #b0b0b0 !important;
+}
+[data-scroller] {
+	scrollbar-width: auto;
+}

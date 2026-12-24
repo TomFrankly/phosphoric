@@ -1,0 +1,80 @@
+# Dependencies
+node_modules/
+
+# Build and test output
+dist/
+.vite/
+coverage/
+playwright-report/
+test-results/
+*.tsbuildinfo
+
+# Env files: every one but the example, which holds blank values
+.env
+.env.*
+!.env.example
+
+# Keys and secrets
+*.pem
+*.key
+*.p12
+*.pfx
+.dev.vars
+.dev.vars.*
+
+# Deploy tools' local state
+.wrangler/
+.vercel/
+.netlify/
+
+# Logs
+*.log
+npm-debug.log*
+
+# Editors and OS
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+*.swp
+*~
+
+# An agent's local settings
+.claude/settings.local.json
+
+# More secrets, and anything meant for one computer
+*.token
+*.local
+*.keystore
+id_rsa*
+id_ed25519*
+credentials*.json
+secrets*.json
+.npmrc.local
+
+# Notion's command-line tool and its workers
+.ntn/
+.notion/
+
+# Personal scratch files and databases
+/private/
+/notes/
+/scratch/
+*.sqlite
+*.db
+
+# More caches, editors and OS
+.cache/
+.eslintcache
+.svelte-kit/
+.playwright/
+.playwright-mcp/
+.claude/worktrees/
+.fleet/
+.zed/
+.AppleDouble
+._*
+$RECYCLE.BIN/

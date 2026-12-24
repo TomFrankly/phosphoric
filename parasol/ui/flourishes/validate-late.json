@@ -1,0 +1,16 @@
+{
+	"id": "validate-late",
+	"name": "Validate on blur, fix live",
+	"number": 24,
+	"kind": "behaviour",
+	"from": "polish-gallery:feedback/validate-late",
+	"what": "A URL field stays neutral while you type, flags the problem only when you leave it, and clears the moment you fix it, next to a field that shouts from the first keystroke.",
+	"applies": [
+		"Input",
+		"Textarea",
+		"NumberField"
+	],
+	"ios": "Same rule in RN: validate in onEndEditing, then on onChangeText once touched.",
+	"default": false,
+	"proposed": true
+}

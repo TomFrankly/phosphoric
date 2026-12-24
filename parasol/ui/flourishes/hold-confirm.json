@@ -1,0 +1,15 @@
+{
+	"id": "hold-confirm",
+	"name": "Hold to confirm",
+	"number": 22,
+	"kind": "behaviour",
+	"from": "polish-gallery:feedback/hold-confirm",
+	"what": "A destructive Button or menu item with `holdToConfirm` runs only after a 1s hold (pointer, Enter or Space) while a fill sweeps across it; let go early and the fill drains away with nothing done. A screen reader's click arms it and a second one runs it.",
+	"code": "packages/ui/src/hold-confirm.ts",
+	"applies": [
+		"Button",
+		"DropdownMenu"
+	],
+	"ios": "Natural fit: gesture-handler's LongPressGesture with minDuration(1000) drives a Reanimated fill, with Haptics.impactAsync(Light) ticks while holding and…",
+	"default": true
+}

@@ -1,0 +1,47 @@
+{
+	"modal": {
+		"$type": "dimension",
+		"$description": "Kit Dialog (centered) and Sheet (from an edge) with look=\"surface\" (packages/ui/src/components/dialog/dialog-surface.css). Lengths are layout px: the dialog lays out inside the card's UI scale, so they fit the popup at every scale.",
+		"$extensions": {
+			"com.parasolui": {
+				"css": "--parasol-modal"
+			}
+		},
+		"width-sm": {
+			"$value": "{size.dialog.sm}",
+			"$description": "size=\"sm\": confirms and alerts (320px; 400px at desktop density)."
+		},
+		"width-md": {
+			"$value": "{size.dialog.md}",
+			"$description": "size=\"md\" (the default): short forms (384px, so the 401px card leaves its 16px gutters; 512px at desktop density)."
+		},
+		"width-lg": {
+			"$value": "{size.dialog.lg}",
+			"$description": "size=\"lg\": the widest it gets. It fills the popup card; at desktop density it stops at 896px."
+		},
+		"height-lg": {
+			"$value": "{size.dialog.lg-height}",
+			"$description": "size=\"lg\": the tallest it gets (704px at desktop density)."
+		},
+		"gutter": {
+			"$value": "{space.4}",
+			"$description": "Room kept between the dialog and the card's sides; size=\"lg\" fills the card up to it."
+		},
+		"margin-y": {
+			"$value": "{space.3}",
+			"$description": "Room kept above and below: the dialog's max height is the card minus twice this, then its body scrolls."
+		},
+		"padding": {
+			"$value": "{space.4}",
+			"$description": "Inside the surface: header, body and footer."
+		},
+		"gap": {
+			"$value": "{space.3}",
+			"$description": "Between the header, body and footer."
+		},
+		"sheet-width": {
+			"$value": { "value": 20, "unit": "rem" },
+			"$description": "A left or right Sheet: this, or the card minus 3rem when the card is narrower."
+		}
+	}
+}

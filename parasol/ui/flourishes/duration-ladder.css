@@ -1,0 +1,24 @@
+/* Speed by size. The kit already opens menus, popovers and the Dialog on the base step and closes
+   them over 70% of it (menuMotionClass in motion.css, dialogMotionClass). This gives the tooltip the fast step
+   and the Dialog the slow one, and keeps the quicker exit. The steps are 0ms under reduced motion
+   (tokens.css), so this follows it. spring-easing.css, after this, opens the Dialog on the spring. */
+/* Off where <html data-parasol-flourish-off> lists 'duration-ladder' (setFlourishFlags). */
+:where(:root:not([data-parasol-flourish-off~='duration-ladder'])) {
+	/* Tooltips arrive on the fast step and leave over 70% of it (the .parasol-pop knobs, motion.css). */
+	[data-slot='tooltip-content'] {
+		--parasol-pop-in: var(--parasol-duration-fast);
+		--parasol-pop-out: calc(var(--parasol-duration-fast) * 0.7);
+	}
+	:is([data-slot='dialog-content'], [data-slot='dialog-overlay']):where(
+			[data-state='open'],
+			[data-open]:not([data-open='false'])
+		) {
+		--tw-duration: var(--parasol-duration-slow);
+	}
+	:is([data-slot='dialog-content'], [data-slot='dialog-overlay']):where(
+			[data-state='closed'],
+			[data-closed]:not([data-closed='false'])
+		) {
+		--tw-duration: calc(var(--parasol-duration-slow) * 0.7);
+	}
+}

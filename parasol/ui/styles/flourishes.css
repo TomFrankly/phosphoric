@@ -1,0 +1,15 @@
+/*
+  The flourishes that are on: the stylesheet of every CSS and token-preset piece in
+  ../flourishes/<id>.json with "default": true, in the flourish layer (after Tailwind's layers,
+  declared in parasol.css). A token preset's values are in @parasolui/tokens itself. To turn a piece on or
+  off, flip its "default" and add or drop its line here; flourishes.test.ts checks the two agree.
+  setFlourishFlags({ id: false }) switches one off on a page (<html data-parasol-flourish-off>).
+  The ladder comes before the spring, so an opening menu or dialog takes the spring's settle time.
+*/
+@import '../flourishes/duration-ladder.css' layer(flourish);
+@import '../flourishes/spring-easing.css' layer(flourish);
+@import '../flourishes/press-scale.css' layer(flourish);
+@import '../flourishes/drag-lift.css' layer(flourish);
+@import '../flourishes/edge-fade.css' layer(flourish);
+@import '../flourishes/text-wrap.css' layer(flourish);
+@import '../flourishes/tabular.css' layer(flourish);

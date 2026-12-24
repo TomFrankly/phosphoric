@@ -1,0 +1,73 @@
+{
+	"size": {
+		"$type": "dimension",
+		"$description": "Desktop density: a full window and a mouse. Roomier page edges and gaps and bigger dialogs than the compact popup. Control heights and the type ramp are the same at both (semantic/space.json, semantic/type.json, since 2026-12-13). Rows 32px, as Notion's table and property rows.",
+		"dialog": {
+			"$extensions": {
+				"com.parasolui": {
+					"css": "--parasol-dialog"
+				}
+			},
+			"sm": {
+				"$value": { "value": 25, "unit": "rem" }
+			},
+			"md": {
+				"$value": { "value": 32, "unit": "rem" }
+			},
+			"lg": {
+				"$value": { "value": 56, "unit": "rem" }
+			},
+			"lg-height": {
+				"$value": { "value": 44, "unit": "rem" }
+			}
+		},
+		"row": {
+			"$value": "{space.8}",
+			"$extensions": {
+				"com.parasolui": {
+					"css": "--parasol-row-h"
+				}
+			}
+		},
+		"inset": {
+			"$value": "{space.4}",
+			"$extensions": {
+				"com.parasolui": {
+					"css": "--parasol-inset"
+				}
+			}
+		},
+		"gutter": {
+			"$value": "{space.6}",
+			"$extensions": {
+				"com.parasolui": {
+					"css": "--parasol-gutter"
+				}
+			}
+		},
+		"gap": {
+			"$value": "{space.3}",
+			"$extensions": {
+				"com.parasolui": {
+					"css": "--parasol-gap"
+				}
+			}
+		},
+		"section-gap": {
+			"$value": "{space.8}",
+			"$extensions": {
+				"com.parasolui": {
+					"css": "--parasol-section-gap"
+				}
+			}
+		},
+		"page-pad": {
+			"$value": "{space.10}",
+			"$extensions": {
+				"com.parasolui": {
+					"css": "--parasol-page-pad"
+				}
+			}
+		}
+	}
+}

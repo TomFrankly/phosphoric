@@ -1,0 +1,19 @@
+{
+	"id": "enter-exit",
+	"name": "Exit faster than enter",
+	"number": 4,
+	"kind": "behaviour",
+	"from": "polish-gallery:motion/enter-exit",
+	"what": "Menus, popovers and dialogs arrive over 150ms (the ladder's base) on the enter curve and leave over 70% of that (105ms) on the exit curve, so they arrive gently and get out of the way fast. Shipped in the kit (designer critique follow-up, 2026-10-24): the app's context menu plays the same exit on an inert ghost (leaveMenu), and the plain Dialog uses dialogMotionClass.",
+	"applies": [
+		"DropdownMenu",
+		"ContextMenu",
+		"Popover",
+		"Select",
+		"Combobox",
+		"Dialog"
+	],
+	"ios": "iOS menus already do this natively.",
+	"default": true,
+	"code": "packages/ui/src/components/menu/menu.variants.ts"
+}

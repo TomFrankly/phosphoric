@@ -1,0 +1,1931 @@
+/*
+ * The page editor's look. The block rules (the flat list rows with their markers, quotes,
+ * code, headings, placeholders) follow a note-size editor's, on Parasol UI's tokens.
+ * Pictures, clips and the upload marker are new here. The type is a page's, not a note's: a
+ * reading size a step over the rows around it (--parasol-type-page-body, 16 on 26, as Notion), blocks a
+ * paragraph's gap apart, and headings on their own scale (--parasol-type-page-h1 … h3). `--pm-line` is
+ * one line's height, which the list markers centre on.
+ *
+ * A host sets the page's text from the app's writing settings (@parasolui/ui/writing editorTextVars):
+ * `--parasol-editor-scale` (the size over 16; headings scale with it), `--parasol-editor-line` (one line's
+ * height), `--parasol-editor-font` and `--parasol-editor-weight`. Unset, the page is as above (an unset
+ * font or weight leaves the property to inherit).
+ */
+.pm-doc {
+	--pm-scale: var(--parasol-editor-scale, 1);
+	--pm-line: var(--parasol-editor-line, calc(var(--parasol-leading-page-body) * var(--pm-scale)));
+	min-height: var(--pm-line);
+	font-size: calc(var(--parasol-type-page-body) * var(--pm-scale));
+	font-family: var(--parasol-editor-font);
+	font-weight: var(--parasol-editor-weight);
+	line-height: var(--pm-line);
+	white-space: pre-wrap;
+	white-space: break-spaces;
+	overflow-wrap: anywhere;
+	caret-color: currentColor;
+	/* The text selection's colour, one paint for text and the chips and page blocks inside it
+	   (.in-selection, extensions/atom-selection), which the browser's ::selection never reaches. */
+	--pm-selection: var(--color-parasol-selection, Highlight);
+}
+/* Selected text keeps its own colour (a coloured run stays coloured). A grouped ::selection rule is
+   dropped by the browser if any part fails, so these stay apart. */
+.pm-doc ::selection {
+	background-color: var(--pm-selection);
+	color: currentColor;
+}
+.pm-doc::selection {
+	background-color: var(--pm-selection);
+	color: currentColor;
+}
+/* A section is shown (section.ts): the blocks outside it are there, but hidden. */
+.pm-doc > .pm-outside-section {
+	display: none;
+}
+/* A shown section with nothing in it yet: a line to click, in the placeholder's colour. It isn't in
+   the document (a decoration), so nobody else's page changes until something is typed. */
+.pm-doc > .pm-section-empty {
+	color: var(--subtle-foreground);
+	cursor: text;
+	user-select: none;
+}
+/* Gaps key on the block's own classes (core/gaps.ts), never `+`: Chrome restyles every block a `+` rule could match on each insert. */
+.pm-doc > :where(:not(:first-child)) {
+	margin-top: var(--parasol-space-2-5);
+}
+/* A list's rows sit closer than paragraphs, so a list reads as one block: 4px, room for a 2px sliver
+   between two selected rows' boxes (core/block-boxes.ts). */
+.pm-doc > .flat-list-item.pm-after-row {
+	margin-top: var(--parasol-space-1);
+}
+/* A block nested under a list row, and the row after it, keep the list's rhythm. */
+.pm-doc > .pm-nested.pm-after-row,
+.pm-doc > .flat-list-item.pm-after-nested {
+	margin-top: var(--parasol-space-1);
+}
+/* Page blocks in a run sit as close as list rows, so the pages inside read as one list (as Notion's). */
+.pm-doc > .pm-page.pm-after-page {
+	margin-top: var(--parasol-space-1);
+}
+/* The browser's own block margins go; the gap between blocks above sets them (no weight, so it wins). */
+:where(.pm-doc p, .pm-doc blockquote, .pm-doc pre) {
+	margin: 0;
+}
+/* "Heading 1", "List" and the like on the empty block being typed in. */
+.pm-doc .is-empty::before {
+	content: attr(data-placeholder);
+	float: left;
+	height: 0;
+	pointer-events: none;
+	/* The kit's placeholder colour, as in its inputs: fainter than labels (muted). */
+	color: var(--subtle-foreground);
+}
+/* The one line of an empty document can wrap: it takes its own height, and no width, so the caret stays at the start. */
+.pm-doc > p.is-empty:only-child {
+	display: flow-root;
+}
+.pm-doc > p.is-empty:only-child::before {
+	width: 100%;
+	height: auto;
+	margin-right: -100%;
+}
+.pm-doc h1,
+.pm-doc h2,
+.pm-doc h3 {
+	margin: 0;
+	font-weight: 600;
+	line-height: var(--parasol-leading-page-heading);
+}
+/* A heading starts a section: room above it by its level (40, 32, 24), as Notion's 2em, 1.4em and
+   1em plus a block's padding. It beats the paragraph gap above (same weight, later). */
+.pm-doc > h1 {
+	margin-top: var(--parasol-space-10);
+}
+.pm-doc > h2 {
+	margin-top: var(--parasol-space-8);
+}
+.pm-doc > h3 {
+	margin-top: var(--parasol-space-6);
+}
+/* The text under a heading belongs to it: closer than the gap above. */
+/* A heading straight after another keeps its own room. The two `:not`s weigh as two tags: it beats `.pm-doc hr` and yields to `.pm-doc .ref-media`. */
+.pm-doc > :where(.pm-after-heading):not(h1, h2):not(h3) {
+	margin-top: var(--parasol-space-2-5);
+}
+.pm-doc > :first-child,
+:is(.pm-doc, .pm-toggle-content, .pm-callout-body) > :is(blockquote, .ref-picture, .ref-figure, .ref-media):first-child {
+	margin-top: 0;
+}
+.pm-doc h1 {
+	font-size: calc(var(--parasol-type-page-h1) * var(--pm-scale));
+}
+.pm-doc h2 {
+	font-size: calc(var(--parasol-type-page-h2) * var(--pm-scale));
+}
+.pm-doc h3 {
+	font-size: calc(var(--parasol-type-page-h3) * var(--pm-scale));
+}
+.pm-doc .flat-list-item {
+	position: relative;
+	padding-left: var(--parasol-space-6);
+}
+.pm-doc .flat-list-item::after {
+	position: absolute;
+	left: 0;
+	top: 0;
+	pointer-events: none;
+}
+.pm-doc .flat-list-item[data-kind='bullet']::after {
+	content: '';
+	top: calc((var(--pm-line) - var(--parasol-space-1-5)) / 2);
+	left: var(--parasol-space-2);
+	width: var(--parasol-space-1-5);
+	height: var(--parasol-space-1-5);
+	border-radius: var(--parasol-radius-full);
+	background: currentColor;
+}
+/* A numbered row's text starts --pm-row-start in: 24px as in the other lists, or as far as its number
+   needs (larger text, a wider font, a third digit) to start no more than 3px left of the row, which
+   leaves 3px clear inside a selected row's box. --pm-number is how wide "88." is in the page's font and
+   --pm-digit what each digit more adds, measured beside the editor (extensions/list/number-width.ts);
+   a page drawn without one goes by the kit's own font. Whole pixels, so the text stays sharp. One digit takes two digits' room, so 9. and 10. line
+   up; three or more widen the row, to the right. */
+.pm-doc .flat-list-item[data-kind='ordered'] {
+	--pm-row-start: max(
+		var(--pm-row-least, var(--parasol-space-6)),
+		round(up, var(--pm-number, 1.4em) + var(--pm-more-digits, 0) * var(--pm-digit, 0.62em) + var(--parasol-space-1) - var(--parasol-space-1-5) / 2, 1px)
+	);
+	padding-left: var(--pm-row-start);
+}
+.pm-doc .flat-list-item[data-kind='ordered'][data-digits='3'] {
+	--pm-more-digits: 1;
+	--pm-row-least: var(--parasol-space-9);
+}
+.pm-doc .flat-list-item[data-kind='ordered'][data-digits='4'] {
+	--pm-more-digits: 2;
+}
+.pm-doc .flat-list-item[data-kind='ordered'][data-digits='5'] {
+	--pm-more-digits: 3;
+}
+.pm-doc .flat-list-item[data-kind='ordered'][data-digits='6'] {
+	--pm-more-digits: 4;
+}
+.pm-doc .flat-list-item[data-kind='ordered']::after {
+	content: attr(data-ordinal) '.';
+	/* Held by its right edge, 4px before the text and on one line: "10." grows into the margin instead of wrapping its period. */
+	left: auto;
+	right: calc(100% - var(--pm-row-start) + var(--parasol-space-1));
+	white-space: nowrap;
+	text-align: right;
+	font-variant-numeric: tabular-nums;
+	color: var(--muted-foreground);
+}
+/* The samples the numbers' widths are read from: every digit, in the page's text, taking no room. */
+.pm-sample {
+	position: absolute;
+	height: 0;
+	overflow: hidden;
+	visibility: hidden;
+	pointer-events: none;
+	font-size: calc(var(--parasol-type-page-body) * var(--parasol-editor-scale, 1));
+	font-family: var(--parasol-editor-font);
+	font-weight: var(--parasol-editor-weight);
+	font-variant-numeric: tabular-nums;
+	white-space: pre;
+}
+.pm-number-sample::before {
+	content: '00.\A 11.\A 22.\A 33.\A 44.\A 55.\A 66.\A 77.\A 88.\A 99.';
+}
+.pm-digit-sample::before {
+	content: '0\A 1\A 2\A 3\A 4\A 5\A 6\A 7\A 8\A 9';
+}
+.pm-doc .flat-list-item[data-kind='todo']::after {
+	content: '';
+	top: calc((var(--pm-line) - var(--parasol-space-3-5)) / 2);
+	left: var(--parasol-space-1);
+	width: var(--parasol-space-3-5);
+	height: var(--parasol-space-3-5);
+	box-sizing: border-box;
+	border: 1.5px solid var(--muted-foreground);
+	border-radius: var(--parasol-radius-4);
+	pointer-events: auto;
+	cursor: pointer;
+}
+.pm-doc .flat-list-item[data-checked='true'] {
+	color: var(--muted-foreground);
+	text-decoration: line-through;
+}
+/* A checked box is the kit Checkbox's: the box --primary (::after), the tick --primary-foreground
+   (::before, the tick's shape as a mask over that colour), so it reads in every theme. On an empty
+   checked to-do the tick takes the place of the "To-do" placeholder. */
+.pm-doc .flat-list-item[data-kind='todo'][data-checked='true']::after {
+	background: var(--primary);
+	border-color: var(--primary);
+}
+.pm-doc .flat-list-item[data-kind='todo'][data-checked='true']::before {
+	--tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 7.5l2.2 2.2L10.5 4.8'/%3E%3C/svg%3E");
+	content: '';
+	position: absolute;
+	z-index: 1;
+	top: calc((var(--pm-line) - var(--parasol-space-3-5)) / 2);
+	left: var(--parasol-space-1);
+	width: var(--parasol-space-3-5);
+	height: var(--parasol-space-3-5);
+	background: var(--primary-foreground);
+	-webkit-mask: var(--tick) center / 100% 100% no-repeat;
+	mask: var(--tick) center / 100% 100% no-repeat;
+	pointer-events: none;
+}
+/* The box as a screen reader's checkbox (list/todo-box.ts): over the drawn box, the same size,
+   with nothing to see and no pointer, so a press still lands on the row's box. */
+.pm-doc .pm-todo-box {
+	position: absolute;
+	top: calc((var(--pm-line) - var(--parasol-space-3-5)) / 2);
+	left: var(--parasol-space-1);
+	width: var(--parasol-space-3-5);
+	height: var(--parasol-space-3-5);
+	pointer-events: none;
+}
+/* High contrast (Windows' forced colours) drops backgrounds: the checked box and its tick keep
+   the system's highlight pair, so a checked to-do still reads as checked. */
+@media (forced-colors: active) {
+	.pm-doc .flat-list-item[data-kind='todo']::after {
+		border-color: CanvasText;
+	}
+	.pm-doc .flat-list-item[data-kind='todo'][data-checked='true']::after {
+		forced-color-adjust: none;
+		background: Highlight;
+		border-color: Highlight;
+	}
+	.pm-doc .flat-list-item[data-kind='todo'][data-checked='true']::before {
+		forced-color-adjust: none;
+		background: HighlightText;
+	}
+}
+/* A quote is the page's text beside a bar, as Notion's and Google Docs' are: the bar marks it, so
+   its words keep the text's color and read as well on paper as anywhere. Large (the block menu's
+   Quote size) is a pull quote: bigger, a touch tighter. */
+/* A quote stands a little apart from the text around it. */
+:is(.pm-doc, .pm-toggle-content, .pm-callout-body) > blockquote {
+	margin-block: var(--parasol-space-5);
+}
+.pm-doc blockquote {
+	padding-left: var(--parasol-space-2-5);
+	border-left: var(--parasol-space-0-5) solid var(--parasol-editor-quote-edge, var(--border));
+}
+.pm-doc blockquote[data-size='large'] {
+	font-size: 1.25em;
+	line-height: 1.45;
+}
+/* Column lists (extensions/columns): blocks side by side, each column's share of the row
+   its flex-grow (set by the column's view). The gap holds the next column's grips and, in its
+   middle, the resize handle. A narrow screen stacks them. */
+.pm-doc .pm-columns {
+	display: flex;
+	gap: var(--parasol-space-12);
+	padding-block: var(--parasol-space-1);
+}
+.pm-doc .pm-column {
+	flex-basis: 0;
+	flex-shrink: 1;
+	min-width: 0;
+}
+.pm-doc .pm-column > :first-child {
+	margin-top: 0;
+}
+@media (max-width: 640px) {
+	.pm-doc .pm-columns {
+		flex-direction: column;
+		gap: var(--parasol-space-2);
+	}
+}
+/* Tables (extensions/table): a wide table scrolls sideways in its own box, never the page.
+   Cells hold paragraphs; the header row is muted, as a data view's. Selected cells (a drag across
+   them, Shift+arrows, a grip's row or column) get the selection tint. */
+.pm-doc .pm-table {
+	overflow-x: auto;
+	overflow-y: hidden;
+	max-width: 100%;
+	padding-block: var(--parasol-space-1);
+}
+.pm-doc .pm-table table {
+	border-collapse: collapse;
+	table-layout: auto;
+	min-width: 100%;
+	width: max-content;
+}
+.pm-doc .pm-table td,
+.pm-doc .pm-table th {
+	position: relative;
+	min-width: 6rem;
+	max-width: 24rem;
+	padding: var(--parasol-space-1) var(--parasol-space-2);
+	border: 1px solid var(--border);
+	text-align: left;
+	vertical-align: top;
+	overflow-wrap: break-word;
+}
+.pm-doc .pm-table th {
+	background: var(--muted);
+	font-weight: 600;
+}
+.pm-doc .pm-table td > :where(:not(:first-child)),
+.pm-doc .pm-table th > :where(:not(:first-child)) {
+	margin-top: var(--parasol-space-1);
+}
+.pm-doc .pm-table .selectedCell::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+	background: color-mix(in oklab, var(--parasol-selected-hue, var(--primary)) var(--parasol-selected-mix, 12%), transparent);
+}
+.pm-doc.ProseMirror-hideselection .pm-table .selectedCell *::selection {
+	background: transparent;
+}
+/* Toggles (extensions/toggle): the chevron in a gutter as wide as a list marker's, as tall as
+   the summary's first line; while closed, only the summary shows. */
+.pm-doc .pm-toggle {
+	position: relative;
+	padding-left: var(--parasol-space-6);
+}
+.pm-doc .pm-toggle-chevron {
+	position: absolute;
+	left: 0;
+	top: 0;
+	display: grid;
+	place-items: center;
+	width: var(--parasol-space-6);
+	height: var(--pm-line);
+	padding: 0;
+	border: 0;
+	border-radius: var(--parasol-radius-4);
+	background: transparent;
+	color: var(--muted-foreground);
+	cursor: pointer;
+	transition: background-color 0.1s ease;
+	& svg {
+		width: var(--parasol-space-4);
+		height: var(--parasol-space-4);
+		transition: rotate 0.12s ease;
+	}
+	@media (hover: hover) {
+		&:hover {
+			background: var(--parasol-tint-hover, var(--muted));
+			color: var(--foreground);
+		}
+	}
+}
+.pm-doc .pm-toggle.is-open > .pm-toggle-chevron svg {
+	rotate: 90deg;
+}
+@media (prefers-reduced-motion: reduce) {
+	.pm-doc .pm-toggle-chevron,
+	.pm-doc .pm-toggle-chevron svg {
+		transition: none;
+	}
+}
+.pm-doc .pm-toggle-content > :where(:not(:first-child)) {
+	margin-top: var(--parasol-space-2-5);
+}
+.pm-doc .pm-toggle-content > .flat-list-item.pm-after-row {
+	margin-top: var(--parasol-space-1);
+}
+/* On paper a closed toggle prints open: nothing folds on paper. */
+@media not print {
+	.pm-doc .pm-toggle:not(.is-open) > .pm-toggle-content > :not(:first-child) {
+		display: none;
+	}
+}
+/* Toggle headings (extensions/toggle-heading): the title is the heading, with a heading's room
+   above it on the page, and the chevron is as tall as the heading's line. */
+.pm-doc > .pm-toggle[data-heading='1']:not(:first-child) {
+	margin-top: var(--parasol-space-10);
+}
+.pm-doc > .pm-toggle[data-heading='2']:not(:first-child) {
+	margin-top: var(--parasol-space-8);
+}
+.pm-doc > .pm-toggle[data-heading='3']:not(:first-child) {
+	margin-top: var(--parasol-space-6);
+}
+.pm-doc .pm-toggle[data-heading='1'] > .pm-toggle-chevron {
+	height: calc(var(--parasol-type-page-h1) * var(--parasol-leading-page-heading));
+}
+.pm-doc .pm-toggle[data-heading='2'] > .pm-toggle-chevron {
+	height: calc(var(--parasol-type-page-h2) * var(--parasol-leading-page-heading));
+}
+.pm-doc .pm-toggle[data-heading='3'] > .pm-toggle-chevron {
+	height: calc(var(--parasol-type-page-h3) * var(--parasol-leading-page-heading));
+}
+/* An open toggle with nothing inside says so; a click there starts its first block. */
+.pm-doc .pm-toggle-empty {
+	display: none;
+	margin-top: var(--parasol-space-1);
+	color: var(--subtle-foreground);
+	cursor: text;
+	user-select: none;
+}
+.pm-doc .pm-toggle.is-open.is-hollow > .pm-toggle-empty {
+	display: block;
+}
+/* Footnotes (extensions/footnote): a reference is its number, raised, with a target wider
+   than the digit; notes sit at the page's end in the body's colour, smaller, under a
+   hairline, each starting with its number, which goes back to the reference. */
+.pm-doc .pm-footnote-ref {
+	display: inline-block;
+	min-width: 1.1em;
+	padding: 0 0.15em;
+	border-radius: var(--parasol-radius-4);
+	color: var(--primary);
+	font-size: 0.72em;
+	font-weight: 600;
+	line-height: 1;
+	text-align: center;
+	vertical-align: super;
+	cursor: pointer;
+	@media (hover: hover) {
+		&:hover {
+			background: var(--parasol-tint-hover, var(--muted));
+		}
+	}
+	&.ProseMirror-selectednode {
+		outline: 2px solid var(--ring);
+		outline-offset: 1px;
+	}
+}
+.pm-doc .pm-footnote {
+	position: relative;
+	padding-left: var(--parasol-space-6);
+	color: var(--foreground);
+	font-size: 0.9em;
+}
+.pm-doc > .pm-footnote:not(.pm-after-footnote):where(:not(:first-child)) {
+	margin-top: var(--parasol-space-6);
+	padding-top: var(--parasol-space-3);
+	border-top: 1px solid var(--border);
+}
+.pm-doc > .pm-footnote.pm-after-footnote {
+	margin-top: var(--parasol-space-1);
+}
+.pm-doc .pm-footnote-back {
+	position: absolute;
+	left: 0;
+	min-width: var(--parasol-space-5);
+	padding: 0 var(--parasol-space-1);
+	border: 0;
+	border-radius: var(--parasol-radius-4);
+	background: transparent;
+	color: var(--primary);
+	font: inherit;
+	font-weight: 600;
+	text-align: left;
+	cursor: pointer;
+	@media (hover: hover) {
+		&:hover {
+			background: var(--parasol-tint-hover, var(--muted));
+		}
+	}
+}
+/* A note nothing refers to any more: no number, faded. */
+.pm-doc .pm-footnote-unused {
+	color: var(--muted-foreground);
+}
+/* Callouts (extensions/callout): a box in the theme's border, nothing else by
+   default. Its blocks start far enough in that a block's grip (20px left of it, handles.ts) sits
+   inside the box, not on its edge, as Notion's. An icon sits in a column at the left; a kind puts
+   its name (and the icon) in a row on top, both in the kind's hue (GitHub's: Note blue, Tip
+   green, Important purple, Warning yellow, Caution red). A background colour (the block menu's
+   Colour) tints the box and draws its border in the same hue, as the TJF theme's callouts. */
+.pm-doc .pm-callout,
+[data-callout-option] {
+	--pm-callout-ink: var(--muted-foreground);
+	--pm-callout-edge: var(--border);
+}
+.pm-doc .pm-callout[data-callout='note'],
+[data-callout-option='note'] {
+	--pm-callout-ink: var(--parasol-hue-blue-text);
+}
+.pm-doc .pm-callout[data-callout='tip'],
+[data-callout-option='tip'] {
+	--pm-callout-ink: var(--parasol-hue-green-text);
+}
+.pm-doc .pm-callout[data-callout='important'],
+[data-callout-option='important'] {
+	--pm-callout-ink: var(--parasol-hue-purple-text);
+}
+.pm-doc .pm-callout[data-callout='warning'],
+[data-callout-option='warning'] {
+	--pm-callout-ink: var(--parasol-hue-yellow-text);
+}
+.pm-doc .pm-callout[data-callout='caution'],
+[data-callout-option='caution'] {
+	--pm-callout-ink: var(--parasol-hue-red-text);
+}
+.pm-doc .pm-callout {
+	position: relative;
+	padding: var(--parasol-space-2-5) var(--parasol-space-3-5) var(--parasol-space-2-5) var(--parasol-space-6);
+	border: 1px solid var(--pm-callout-edge);
+	border-radius: var(--parasol-radius-8);
+}
+/* A background colour: the border in its hue (over the block colour's own smaller corners). */
+.pm-doc .pm-callout[data-block-color$='_background'] {
+	border-color: color-mix(in oklab, var(--pm-callout-hue) 30%, var(--background));
+	border-radius: var(--parasol-radius-8);
+}
+.pm-doc .pm-callout[data-block-color='gray_background'] { --pm-callout-hue: var(--parasol-hue-gray); }
+.pm-doc .pm-callout[data-block-color='brown_background'] { --pm-callout-hue: var(--parasol-hue-brown); }
+.pm-doc .pm-callout[data-block-color='orange_background'] { --pm-callout-hue: var(--parasol-hue-orange); }
+.pm-doc .pm-callout[data-block-color='yellow_background'] { --pm-callout-hue: var(--parasol-hue-yellow); }
+.pm-doc .pm-callout[data-block-color='green_background'] { --pm-callout-hue: var(--parasol-hue-green); }
+.pm-doc .pm-callout[data-block-color='blue_background'] { --pm-callout-hue: var(--parasol-hue-blue); }
+.pm-doc .pm-callout[data-block-color='purple_background'] { --pm-callout-hue: var(--parasol-hue-purple); }
+.pm-doc .pm-callout[data-block-color='pink_background'] { --pm-callout-hue: var(--parasol-hue-pink); }
+.pm-doc .pm-callout[data-block-color='red_background'] { --pm-callout-hue: var(--parasol-hue-red); }
+/* With no kind, a coloured box's icon takes its hue. */
+.pm-doc .pm-callout[data-callout=''][data-block-color$='_background'] {
+	--pm-callout-ink: color-mix(in oklab, var(--pm-callout-hue) 70%, var(--foreground));
+}
+.pm-doc .pm-callout-head {
+	display: none;
+	user-select: none;
+}
+/* Only an icon: in a column at the left, centred on the first line. The column is wide enough
+   that the first line's grip (20px left of the text) fits between the icon and the text, so the
+   icon stays clickable while the line is hovered. */
+.pm-doc .pm-callout[data-has-icon][data-callout=''] {
+	padding-left: var(--parasol-space-12);
+}
+.pm-doc .pm-callout[data-has-icon][data-callout=''] > .pm-callout-head {
+	position: absolute;
+	top: var(--parasol-space-2-5);
+	left: var(--parasol-space-2-5);
+	display: flex;
+	align-items: center;
+	height: 1lh;
+}
+/* A kind: a row on top, the icon then the kind's name. */
+.pm-doc .pm-callout:not([data-callout='']) > .pm-callout-head {
+	display: flex;
+	align-items: center;
+	gap: var(--parasol-space-1);
+	margin-bottom: var(--parasol-space-1);
+}
+.pm-doc .pm-callout-icon {
+	display: inline-flex;
+	color: var(--pm-callout-ink);
+	& svg {
+		width: calc(var(--parasol-space-4) + var(--parasol-space-0-5));
+		height: calc(var(--parasol-space-4) + var(--parasol-space-0-5));
+	}
+}
+.pm-doc .pm-callout:not([data-callout='']) .pm-callout-icon svg {
+	width: var(--parasol-space-4);
+	height: var(--parasol-space-4);
+}
+.pm-doc .pm-callout-emoji {
+	font-size: 1.05em;
+	line-height: 1;
+}
+.pm-doc .pm-callout-kind {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--parasol-space-1);
+	margin-left: calc(-1 * var(--parasol-space-1));
+	padding: 0 var(--parasol-space-1);
+	border: 0;
+	border-radius: var(--parasol-radius-4);
+	background: transparent;
+	color: var(--pm-callout-ink);
+	font: inherit;
+	font-size: var(--parasol-type-label);
+	font-weight: 600;
+	cursor: pointer;
+	& svg {
+		width: var(--parasol-space-3-5);
+		height: var(--parasol-space-3-5);
+	}
+	@media (hover: hover) {
+		&:hover {
+			background: var(--parasol-tint-hover, var(--muted));
+			color: var(--pm-callout-ink);
+		}
+	}
+}
+.pm-doc .pm-callout-chevron {
+	opacity: 0.6;
+}
+/* A read-only page shows the kind, never a way to change it. */
+.pm-doc:not([contenteditable='true']) .pm-callout-kind {
+	pointer-events: none;
+}
+.pm-doc:not([contenteditable='true']) .pm-callout-chevron {
+	display: none;
+}
+[data-callout-option] svg {
+	color: var(--pm-callout-ink);
+}
+.pm-doc .pm-callout-body > :where(:not(:first-child)) {
+	margin-top: var(--parasol-space-2-5);
+}
+.pm-doc .pm-callout-body > .flat-list-item.pm-after-row {
+	margin-top: var(--parasol-space-1);
+}
+/* Not inside an app's drawn directive (a docs page's `::file`, drawn with the kit's CodeBlock): it keeps its own look. */
+.pm-doc pre:where(:not(.pm-directive[data-drawn] *)) {
+	padding: var(--parasol-space-1-5) var(--parasol-space-2);
+	border-radius: var(--parasol-radius-6);
+	background: var(--muted);
+	font-family: var(--parasol-font-mono);
+	font-size: var(--parasol-type-body);
+	line-height: var(--parasol-leading-body);
+	white-space: pre-wrap;
+}
+/* Code blocks in the page editor (ui/code-view.svelte.ts): a head with the language and the
+   bar, the code under it with room below its last line. Wrap, line numbers and collapsed are
+   attributes the view sets on the block. Colours are the kit CodeBlock's tokens. */
+.pm-doc .pm-code-block {
+	position: relative;
+	border-radius: var(--parasol-radius-6);
+	background: var(--parasol-code-bg);
+	color: var(--parasol-code-fg, var(--foreground));
+}
+/* The edge is drawn over the code, so a line scrolled sideways never paints across it. */
+.pm-doc .pm-code-block::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+	border-radius: inherit;
+	box-shadow: inset 0 0 0 1px var(--parasol-code-edge);
+	pointer-events: none;
+}
+.pm-doc .pm-code-block > pre {
+	padding: 0 var(--parasol-space-3) var(--parasol-space-3);
+	border-radius: 0 0 var(--parasol-radius-6) var(--parasol-radius-6);
+	background: none;
+	overflow-x: auto;
+	tab-size: 2;
+}
+.pm-doc .pm-code-block > pre > code {
+	display: block;
+	font: inherit;
+}
+/* Unwrapped: long lines scroll sideways. */
+.pm-doc .pm-code-block[data-nowrap] > pre {
+	white-space: pre;
+	overflow-wrap: normal;
+}
+/* Collapsed (a tall block): it stops at 380px (COLLAPSED_HEIGHT, head included) and scrolls inside. */
+/* On paper it prints whole. */
+@media not print {
+	.pm-doc .pm-code-block[data-collapsed] > pre {
+		max-height: calc(380px - 2rem);
+		overflow-y: auto;
+	}
+}
+/* The head: the language, and the kit ActionBar in its corner. The editor's text cursor stops here. */
+.pm-doc .pm-code-head {
+	display: flex;
+	align-items: center;
+	height: 2rem;
+	padding: 0 var(--parasol-space-1-5);
+	cursor: default;
+	user-select: none;
+}
+.pm-doc .pm-code-head button {
+	cursor: pointer;
+}
+.pm-doc .pm-code-language {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--parasol-space-1);
+	height: 1.5rem;
+	padding: 0 var(--parasol-space-1-5);
+	border-radius: var(--parasol-radius-6);
+	font-size: var(--parasol-type-caption);
+	color: var(--muted-foreground);
+}
+.pm-doc button.pm-code-language[data-state='open'] {
+	color: var(--foreground);
+	background: var(--parasol-tint-hover);
+}
+@media (hover: hover) {
+	.pm-doc button.pm-code-language:hover {
+		color: var(--foreground);
+		background: var(--parasol-tint-hover);
+	}
+}
+/* The bar shows while the block is pointed at, holds focus, or its language list is open. */
+.pm-doc .pm-code-block:is(:hover, :focus-within, [data-menu-open]) .parasol-action-bar {
+	opacity: 1;
+}
+/* "Code" on the caret's line of an empty block, not over the head. */
+.pm-doc .pm-code-block.is-empty::before {
+	display: none;
+}
+.pm-doc .pm-code-block.is-empty > pre > code::before {
+	content: attr(data-placeholder);
+	float: left;
+	height: 0;
+	pointer-events: none;
+	color: var(--subtle-foreground);
+}
+/* Line numbers: widgets at each line's start, hung in a gutter so a wrapped line lines up with the code. */
+.pm-doc .pm-code-block[data-numbered] {
+	--pm-code-gutter: calc(var(--pm-code-digits, 2) * 1ch);
+}
+.pm-doc .pm-code-block[data-numbered] > pre {
+	padding-inline-start: calc(var(--parasol-space-3) * 2 + var(--pm-code-gutter));
+}
+.pm-doc .pm-code-line-number {
+	display: inline-block;
+	width: var(--pm-code-gutter, 2ch);
+	margin-inline: calc(-1 * (var(--pm-code-gutter, 2ch) + var(--parasol-space-3))) var(--parasol-space-3);
+	text-align: end;
+	color: var(--muted-foreground);
+	opacity: 0.6;
+	user-select: none;
+	pointer-events: none;
+}
+/* Highlighting: highlight.js's token classes on the theme's syntax tokens (as the kit CodeBlock). */
+.pm-doc .pm-code-block :is(.hljs-keyword, .hljs-built_in, .hljs-literal, .hljs-selector-tag, .hljs-meta.hljs-keyword, .hljs-doctag, .hljs-type) {
+	color: var(--parasol-code-syntax-keyword);
+}
+.pm-doc .pm-code-block :is(.hljs-string, .hljs-regexp, .hljs-template-tag, .hljs-addition, .hljs-meta.hljs-string, .hljs-symbol, .hljs-bullet) {
+	color: var(--parasol-code-syntax-string);
+}
+.pm-doc .pm-code-block :is(.hljs-number, .hljs-variable.constant_, .hljs-selector-id, .hljs-selector-class, .hljs-link) {
+	color: var(--parasol-code-syntax-number);
+}
+.pm-doc .pm-code-block :is(.hljs-comment, .hljs-quote, .hljs-meta, .hljs-deletion) {
+	color: var(--parasol-code-syntax-comment);
+}
+.pm-doc .pm-code-block .hljs-comment {
+	font-style: italic;
+}
+.pm-doc .pm-code-block :is(.hljs-title, .hljs-section, .hljs-name, .hljs-title.function_, .hljs-title.class_) {
+	color: var(--parasol-code-syntax-title);
+}
+.pm-doc .pm-code-block :is(.hljs-attr, .hljs-attribute, .hljs-property, .hljs-params, .hljs-selector-attr, .hljs-selector-pseudo, .hljs-template-variable, .hljs-variable) {
+	color: var(--parasol-code-syntax-attr);
+}
+.pm-doc .pm-code-block .hljs-emphasis {
+	font-style: italic;
+}
+.pm-doc .pm-code-block .hljs-strong {
+	font-weight: 600;
+}
+.pm-doc :not(pre) > code:where(:not(.pm-directive[data-drawn] *)) {
+	padding: 0 var(--parasol-space-1);
+	border-radius: var(--parasol-radius-4);
+	background: var(--muted);
+	font-family: var(--parasol-font-mono);
+	font-size: 0.9em;
+}
+/* The divider: its line drawn across the middle of a taller box, so a click anywhere near it selects
+   it (ringed like a picture, by .ProseMirror-selectednode below). The same space as a 1px rule with
+   --parasol-space-4 above and below. */
+.pm-doc hr {
+	height: calc(2 * var(--parasol-space-3) + 1px);
+	margin: var(--parasol-space-1) 0;
+	border: 0;
+	border-radius: var(--parasol-radius-4);
+	background: linear-gradient(var(--border), var(--border)) center / 100% 1px no-repeat;
+}
+.pm-doc a {
+	text-decoration: underline;
+	text-underline-offset: var(--parasol-space-0-5);
+	text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+	cursor: text;
+}
+@media (hover: hover) {
+	.pm-doc a:hover {
+		text-decoration-color: currentColor;
+	}
+}
+/* A link the app marked broken (link/broken.ts): a dotted underline in the destructive colour
+   and a small icon after it, whose tooltip says why. Decorations only; the link is unchanged. */
+.pm-doc a:has(.pm-link-broken) {
+	text-decoration-style: dotted;
+	text-decoration-color: color-mix(in srgb, var(--destructive) 70%, transparent);
+	text-decoration-thickness: 1.5px;
+}
+.pm-doc .pm-link-broken-icon {
+	display: inline-block;
+	width: 0.85em;
+	height: 0.85em;
+	margin-inline-start: 0.15em;
+	vertical-align: -0.1em;
+	color: var(--destructive);
+	cursor: default;
+	& svg {
+		display: block;
+		width: 100%;
+		height: 100%;
+	}
+}
+
+/* A mention (mention-core.ts): a person, a page (`page:` links too) or a date. Its icon, then its
+   name, a step softer than the text. A little room each side, and a rounded fill on hover and when
+   selected (4px each side, radius 4). The chip stays inline (an
+   inline-block moves the caret beside it). A long name wraps like a link (Notion's page mentions):
+   the chip itself doesn't wrap, so its icon stays with the name's first word, and the name inside
+   it does. The fill runs along every line it takes, rounded at its two ends, as a highlighted link
+   wraps (a cloned box per line would put its end padding past the line's edge: Chrome doesn't
+   count it when breaking). The fill is a background at most one line tall: an inline's own box is
+   the font's height, which overlapped the next line in some fonts. No negative margin: the fill would reach over the next
+   character (a comma right after it), and over the selected text beside it inside a selection. */
+@property --pm-mention-fill {
+	syntax: '<color>';
+	inherits: false;
+	initial-value: transparent;
+}
+.pm-doc .pm-mention {
+	--pm-mention-fill: transparent;
+	/* No side padding: punctuation typed after a chip sits against it ("[Note]?"), as after a
+	   word (insert.ts takes the space out). The fill hugs the text, as Notion's does. */
+	color: color-mix(in srgb, var(--foreground) 45%, var(--muted-foreground));
+	white-space: nowrap;
+	cursor: pointer;
+	-webkit-user-select: none;
+	user-select: none;
+	border-radius: var(--parasol-radius-4);
+	background: linear-gradient(var(--pm-mention-fill), var(--pm-mention-fill)) center / 100% min(100%, 1lh) no-repeat;
+	transition: --pm-mention-fill 0.1s ease;
+	@media (hover: hover) {
+		&:hover {
+			--pm-mention-fill: var(--parasol-tint-hover, var(--muted));
+		}
+	}
+	&[data-date] {
+		cursor: default;
+	}
+	&.ProseMirror-selectednode {
+		outline: none; /* focus-ok: a selected chip is drawn by its fill, not DOM focus */
+		box-shadow: none;
+		--pm-mention-fill: color-mix(in srgb, var(--color-parasol-accent-500, var(--ring)) 20%, transparent);
+	}
+	/* Inside a text selection: the selection's colour (above). */
+	&.in-selection {
+		border-radius: 0;
+		--pm-mention-fill: var(--pm-selection);
+	}
+	/* Its thing is gone: the name it was made with, underlined as a mistake. */
+	&[data-gone] {
+		text-decoration: underline wavy color-mix(in srgb, var(--destructive) 70%, transparent);
+		text-underline-offset: 0.2em;
+	}
+}
+/* The name wraps (the chip around it doesn't, which keeps the icon with the first word); a word
+   longer than the line breaks too, so a chip never makes the page scroll sideways. */
+.pm-doc .pm-mention-text {
+	white-space: normal;
+	overflow-wrap: anywhere;
+}
+.pm-doc .pm-mention-icon {
+	display: inline;
+	margin-right: 0.2em;
+	& svg {
+		display: inline;
+		width: 0.9em;
+		height: 0.9em;
+		vertical-align: -0.1em;
+	}
+}
+
+/* A page block (extensions/page, ui/page-view.ts): a page inside this one, as Notion draws a
+   sub-page. Its icon, then its title underlined, on one line as wide as its text; a fill on hover
+   and a tinted fill when selected. A click opens the page. */
+.pm-doc .pm-page {
+	/* No negative margin: the box starts at the text so the grip lines up; ::after draws the fill. */
+	--pm-page-fill: transparent;
+	position: relative;
+	isolation: isolate;
+	display: flex;
+	align-items: center;
+	gap: var(--parasol-space-1-5);
+	width: fit-content;
+	max-width: 100%;
+	padding-block: var(--parasol-space-0-5);
+	font-weight: 500;
+	cursor: pointer;
+	-webkit-user-select: none;
+	user-select: none;
+	&::after {
+		content: '';
+		position: absolute;
+		inset: 0 calc(-1 * var(--parasol-space-1-5));
+		z-index: -1;
+		border-radius: var(--parasol-radius-4);
+		background: var(--pm-page-fill);
+		transition: background-color 0.1s ease;
+	}
+	@media (hover: hover) {
+		&:hover {
+			--pm-page-fill: var(--parasol-tint-hover, var(--muted));
+		}
+	}
+	&.ProseMirror-selectednode {
+		--pm-page-fill: color-mix(in srgb, var(--color-parasol-accent-500, var(--ring)) 20%, transparent);
+		outline: none; /* focus-ok: a selected page block is drawn by its fill, not DOM focus */
+		box-shadow: none;
+	}
+	&.in-selection {
+		--pm-page-fill: var(--pm-selection);
+	}
+	/* Its page is in the trash or gone: the title it was saved with, struck through. */
+	&[data-gone] .pm-page-title {
+		color: var(--muted-foreground);
+		text-decoration-line: line-through;
+	}
+}
+.pm-doc .pm-page-icon {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	width: 1.25em;
+	height: 1.25em;
+	color: var(--muted-foreground);
+	line-height: 1;
+	& svg {
+		width: 1em;
+		height: 1em;
+	}
+	& img {
+		width: 1.5em;
+		height: 1.5em;
+		max-width: none;
+		object-fit: contain;
+	}
+	/* Pixel art (its icon source says so: a sprite) keeps its hard pixels; artwork is smoothed. */
+	& img.pm-pixel-art {
+		image-rendering: pixelated;
+	}
+}
+.pm-doc .pm-page-title {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	text-decoration: underline;
+	text-decoration-color: var(--border);
+	text-underline-offset: 0.25em;
+}
+
+/* An unsupported block (extensions/unsupported): another app's block kept as it is. A quiet box
+   with its name and its text, selected like a picture. An unsupported inline is its text, dimmed. */
+.pm-doc .pm-unsupported {
+	display: flex;
+	flex-direction: column;
+	gap: var(--parasol-space-0-5);
+	padding: var(--parasol-space-2) var(--parasol-space-3);
+	border: 1px solid var(--border);
+	background: var(--muted);
+	border-radius: var(--parasol-radius-6);
+	color: var(--muted-foreground);
+	cursor: default;
+	-webkit-user-select: none;
+	user-select: none;
+	&.ProseMirror-selectednode {
+		outline: 2px solid var(--ring); /* focus-ok: a selected block is drawn by its ring, not DOM focus */
+		outline-offset: 2px;
+	}
+}
+.pm-doc .pm-unsupported-name {
+	font-size: var(--parasol-type-label);
+	font-weight: 500;
+}
+.pm-doc .pm-unsupported-text {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.pm-doc .pm-unsupported-inline {
+	color: var(--muted-foreground);
+	&.ProseMirror-selectednode {
+		outline: 1px solid var(--ring); /* focus-ok: a selected inline node is drawn by its ring, not DOM focus */
+	}
+}
+
+/* A directive block (extensions/directive): a Markdown `::name[label]` line as one block. With no
+   component of the app's it is a quiet box, its name then its label; with one (data-drawn) the
+   component is the whole block. Selected like a picture. */
+.pm-doc .pm-directive {
+	cursor: default;
+	border-radius: var(--parasol-radius-6);
+	-webkit-user-select: none;
+	user-select: none;
+	&:not([data-drawn]) {
+		display: flex;
+		align-items: baseline;
+		gap: var(--parasol-space-2);
+		padding: var(--parasol-space-2) var(--parasol-space-3);
+		border: 1px solid var(--border);
+		background: var(--muted);
+		color: var(--muted-foreground);
+	}
+	/* An app's component is drawn as it is outside the editor: not with the page's wrapping text. */
+	&[data-drawn] {
+		white-space: normal;
+		overflow-wrap: normal;
+	}
+	&.ProseMirror-selectednode {
+		outline: 2px solid var(--ring); /* focus-ok: a selected node is drawn by its ring, not DOM focus */
+		outline-offset: 2px;
+		/* One ring: not also the selected node's shadow below, which drew a second one inside it. */
+		box-shadow: none;
+	}
+}
+.pm-doc .pm-directive-name {
+	flex: none;
+	font-size: var(--parasol-type-label);
+	font-weight: 500;
+}
+.pm-doc .pm-directive-detail {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+/* An HTML comment kept as a block (extensions/html-comment): a line across the page with what it
+   is in the middle ("Read more" for WordPress's more marker), and a comment's own text after it. */
+.pm-doc .pm-html-comment {
+	display: flex;
+	align-items: center;
+	gap: var(--parasol-space-2);
+	margin-block: var(--parasol-space-2);
+	border-radius: var(--parasol-radius-4);
+	color: var(--muted-foreground);
+	font-size: var(--parasol-type-label);
+	cursor: default;
+	-webkit-user-select: none;
+	user-select: none;
+	&::before,
+	&::after {
+		content: '';
+		flex: 1;
+		min-width: var(--parasol-space-4);
+		border-top: 1px solid var(--border);
+	}
+	&.ProseMirror-selectednode {
+		outline: 2px solid var(--ring); /* focus-ok: a selected node is drawn by its ring, not DOM focus */
+		outline-offset: 2px;
+	}
+}
+.pm-doc .pm-html-comment-label {
+	flex: none;
+	font-weight: 500;
+}
+.pm-doc .pm-html-comment-text {
+	min-width: 0;
+	max-width: 60%;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+/* Pictures, clips and players: as wide as the pane, never wider than they are. */
+.pm-doc .ref-image {
+	display: block;
+	max-width: 100%;
+	max-height: 70vh;
+	margin-block: var(--parasol-space-1-5);
+	border-radius: var(--parasol-radius-6);
+	cursor: default;
+}
+/* A picture inside a line or a link (media/schema.ts `inline_image`): in the line,
+   as wide as its attribute block says or its own size, never wider than the pane. One with a side
+   (`{align=right}`) sits at that side with the text beside it, as the block picture does. */
+.pm-doc .ref-inline-image {
+	display: inline;
+	max-width: 100%;
+	height: auto;
+	vertical-align: bottom;
+	border-radius: var(--parasol-radius-6);
+}
+.pm-doc .ref-inline-image[data-align='left'] {
+	float: left;
+	margin: var(--parasol-space-1) var(--parasol-space-4) var(--parasol-space-2) 0;
+}
+.pm-doc .ref-inline-image[data-align='right'] {
+	float: right;
+	margin: var(--parasol-space-1) 0 var(--parasol-space-2) var(--parasol-space-4);
+}
+.pm-doc .ref-media {
+	/* A picture's room above and below (24px), less the rim. */
+	margin-block: var(--parasol-space-5);
+	/* A rim to click, so the block can be selected without starting the clip. */
+	padding: var(--parasol-space-1);
+	margin-inline: calc(-1 * var(--parasol-space-1));
+	border-radius: var(--parasol-radius-8);
+}
+.pm-doc .ref-media video,
+.pm-doc .ref-media iframe {
+	display: block;
+	width: 100%;
+	max-height: 70vh;
+	border: 0;
+	border-radius: var(--parasol-radius-6);
+	background: var(--muted);
+}
+/* Its bar (ui/EmbedBar.svelte) sits in its top-right corner. */
+.pm-doc .ref-embed {
+	position: relative;
+}
+.pm-doc .ref-embed iframe {
+	aspect-ratio: 16 / 9;
+}
+/* A clip that says its size keeps its box before it loads (media/view.ts). */
+.pm-doc .ref-media[style*='--clip-ratio'] video {
+	aspect-ratio: var(--clip-ratio);
+	height: auto;
+}
+
+/* A clip's poster and a video page's card, until the player is made (media/view.ts, embed-view.ts):
+   the player's box, the still filling it, a round play button in the middle. */
+.pm-doc .ref-video-poster,
+.pm-doc .ref-embed-card {
+	position: relative;
+	display: block;
+	width: 100%;
+	max-height: 70vh;
+	aspect-ratio: var(--clip-ratio, 16 / 9);
+	padding: 0;
+	border: 0;
+	border-radius: var(--parasol-radius-6);
+	overflow: hidden;
+	background: var(--muted);
+	color: var(--foreground);
+	cursor: pointer;
+	font: inherit;
+	text-align: start;
+}
+.pm-doc .ref-embed-card {
+	aspect-ratio: 16 / 9;
+}
+.pm-doc .ref-video-still,
+.pm-doc .ref-embed-still {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+.pm-doc .ref-play {
+	position: absolute;
+	inset-block-start: 50%;
+	inset-inline-start: 50%;
+	display: grid;
+	place-items: center;
+	width: 56px;
+	height: 56px;
+	margin: -28px 0 0 -28px;
+	border-radius: var(--parasol-radius-full);
+	background: color-mix(in srgb, var(--parasol-media-black) 60%, transparent);
+	color: var(--parasol-media-white);
+	transition: background var(--parasol-duration-fast) var(--parasol-ease-out);
+}
+.pm-doc .ref-play svg {
+	margin-inline-start: 3px;
+}
+@media (hover: hover) {
+	.pm-doc .ref-video-poster:hover .ref-play,
+	.pm-doc .ref-embed-card:hover .ref-play {
+		background: color-mix(in srgb, var(--parasol-media-black) 80%, transparent);
+	}
+}
+.pm-doc .ref-video-poster:focus-visible,
+.pm-doc .ref-embed-card:focus-visible {
+	outline: var(--parasol-focus-ring-width) solid var(--parasol-focus-ring-color);
+	outline-offset: 2px;
+}
+/* The card's title and who serves it, on a shade at the bottom so they read over any poster. */
+.pm-doc .ref-embed-caption {
+	position: absolute;
+	inset-inline: 0;
+	inset-block-end: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	padding: var(--parasol-space-3) var(--parasol-space-3) var(--parasol-space-2-5);
+	background: linear-gradient(to top, color-mix(in srgb, var(--parasol-media-black) 70%, transparent), transparent);
+	color: var(--parasol-media-white);
+	line-height: 1.3;
+}
+.pm-doc .ref-embed-title {
+	overflow: hidden;
+	font-size: var(--parasol-type-title);
+	font-weight: var(--parasol-font-weight-medium);
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.pm-doc .ref-embed-provider {
+	font-size: var(--parasol-type-caption);
+	opacity: 0.8;
+}
+.pm-doc .ProseMirror-selectednode {
+	box-shadow: 0 0 0 var(--parasol-space-0-5) var(--ring);
+}
+
+/* A picture in the editor (media/picture-view.ts), or written with a width or a caption (a figure):
+   centred, as wide as it was made or its own size, its caption under it. */
+.pm-doc .ref-picture,
+.pm-doc .ref-figure {
+	margin-block: var(--parasol-space-6);
+}
+.pm-doc .ref-figure {
+	margin-inline: auto;
+	max-width: 100%;
+}
+.pm-doc .ref-picture-box {
+	width: fit-content;
+	max-width: 100%;
+	margin-inline: auto;
+}
+.pm-doc .ref-picture .ref-image,
+.pm-doc .ref-figure .ref-image {
+	margin-block: 0;
+}
+.pm-doc :is(.ref-picture[data-sized], .ref-figure[data-width], .ref-figure[data-sized]) .ref-image {
+	width: 100%;
+	max-height: none;
+}
+/* A picture with a side (`{align=right}` in its Markdown attribute block, media/align.ts): at that
+   side with the text beside it, as WordPress's Align left and Align right; never more than half
+   the page unless it was made wider. The page ends below its last one. */
+.pm-doc :is(.ref-picture, .ref-figure):is([data-align='left'], [data-align='right']) {
+	max-width: 100%;
+	margin-block: var(--parasol-space-1) var(--parasol-space-2);
+}
+.pm-doc :is(.ref-picture, .ref-figure)[data-align='left'] {
+	float: left;
+	clear: left;
+	margin-inline: 0 var(--parasol-space-4);
+}
+.pm-doc :is(.ref-picture, .ref-figure)[data-align='right'] {
+	float: right;
+	clear: right;
+	margin-inline: var(--parasol-space-4) 0;
+}
+.pm-doc :is(.ref-picture, .ref-figure):is([data-align='left'], [data-align='right']):not([data-sized]) {
+	max-width: 50%;
+}
+.pm-doc:has(> :is(.ref-picture, .ref-figure):is([data-align='left'], [data-align='right']))::after {
+	content: '';
+	display: block;
+	clear: both;
+}
+.pm-doc .ref-picture-frame {
+	position: relative;
+	/* The page keeps its spaces (break-spaces), and the ones between the picture's controls would make an empty line under it. */
+	white-space: normal;
+}
+/* A picture whose size is known before it loads (media/picture-view.ts): its space is kept,
+   so the text under it stays put. As wide as it will show (its own width, at most the page's, no
+   taller than 70vh as above), its height from its shape; once it's in, its own shape. */
+.pm-doc .ref-picture[data-reserved] .ref-image {
+	width: 100%;
+	height: auto;
+	aspect-ratio: auto var(--ref-picture-w) / var(--ref-picture-h);
+}
+.pm-doc .ref-picture[data-reserved]:not([data-sized], [data-align='left'], [data-align='right']) .ref-picture-box {
+	width: min(100%, var(--ref-picture-w) * 1px, 70vh * var(--ref-picture-w) / var(--ref-picture-h));
+}
+.pm-doc .ref-picture[data-reserved]:not([data-sized]):is([data-align='left'], [data-align='right']) {
+	width: min(var(--ref-picture-w) * 1px, 70vh * var(--ref-picture-w) / var(--ref-picture-h));
+	& .ref-picture-box {
+		width: 100%;
+	}
+}
+/* Its selected ring: at once after a click, after a moment when arrowed onto (selected-look.ts). */
+/* A selected picture: a band of the text selection's color round it, as selected text is drawn (on
+   paper, the paper's blue), soft enough not to frame the picture in black. */
+.pm-doc .ref-picture.is-selected .ref-image {
+	box-shadow: 0 0 0 var(--parasol-space-1) var(--pm-selection);
+}
+/* The side handles: a pill on each edge, shown on hover, while selected and while dragging. The
+   span is the hit area; the pill is drawn inside it. */
+.pm-doc .ref-resize {
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	width: var(--parasol-space-4);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	cursor: ew-resize;
+	opacity: 0;
+	transition: opacity 0.12s ease;
+	touch-action: none;
+	&::after {
+		content: '';
+		width: var(--parasol-space-1-5);
+		height: min(var(--parasol-space-12), 40%);
+		min-height: var(--parasol-space-5);
+		border-radius: var(--parasol-radius-full);
+		background: color-mix(in srgb, var(--foreground) 70%, transparent);
+		box-shadow: 0 0 0 1px var(--background);
+	}
+}
+.pm-doc .ref-resize-left {
+	left: var(--parasol-space-1);
+}
+.pm-doc .ref-resize-right {
+	right: var(--parasol-space-1);
+}
+.pm-doc .ref-picture-caption-button {
+	position: absolute;
+	top: var(--parasol-space-2);
+	right: var(--parasol-space-2);
+	display: grid;
+	place-items: center;
+	width: var(--parasol-space-6);
+	height: var(--parasol-space-6);
+	padding: 0;
+	border: 1px solid var(--border);
+	border-radius: var(--parasol-radius-6);
+	background: color-mix(in srgb, var(--background) 90%, transparent);
+	color: var(--foreground);
+	cursor: pointer;
+	opacity: 0;
+	transition: opacity 0.12s ease;
+	& svg {
+		width: var(--parasol-space-3-5);
+		height: var(--parasol-space-3-5);
+	}
+	@media (hover: hover) {
+		&:hover {
+			background: var(--background);
+		}
+	}
+	&[hidden] {
+		display: none;
+	}
+}
+.pm-doc .ref-picture-frame:hover :is(.ref-resize, .ref-picture-caption-button),
+.pm-doc .ref-picture.is-selected :is(.ref-resize, .ref-picture-caption-button),
+.pm-doc .ref-picture.is-resizing .ref-resize,
+.pm-doc .ref-picture-caption-button:focus-visible {
+	opacity: 1;
+}
+/* The Caption button hides while there is a caption, or one is being typed. */
+.pm-doc .ref-picture:has(.ref-caption:not([hidden])) .ref-picture-caption-button {
+	display: none;
+}
+.pm-doc .ref-picture.is-resizing {
+	cursor: ew-resize;
+	-webkit-user-select: none;
+	user-select: none;
+}
+/* As Notion's caption. The gap above clears a selected picture's band; the padding keeps a selected video's ring off the text. */
+.pm-doc .ref-caption {
+	margin-top: var(--parasol-space-2-5);
+	padding: 0 var(--parasol-space-0-5) var(--parasol-space-1-5);
+	color: var(--muted-foreground);
+	font-size: var(--parasol-type-body);
+	line-height: 1.5;
+	text-align: start;
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+	cursor: text;
+	caret-color: auto;
+	outline: none; /* focus-ok: a caption being typed shows focus with its caret, as the page's text does */
+	&[hidden] {
+		display: none;
+	}
+	&:empty::before {
+		content: attr(data-placeholder);
+		color: color-mix(in srgb, var(--muted-foreground) 60%, transparent);
+		pointer-events: none;
+	}
+}
+.pm-doc .ref-uploading {
+	margin-block: var(--parasol-space-1-5);
+	padding: var(--parasol-space-1-5) var(--parasol-space-2);
+	background: var(--muted);
+	border-radius: var(--parasol-radius-6);
+	color: var(--muted-foreground);
+	font-size: var(--parasol-type-label);
+}
+
+/* prosemirror-gapcursor's own rules: the caret between two blocks that hold no text. */
+.pm-doc .ProseMirror-gapcursor {
+	display: none;
+	pointer-events: none;
+	position: absolute;
+}
+.pm-doc .ProseMirror-gapcursor::after {
+	content: '';
+	display: block;
+	position: absolute;
+	top: calc(-1 * var(--parasol-space-0-5));
+	width: var(--parasol-space-5);
+	border-top: 1px solid currentColor;
+	animation: editor-gap-blink 1.1s steps(2, start) infinite;
+}
+@keyframes editor-gap-blink {
+	to {
+		visibility: hidden;
+	}
+}
+.pm-doc.ProseMirror-focused .ProseMirror-gapcursor {
+	display: block;
+}
+.pm-doc.ProseMirror-hideselection *::selection {
+	background: transparent;
+}
+/* ProseMirror's own rule: no caret while a block (a picture) is selected. A caption typed then has its own. */
+.pm-doc.ProseMirror-hideselection {
+	caret-color: transparent;
+}
+
+/* Box selection (boxSelect.ts). A selected block (and a dragged one, which stays where it is while
+   its ghost moves) takes the accent (--parasol-selected-hue, which a paper sheet sets to its own) as
+   a selected data-view row does (--parasol-selected-mix, from @parasolui/views), in a box behind it that
+   reaches a little past its text (core/block-boxes.ts); its own background gives way. While blocks
+   are selected the caret and the text highlight hide, so only the blocks read as selected. */
+.pm-doc :is(.pm-block-selected, .pm-drag-source) {
+	background-color: transparent;
+}
+/* The layer behind the page's text: it only stacks inside the editor's host. */
+.pm-has-boxes {
+	position: relative;
+	isolation: isolate;
+}
+/* No size of its own: the boxes are placed from its corner. The tint's strength is the layer's, so
+   two boxes that cross never add up. */
+.pm-block-boxes {
+	position: absolute;
+	top: 0;
+	left: 0;
+	z-index: -1;
+	pointer-events: none;
+	opacity: var(--parasol-selected-mix, 12%);
+}
+/* A box is placed on its blocks' sides and reaches past them: 6px, or less where the page's edge is nearer. */
+.pm-block-boxes > div {
+	--pm-box-side: min(var(--pm-box-room), var(--parasol-space-1-5));
+	position: absolute;
+	box-sizing: content-box;
+	margin-left: calc(-1 * var(--pm-box-side));
+	padding-inline: var(--pm-box-side);
+	border-radius: var(--parasol-radius-4);
+	background: var(--parasol-selected-hue, var(--primary));
+}
+.pm-doc.is-block-selected {
+	caret-color: transparent;
+}
+/* High contrast drops the tint: the boxes are outlined in the system's highlight color instead, just
+   inside their edges, so neighbors' outlines stay apart. */
+@media (forced-colors: active) {
+	.pm-block-boxes {
+		opacity: 1;
+	}
+	.pm-block-boxes > div {
+		background: none;
+		outline: 2px solid Highlight;
+		outline-offset: -2px;
+	}
+}
+/* A grouped ::selection rule is dropped by the browser if any part fails, so these stay apart. */
+.pm-doc.is-block-selected *::selection {
+	background: transparent;
+}
+.pm-doc.is-block-selected::selection {
+	background: transparent;
+}
+/* The box itself, drawn over the page while dragging from its margin: the data views' look. */
+.pm-select-box {
+	position: fixed;
+	z-index: var(--parasol-z-menu, 70);
+	pointer-events: none;
+	border: 1px solid color-mix(in oklab, var(--primary) 70%, transparent);
+	border-radius: var(--parasol-radius-2);
+	background: color-mix(in oklab, var(--primary) 12%, transparent);
+}
+
+/* The block grip (blockHandles.ts): beside the block under the pointer, or the one holding the
+   caret. Click for the block menu, drag to move the block; the line shows where it will land.
+   Hover fills it with the one icon-button tint (rule 45); it stays filled while its menu is open. */
+.pm-has-grip {
+	position: relative;
+}
+.pm-grip {
+	position: absolute;
+	z-index: 2;
+	display: grid;
+	place-items: center;
+	width: 16px;
+	height: 22px;
+	padding: 0;
+	border: 0;
+	border-radius: var(--parasol-radius-4);
+	background: none;
+	color: var(--muted-foreground);
+	cursor: grab;
+}
+.pm-grip[hidden] {
+	display: none;
+}
+.pm-grip svg {
+	width: 8px;
+	height: 14px;
+	fill: currentColor;
+}
+/* On a touch screen the grip takes a 44px-square tap (Apple's least), centred on it; it looks the
+   same, beside the block holding the caret. */
+@media (pointer: coarse) {
+	.pm-grip::before {
+		content: '';
+		position: absolute;
+		inset: -11px -14px;
+	}
+}
+/* No grip and no bar over a picture where there is no pointer: a finger holds the block (touch-hold.ts).
+   The grip is still where a block menu opens from. */
+@media (hover: none) and (pointer: coarse) {
+	.pm-grip {
+		opacity: 0;
+		pointer-events: none;
+	}
+	/* Out of a finger's way, and still there for a screen reader and the keyboard. A page that can't be
+	   edited has no hold, so its bars stay. */
+	:is(.pm-doc[contenteditable='true'], .pm-locked .pm-doc) .parasol-action-bar:is([data-picture-bar], [data-embed-bar]):not(:focus-within, .open) {
+		width: 1px;
+		height: 1px;
+		padding: 0;
+		border: 0;
+		overflow: hidden;
+		opacity: 0;
+	}
+	/* The hold is the page's: not the browser's menu, its picture drag or a selection. */
+	.pm-doc [contenteditable='false'] {
+		-webkit-touch-callout: none;
+		-webkit-user-drag: none;
+		-webkit-user-select: none;
+		user-select: none;
+	}
+}
+.pm-held .pm-doc {
+	-webkit-touch-callout: none;
+	-webkit-user-select: none;
+	user-select: none;
+}
+.pm-grip.is-open {
+	background: var(--parasol-tint-hover);
+	color: var(--foreground);
+}
+@media (hover: hover) {
+	.pm-grip:hover {
+		background: var(--parasol-tint-hover);
+		color: var(--foreground);
+	}
+}
+.pm-dragging,
+.pm-dragging * {
+	cursor: grabbing !important;
+}
+.pm-dragging .pm-doc {
+	user-select: none;
+}
+.pm-drop-line {
+	position: absolute;
+	z-index: 2;
+	height: 2px;
+	border-radius: 1px;
+	background: var(--ring);
+	pointer-events: none;
+}
+.pm-drop-line[hidden] {
+	display: none;
+}
+/* A table's row and column grips (table/grips.ts): on its left edge beside the row under the
+   pointer and on its top edge over the column, as the block grip looks, turned for the column. */
+.pm-table-host {
+	position: relative;
+}
+.pm-table-grip {
+	position: absolute;
+	z-index: 3;
+	display: grid;
+	place-items: center;
+	width: 12px;
+	height: 20px;
+	padding: 0;
+	border: 1px solid var(--border);
+	border-radius: var(--parasol-radius-4);
+	background: var(--background);
+	color: var(--muted-foreground);
+	cursor: pointer;
+}
+.pm-table-grip-column {
+	width: 20px;
+	height: 12px;
+}
+.pm-table-grip[hidden] {
+	display: none;
+}
+.pm-table-grip svg {
+	width: 6px;
+	height: 12px;
+	fill: currentColor;
+}
+.pm-table-grip-column svg {
+	width: 12px;
+	height: 6px;
+}
+@media (pointer: coarse) {
+	.pm-table-grip::before {
+		content: '';
+		position: absolute;
+		inset: -12px;
+	}
+}
+.pm-table-grip.is-open {
+	border-color: var(--ring);
+	background: var(--parasol-tint-hover);
+	color: var(--foreground);
+}
+@media (hover: hover) {
+	.pm-table-grip:hover {
+		border-color: var(--ring);
+		background: var(--parasol-tint-hover);
+		color: var(--foreground);
+	}
+}
+/* Table tools (extensions/table-tools): the + strips on a table's right and bottom edges, a
+   target wider than the icon, faint until the pointer is on one; room kept under each table so the
+   bottom strip never covers the next block; the line where a dragged row or column will go. */
+.pm-doc.pm-table-tools .pm-table {
+	margin-bottom: var(--parasol-space-5);
+}
+.pm-table-add {
+	position: absolute;
+	z-index: 2;
+	display: grid;
+	place-items: center;
+	padding: 0;
+	border: 0;
+	border-radius: var(--parasol-radius-4);
+	background: transparent;
+	color: var(--subtle-foreground);
+	cursor: pointer;
+	transition: background-color 0.1s ease;
+	& svg {
+		width: var(--parasol-space-3-5);
+		height: var(--parasol-space-3-5);
+	}
+	@media (hover: hover) {
+		&:hover {
+			background: var(--parasol-tint-hover, var(--muted));
+			color: var(--foreground);
+		}
+	}
+}
+.pm-table-add[hidden],
+.pm-table-drop-line[hidden] {
+	display: none;
+}
+.pm-table-drop-line {
+	position: absolute;
+	z-index: 3;
+	height: 2px;
+	border-radius: 1px;
+	background: var(--ring);
+	pointer-events: none;
+	&[data-axis='column'] {
+		width: 2px;
+	}
+}
+.pm-table-host.pm-table-dragging,
+.pm-table-host.pm-table-dragging * {
+	cursor: grabbing;
+}
+@media (prefers-reduced-motion: reduce) {
+	.pm-table-add {
+		transition: none;
+	}
+}
+/* The column resize handle (columns/resize.ts): a hairline in the gap between two columns while
+   the pointer is on it, the ring's colour while it drags. */
+.pm-columns-host {
+	position: relative;
+}
+.pm-column-resize {
+	position: absolute;
+	z-index: 2;
+	cursor: col-resize;
+}
+.pm-column-resize[hidden] {
+	display: none;
+}
+.pm-column-resize::after {
+	content: '';
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	left: 50%;
+	width: 2px;
+	margin-left: -1px;
+	border-radius: 1px;
+	background: var(--border);
+}
+.pm-column-resize.is-dragging::after {
+	background: var(--ring);
+}
+.pm-resizing-columns,
+.pm-resizing-columns * {
+	cursor: col-resize !important;
+	user-select: none;
+}
+.pm-dragging.is-copying,
+.pm-dragging.is-copying * {
+	cursor: copy !important;
+}
+
+/* The drag ghost (block-handles/ghost.ts): the dragged blocks drawn faded beside the pointer, in
+   the page's own block styles, no background. A tall one is cut with its bottom faded out. */
+.pm-drag-ghost {
+	position: absolute;
+	top: 0;
+	left: 0;
+	z-index: 3;
+	pointer-events: none;
+}
+/* Faded; the copy badge isn't. */
+.pm-drag-ghost-body,
+.pm-drag-ghost-more {
+	opacity: 0.55;
+}
+.pm-drag-ghost-body {
+	max-height: 240px;
+	overflow: hidden;
+}
+.pm-drag-ghost.is-cut .pm-drag-ghost-body {
+	mask-image: linear-gradient(to bottom, #000 60%, transparent);
+}
+.pm-drag-ghost-more {
+	margin-top: var(--parasol-space-1);
+	font-size: var(--parasol-type-caption);
+	color: var(--muted-foreground);
+}
+.pm-drag-ghost-more[hidden] {
+	display: none;
+}
+/* Alt: a copy. A + in a small circle at the ghost's corner, by the pointer. */
+.pm-drag-ghost-copy {
+	position: absolute;
+	top: calc(var(--parasol-space-2) * -1);
+	left: calc(var(--parasol-space-3) * -1);
+	display: none;
+	place-items: center;
+	width: var(--parasol-space-4);
+	height: var(--parasol-space-4);
+	border-radius: var(--parasol-radius-full);
+	background: var(--ring);
+	color: var(--primary-foreground);
+	font-size: var(--parasol-type-caption);
+	line-height: 1;
+}
+.pm-drag-ghost.is-copy .pm-drag-ghost-copy {
+	display: grid;
+}
+
+/* The insert line (extensions/insert-line): its line and + are the kit's (@parasolui/ui/drag,
+   insert-line.css); the editor's host is what it's placed in. */
+.pm-has-insert-line {
+	position: relative;
+}
+
+/* A block's background colour (the color extension) has Notion's soft corners. */
+.pm-doc [data-block-color$='_background'] {
+	border-radius: var(--parasol-radius-4);
+}
+
+/* A place an app pointed at (reveal, extensions/scroll/reveal.ts): a ring and a tint that fade. */
+.pm-doc [data-reveal] {
+	border-radius: 2px;
+	animation: pm-reveal 2.4s ease-out;
+}
+@keyframes pm-reveal {
+	from {
+		outline: 2px solid var(--ring);
+		outline-offset: 2px;
+		background: color-mix(in oklab, var(--ring) 18%, transparent);
+	}
+	to {
+		outline: 2px solid transparent;
+		outline-offset: 2px;
+		background: transparent;
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.pm-doc [data-reveal] {
+		animation: none;
+		outline: 2px solid var(--ring);
+		outline-offset: 2px;
+	}
+}
+/* The text the link field will link, while the field has focus (extensions/link/hold.ts). */
+.pm-doc .pm-link-hold {
+	background: color-mix(in oklab, var(--muted-foreground) 22%, transparent);
+	border-radius: 2px;
+}
+
+/* ---- Hemingway mode (extensions/hemingway) ---------------------------------------------------
+   Every top-level block but the caret's is faded (Dim other blocks), and the page is padded so its
+   first and last lines can reach the anchor 40% down: 40% of the scroller's height above, 60% below
+   (anchor.ts measures them; the window's height until it has). */
+/* One class on the editor and one on the caret's block, not one per block: every other
+   top-level block is faded, a little less while pointed at. Widgets and the gap cursor aren't blocks. */
+.pm-doc.pm-hw-dimming > :not(.ProseMirror-widget, .ProseMirror-gapcursor) {
+	opacity: 0.2;
+	transition: opacity 0.3s ease;
+	&:hover,
+	&:focus-within {
+		opacity: 0.5;
+	}
+}
+.pm-doc.pm-hw-dimming > .pm-hw-active {
+	opacity: 1;
+	&:hover,
+	&:focus-within {
+		opacity: 1;
+	}
+}
+.pm-doc.pm-hw-anchored {
+	padding-top: var(--pm-hw-room, 40vh);
+	padding-bottom: var(--pm-hw-room-end, 60vh);
+}
+/* In a page marked data-pm-page (a title above the editor), the room above goes above the whole
+   page, so the title moves down with the text and keeps its usual gap to the first block. */
+.pm-hw-page::before {
+	content: '';
+	display: block;
+	/* In a flex column (PageShell's scroll) it keeps its height. */
+	flex-shrink: 0;
+	height: var(--pm-hw-room, 40vh);
+}
+.pm-hw-page .pm-doc.pm-hw-anchored {
+	padding-top: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+	.pm-doc.pm-hw-dimming > * {
+		transition: none;
+	}
+}
+/* ---- end Hemingway mode ---- */
+
+/* ---- Find and replace (extensions/find) -----------------------------------------------
+   Every match tinted as a browser's find does, the current one stronger. */
+.pm-doc .pm-find-match {
+	background: color-mix(in oklab, var(--parasol-hue-yellow) 30%, transparent);
+	border-radius: 2px;
+}
+.pm-doc .pm-find-current {
+	background: color-mix(in oklab, var(--parasol-hue-orange) 55%, transparent);
+	box-shadow: 0 0 0 1px color-mix(in oklab, var(--parasol-hue-orange) 80%, transparent);
+}
+/* ---- end Find and replace ---- */
+
+/* ---- Indent guides ---------------------------------------------------------------------
+   With `.pm-indent-guides` on the page (or any box round the editor), a nested block draws a faint
+   line down the left for each level it sits in, under the marker of the row it hangs from (a row
+   draws in 1.5rem a level; its bullet is 11px in). Drawn on ::before, so a checked to-do's tick and
+   an empty block's placeholder (which use it) go without guides while they show. */
+.pm-indent-guides .pm-doc > [data-depth='1'] { --pm-depth: 1; }
+.pm-indent-guides .pm-doc > [data-depth='2'] { --pm-depth: 2; }
+.pm-indent-guides .pm-doc > [data-depth='3'] { --pm-depth: 3; }
+.pm-indent-guides .pm-doc > [data-depth='4'] { --pm-depth: 4; }
+.pm-indent-guides .pm-doc > [data-depth='5'] { --pm-depth: 5; }
+.pm-indent-guides .pm-doc > [data-depth='6'] { --pm-depth: 6; }
+.pm-indent-guides .pm-doc > [data-depth='7'] { --pm-depth: 7; }
+.pm-indent-guides .pm-doc > [data-depth='8'] { --pm-depth: 8; }
+.pm-indent-guides .pm-doc > [data-depth]:not([data-depth='0']) {
+	position: relative;
+}
+.pm-indent-guides .pm-doc > [data-depth]:not([data-depth='0'], .is-empty, [data-checked='true'], .pm-html-comment)::before {
+	content: '';
+	position: absolute;
+	top: calc(-1 * var(--parasol-space-1));
+	bottom: 0;
+	left: calc(-1 * var(--pm-depth, 1) * 1.5rem + 0.6875rem);
+	width: calc((var(--pm-depth, 1) - 1) * 1.5rem + 1px);
+	background: repeating-linear-gradient(to right, var(--border) 0 1px, transparent 1px 1.5rem);
+	pointer-events: none;
+}
+/* ---- end Indent guides ---- */
+
+/* ---- Print ----
+   On paper nothing folds: a closed toggle prints open (its chevron turned; the rule hiding its
+   blocks is for the screen only), and a collapsed code block prints whole. Only the printed page
+   changes, so there's nothing to put back after. The empty toggle's prompt and the block grips
+   stay off paper. */
+@media print {
+	.pm-doc .pm-toggle:not(.is-open) > .pm-toggle-chevron svg {
+		rotate: 90deg;
+	}
+	.pm-doc .pm-toggle-empty,
+	.pm-grip {
+		display: none !important;
+	}
+}
+/* ---- end Print ---- */

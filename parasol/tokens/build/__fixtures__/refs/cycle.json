@@ -1,0 +1,6 @@
+{
+	"$type": "dimension",
+	"a": { "$value": "{b}" },
+	"b": { "$value": "{c}" },
+	"c": { "$value": "{a}" }
+}

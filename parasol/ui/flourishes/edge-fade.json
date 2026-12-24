@@ -1,0 +1,17 @@
+{
+	"id": "edge-fade",
+	"name": "Scroll edge fades",
+	"number": 35,
+	"kind": "css",
+	"from": "polish-gallery:layout/edge-fade",
+	"what": "A scrolling list fades softly at an edge only while there's more past it, instead of cutting a row in half. Script-free (scroll timelines); lists that can't scroll don't fade.",
+	"css": "edge-fade.css",
+	"applies": [
+		"ScrollArea",
+		"DropdownMenu",
+		"Select",
+		"Combobox"
+	],
+	"ios": "MaskedView with a LinearGradient driven by the list's scroll offset",
+	"default": true
+}

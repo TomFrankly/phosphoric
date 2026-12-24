@@ -1,0 +1,93 @@
+/* ============================================================================
+ * Shape layer (docs/pro-themes.md). A theme can change the shape of things as well as their
+ * colour, through the shape tokens (packages/tokens/tokens/semantic/shape.json) and only those:
+ * outline width (--parasol-shape-edge-*), a hard offset shadow (--parasol-shape-lift-*), how far a
+ * filled button sinks when pressed (--parasol-shape-press), icon stroke and the theme font. Each
+ * defaults to nothing (0px, the app font), so these rules draw nothing until a theme sets
+ * them. They, the menu and dialog shadows (kit.css) and a few components' own surfaces
+ * (CaptureDialog's card, the popup card's edge) are the CSS that reads the shape tokens; a
+ * theme is data and never targets a component. Imported after kit.css (twglobal.css).
+ *
+ * Layout-neutral by construction: edges are inset box-shadows (--parasol-shape-ring-*) or outlines
+ * drawn inward, lifts are box-shadows and the press is a translate, so none of them changes a
+ * box's size or place. Lifts only go where they have room: floating surfaces (menus, dialogs)
+ * and filled buttons. The theme check (npm run theme:check) fails any lift a parent clips.
+ * ========================================================================== */
+
+/* Filled buttons: the outline and a lift; pressed, the button sinks into its shadow. The class
+   comes from the button variants (button.variants.ts), CaptureButton, FooterActionsButton and
+   Scratchpad's CaptureTo. */
+.parasol-raised {
+	box-shadow: var(--parasol-shape-ring-md), var(--parasol-shape-drop-md);
+}
+.parasol-raised:active:not([aria-pressed], [role='switch']) {
+	box-shadow: var(--parasol-shape-ring-md);
+	translate: var(--parasol-shape-press) var(--parasol-shape-press);
+}
+/* The kit Button already nudges down 1px when pressed; keep that when no theme sets a press. */
+[data-slot='button']:not([data-parasol-button]).parasol-raised:active:not([aria-haspopup], [aria-pressed]) {
+	translate: var(--parasol-shape-press) max(1px, var(--parasol-shape-press));
+}
+
+/* Edges without a lift: the chosen switcher option and tab, checkboxes, switches, text fields,
+   tag chips (data-parasol-shape-edge) and cards. An outline drawn inward, so it never adds to the
+   box, and it steps aside for the focus ring. */
+:is(
+		[data-slot='toggle-group-item'][data-state='on'],
+		[data-slot='tabs-trigger'][data-state='active'],
+		[data-slot='checkbox'],
+		[data-slot='switch'],
+		[data-parasol-shape-edge='sm']
+	):not(:focus-visible) {
+	outline: var(--parasol-shape-edge-sm) solid var(--parasol-shape-edge-color);
+	outline-offset: calc(-1 * var(--parasol-shape-edge-sm));
+}
+:is([data-slot][data-parasol-input], [data-parasol-shape-edge='md']):not(:focus-within) {
+	outline: var(--parasol-shape-edge-md) solid var(--parasol-shape-edge-color);
+	outline-offset: calc(-1 * var(--parasol-shape-edge-md));
+}
+:is([data-slot='card'], [data-parasol-shape-edge='lg']):not(:focus-visible) {
+	outline: var(--parasol-shape-edge-lg) solid var(--parasol-shape-edge-color);
+	outline-offset: calc(-1 * var(--parasol-shape-edge-lg));
+}
+
+/* Capsules (--parasol-shape-pill: 1): buttons, chips and tags, and switchers (the track, its options
+   and the sliding pill) go fully round. A style query, so nothing here applies until a theme sets
+   the token; fields, menus, cards and dialogs keep their corners. Doubled :root outweighs a
+   component's own scoped corner; a part whose own corner outweighs even that reads
+   --parasol-capsule (set here, unset otherwise) in its border-radius. Text links stay as they are,
+   and so does a button that is a picture rather than a control (data-parasol-shape-keep: a cover, a
+   page icon). */
+@container style(--parasol-shape-pill: 1) {
+	body {
+		--parasol-capsule: var(--parasol-radius-full);
+	}
+	:root:root
+		:is(
+			[data-slot='button']:not([data-variant='link']),
+			.parasol-raised,
+			.capture-button,
+			.parasol-tag,
+			.parasol-status,
+			[data-parasol-chip],
+			[data-slot='badge'],
+			[data-slot='toggle-group'],
+			[data-slot='toggle-group-item'],
+			[data-slot='toggle-group-pill'],
+			[data-slot='tabs-list'],
+			[data-slot='tabs-trigger'],
+			[data-slot='tabs-pill'],
+			.parasol-seg-item,
+			[data-slot='segmented-pill']
+		):not([data-parasol-shape-keep]) {
+		border-radius: var(--parasol-radius-full);
+	}
+	/* Round ends take width from the label: the parts that size their padding by --parasol-pill-edge
+	   (kit.css) add it back. */
+	:root:root
+		:is([data-slot='button']:not([data-variant='link']), [data-slot='toggle-group-item'], [data-slot='toggle']):not(
+			[data-parasol-shape-keep]
+		) {
+		--parasol-pill-r: var(--parasol-radius-full);
+	}
+}

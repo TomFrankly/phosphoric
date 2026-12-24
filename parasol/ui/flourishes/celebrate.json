@@ -1,0 +1,14 @@
+{
+	"id": "celebrate",
+	"name": "Earned celebration",
+	"number": 25,
+	"kind": "behaviour",
+	"from": "polish-gallery:feedback/celebrate",
+	"what": "Capture 99 gets a quiet check like always; capture 100 gets a small confetti burst and a \"100 captures\" badge, once.",
+	"applies": [
+		"Toaster"
+	],
+	"ios": "Reanimated particles or react-native-confetti-cannon, plus Haptics.notificationAsync(Success).",
+	"default": false,
+	"proposed": true
+}

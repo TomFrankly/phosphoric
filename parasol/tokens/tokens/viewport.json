@@ -1,0 +1,7 @@
+{
+	"$description": "The window size classes every desktop-sized web app lays out for, in CSS px (the window's width). phone: below `phone`, one pane at a time and the sidebar is a drawer. compact: below `compact`, panes side by side and the sidebar starts as a rail. wide: the rest, the sidebar starts open. Generated into viewport.ts; @parasolui/ui's `viewport` reads it.",
+	"breakpoints": {
+		"phone": 720,
+		"compact": 1100
+	}
+}

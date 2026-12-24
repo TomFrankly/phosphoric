@@ -1,0 +1,5 @@
+/* The App font setting writes --font-family inline on <html> (shared/typography/ui-font.ts);
+   !important here is what lets the theme's font sit over it without touching the setting. */
+:root[data-parasol-fx-terminal-font] {
+	--font-family: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace !important;
+}

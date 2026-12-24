@@ -1,0 +1,18 @@
+{
+	"id": "origin-aware",
+	"name": "Grow from the trigger",
+	"number": 7,
+	"kind": "behaviour",
+	"from": "polish-gallery:motion/origin-aware",
+	"what": "A menu or popover scales out of the corner nearest its trigger (Bits UI's transform-origin variable), so it visibly comes from what you clicked, instead of swelling from its own centre. Shipped in the kit menus (menuMotionClass) and only opacity and scale transition, so the origin never glides as Bits UI places the surface.",
+	"applies": [
+		"DropdownMenu",
+		"ContextMenu",
+		"Popover",
+		"Select",
+		"Combobox"
+	],
+	"ios": "Native iOS menus (expo-ui / @react-native-menu/menu) already grow from the button.",
+	"default": true,
+	"code": "packages/ui/src/components/menu/menu.variants.ts"
+}

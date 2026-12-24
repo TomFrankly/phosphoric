@@ -1,0 +1,90 @@
+/* ============================================================================
+ * Raised edges (flourish raised-edges): the edge a raised surface draws, to pick from.
+ * Off by default: without the attributes below nothing here applies and every surface keeps
+ * today's look (dialogs and sheets a fill and a shadow; menus, popovers and toasts a hairline).
+ *
+ *   <html data-parasol-raised-edge="hairline|lit|rim">
+ *     hairline  a 1px line in --parasol-edge-hair round dialogs, sheets and the command palette
+ *               (menus, popovers and toasts already have one)
+ *     lit       the hairline and a lit line inside its top edge (--parasol-raised-hi); the
+ *               SettingsDialog's line between its panes gets a lit line beside it
+ *     rim       lit, plus a fainter lit line all the way round inside the hairline
+ *   <html data-parasol-well-edge="shadow|glow">
+ *     wells (dialog-danger's list of what goes, an inset Dialog body) sit into the surface:
+ *     shadow    a soft shade under the top edge and a hairline
+ *     glow      a hairline and a soft lit glow inside the edge
+ *
+ * Every colour is a theme token, so each theme (and High contrast) sets its own. A Look's edges
+ * (data-parasol-edges, look.css) win: these step aside while one is set. Forced colours get none of it.
+ *
+ * Dialogs, sheets and the palette draw the edge on a layer over their content (as look.css does
+ * for the card), so a pane's own fill (the SettingsDialog's list) can't cover it. Menus,
+ * popovers and toasts scroll, so theirs goes in their own box-shadow, inside the hairline.
+ * ========================================================================== */
+
+/* The edges, as inset shadows. --parasol-raised-edge: for a surface with no line of its own;
+   --parasol-raised-inner: for one that already has a hairline (inside it). */
+:root:is([data-parasol-raised-edge], [data-parasol-well-edge]) {
+	/* The lit line. In a dark theme --parasol-edge-hi is as faint as the hairline, so the line is
+	   the theme's text colour at 20% there instead. */
+	--parasol-raised-hi: light-dark(var(--parasol-edge-hi), color-mix(in srgb, var(--foreground) 20%, transparent));
+}
+:root[data-parasol-raised-edge] {
+	--parasol-raised-hair: inset 0 0 0 1px var(--parasol-edge-hair);
+	--parasol-raised-rim: color-mix(in srgb, var(--parasol-raised-hi) 45%, transparent);
+	--parasol-raised-edge: var(--parasol-raised-hair);
+	--parasol-raised-inner: 0 0 transparent;
+	--parasol-raised-divider: transparent;
+}
+:root[data-parasol-raised-edge='lit'] {
+	--parasol-raised-edge: var(--parasol-raised-hair), inset 0 2px 0 0 var(--parasol-raised-hi);
+	--parasol-raised-inner: inset 0 1px 0 0 var(--parasol-raised-hi);
+	--parasol-raised-divider: var(--parasol-raised-hi);
+}
+:root[data-parasol-raised-edge='rim'] {
+	--parasol-raised-edge: var(--parasol-raised-hair), inset 0 2px 0 0 var(--parasol-raised-hi), inset 0 0 0 2px var(--parasol-raised-rim);
+	--parasol-raised-inner: inset 0 1px 0 0 var(--parasol-raised-hi), inset 0 0 0 1px var(--parasol-raised-rim);
+	--parasol-raised-divider: var(--parasol-raised-hi);
+}
+
+@media screen and (forced-colors: none) {
+	/* Dialogs (every look), sheets and the command palette: on a layer over the content. */
+	:root[data-parasol-raised-edge]:not([data-parasol-edges]) :is([data-slot='dialog-content'], .parasol-palette)::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		z-index: 10;
+		border-radius: inherit;
+		box-shadow: var(--parasol-raised-edge);
+		pointer-events: none;
+	}
+
+	/* The SettingsDialog's two panes: a lit line on the page's side of the line between them. */
+	:root[data-parasol-raised-edge]:not([data-parasol-edges]) .parasol-settings.split > .parasol-settings-page {
+		box-shadow: inset 1px 0 0 var(--parasol-raised-divider);
+	}
+	:root[data-parasol-raised-edge]:not([data-parasol-edges]) .parasol-settings.split:dir(rtl) > .parasol-settings-page {
+		box-shadow: inset -1px 0 0 var(--parasol-raised-divider);
+	}
+
+	/* Menus, popovers and toasts: inside their hairline, over their own shadow. Tactility's rim
+	   (0 by default) stays. */
+	:root[data-parasol-raised-edge]:not([data-parasol-edges]) [data-slot][data-parasol-menu]:not([data-slot='destination-list']) {
+		box-shadow: var(--parasol-raised-inner), var(--parasol-menu-shadow), var(--parasol-tact-panel-rim);
+	}
+	:root[data-parasol-raised-edge]:not([data-parasol-edges]) :is([data-slot='popover-content'], [data-parasol-toast-item]) {
+		box-shadow: var(--parasol-raised-inner), var(--parasol-elevation-popover-ring), var(--parasol-tact-panel-rim);
+	}
+
+	/* Wells. */
+	:root[data-parasol-well-edge] :is(.parasol-danger-list, [data-slot='dialog-body'][data-inset]) {
+		box-shadow: var(--parasol-well-edge);
+	}
+	:root[data-parasol-well-edge='shadow'] {
+		--parasol-well-edge:
+			inset 0 0 0 1px var(--parasol-edge-hair), inset 0 1px 3px color-mix(in srgb, var(--parasol-tact-ink) calc(var(--parasol-card-a2) * var(--parasol-shadow-strength, 1) * 100%), transparent);
+	}
+	:root[data-parasol-well-edge='glow'] {
+		--parasol-well-edge: inset 0 0 0 1px var(--parasol-edge-hair), inset 0 0 10px -2px var(--parasol-raised-hi);
+	}
+}

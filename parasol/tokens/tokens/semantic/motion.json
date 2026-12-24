@@ -1,0 +1,52 @@
+{
+	"motion": {
+		"duration": {
+			"$type": "duration",
+			"$description": "The ladder (docs/design-motion-audit.md §2): small things fast, big things slower. Reduced motion sets every step to 0ms except fade.",
+			"$extensions": { "com.parasolui": { "css": "--parasol-duration" } },
+			"instant": { "$value": "{duration.0}", "$description": "No motion; what reduced motion gives every step." },
+			"fast": { "$value": "{duration.100}", "$description": "Tooltips, hover and press feedback (every kit control and .parasol-transition), small fades, chevrons." },
+			"base": { "$value": "{duration.150}", "$description": "Popovers and menus arriving (they leave at 70% of it on exit), rows, most state changes; the default for a Tailwind transition with no duration." },
+			"slow": { "$value": "{duration.220}", "$description": "Dialogs, bars, drawers, list reorders." },
+			"page": { "$value": "{duration.320}", "$description": "Whole-surface moves and toasts." },
+			"reveal": { "$value": "{duration.150}", "$description": "Reveal and collapse: clip plus FLIP of what moves (reveal, disclose in @parasolui/ui)." },
+			"fade": {
+				"$value": "{duration.120}",
+				"$description": "Opacity crossfades that replace movement under reduced motion (audit §5): 120ms, between fast and base.",
+				"$extensions": { "com.parasolui": { "reducedMotion": "keep" } }
+			}
+		},
+		"ease": {
+			"$type": "cubicBezier",
+			"$description": "Four curves (audit §3); every easing in the code maps to one of them.",
+			"$extensions": { "com.parasolui": { "css": "--parasol-ease" } },
+			"standard": { "$value": [0.4, 0, 0.2, 1], "$description": "State changes in place. Replaces ease, ease-in-out, Tailwind's default, cubicInOut." },
+			"enter": { "$value": [0.2, 0.8, 0.2, 1], "$description": "Things arriving or moving. Replaces ease-out, cubicOut, the FAB glide." },
+			"exit": { "$value": [0.4, 0, 1, 1], "$description": "Things leaving. Replaces ease-in, cubicIn." },
+			"sheet": { "$value": [0.32, 0.72, 0, 1], "$description": "A large sheet arriving: decelerates gently into place (iOS sheet curve). Leaving uses exit." },
+			"in": { "$value": [0.3, 0, 0.2, 1], "$description": "Reveal and FLIP: things opening or sliding into place (flip.ts EASE_IN)." },
+			"out": { "$value": [0.4, 0, 0.6, 1], "$description": "Reveal and FLIP: things closing or leaving (flip.ts EASE_OUT)." },
+			"linear": { "$value": [0, 0, 1, 1], "$description": "Spinners, progress, shimmer, countdowns." }
+		},
+		"spring": {
+			"$type": "cubicBezier",
+			"$description": "Springs, on transform and opacity only. CSS gets linear() under @supports with the enter curve as fallback, and a -duration companion (the settle time); native gets the numbers for Reanimated withSpring.",
+			"$extensions": { "com.parasolui": { "css": "--parasol-spring" } },
+			"snappy": {
+				"$value": "{motion.ease.enter}",
+				"$description": "Small things that arrive: popovers, modals, the drawer, the FAB, the switch knob.",
+				"$extensions": { "com.parasolui": { "spring": { "stiffness": 400, "damping": 32 } } }
+			},
+			"gentle": {
+				"$value": "{motion.ease.enter}",
+				"$description": "Larger travel: the minimize morph, toasts, the lightbox zoom, the FAB bump.",
+				"$extensions": { "com.parasolui": { "spring": { "stiffness": 170, "damping": 26 } } }
+			},
+			"jelly": {
+				"$value": "{motion.ease.enter}",
+				"$description": "A springy settle with a visible overshoot, for themes whose parts feel like gel (Aqua's switch thumb, sliding pill, checkbox and menus, through --parasol-tact-spring). Transforms only.",
+				"$extensions": { "com.parasolui": { "spring": { "stiffness": 600, "damping": 24 } } }
+			}
+		}
+	}
+}

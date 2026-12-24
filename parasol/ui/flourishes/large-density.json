@@ -1,0 +1,15 @@
+{
+	"id": "large-density",
+	"name": "Large density",
+	"number": 88,
+	"kind": "behaviour",
+	"from": "polish-gallery:a11y/large-content",
+	"what": "A third density step over Desktop for anyone who wants bigger targets and text: 24 / 32 / 36 / 40px controls, 36px rows, a 16px body and roomier sections. An app turns it on with data-parasol-density=\"large\" on any element (a setting, say); the default density is unchanged. Inside it every BarButton keeps its label the way a primary one does, until the bar's last step, and labels=\"hide\" shows its label too, so a toolbar reads as words, not only icons.",
+	"applies": [
+		"[data-parasol-density]",
+		"BarButton"
+	],
+	"ios": "Dynamic Type's accessibility sizes, and UIContentSizeCategory.isAccessibilityCategory to switch toolbars to labelled buttons.",
+	"default": false,
+	"code": "packages/tokens/tokens/semantic/space.large.json"
+}

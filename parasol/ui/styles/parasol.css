@@ -1,0 +1,45 @@
+/*
+  Everything an app on the kit needs, in the order it has to load: tokens (color, size, type, density, the categorical
+  hues, effects), then the kit's [data-slot] rules, the floating motion (motion.css), scrollbars, the app base with the
+  one focus ring, the print rules, and the text font (font.css, also its own entry). An app's stylesheet is two lines:
+
+    @import 'tailwindcss';
+    @import '@parasolui/ui/styles/parasol.css';
+
+  The tokens are Light's and Dark's alone (@parasolui/tokens/base.css), so a first visit fetches and styles two themes,
+  not every one. The theme state (createTheme) loads another theme's file when it is shown or was saved, and the kit's
+  Vite plugin (`parasol({ theme: { key } })`) puts a saved theme on the page before it paints. An app that wants every
+  theme up front imports parasol-all-themes.css in place of this.
+
+  Cascade layers `flourish` and `effect` are declared because the kit's flourish rules use them.
+  The @source lines let Tailwind see the classes the kit's own components use.
+*/
+@layer flourish;
+@layer effect;
+@import '@parasolui/tokens/base.css';
+@import '@parasolui/tokens/effects.css';
+@import 'tw-animate-css';
+@import './kit.css';
+@import './motion.css';
+@import './phone-sheet.css';
+@import './look-tones.css';
+@import './look-icons.css';
+@import './look.css';
+@import './raised-edges.css';
+@import './scrollbars.css';
+@import './app.css';
+@import './flourishes.css';
+@import './print.css';
+@import './font.css';
+@source '../src';
+@source not '../src/**/*.test.ts';
+@source not '../src/**/*.test.svelte';
+
+@custom-variant dark (&:where(.dark, .dark-mode, .dark *, .dark-mode *));
+
+/* Tailwind writes only the variables its own CSS reads, and the theme files load later, outside
+   it: the Tailwind colors they read are read here so it keeps them (Hacker's and Terminal Amber's
+   menu danger is red-400). theme-sheets.test.ts lists what the theme files read. */
+:root {
+	--parasol-tailwind-kept: var(--color-red-400);
+}

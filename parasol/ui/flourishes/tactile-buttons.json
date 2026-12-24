@@ -1,0 +1,14 @@
+{
+	"id": "tactile-buttons",
+	"name": "Tactile buttons",
+	"number": 18,
+	"kind": "token-preset",
+	"from": "polish-gallery:materials/tactile-buttons",
+	"what": "Buttons built from three quiet layers (a top highlight, a faint inner gradient and a layered shadow) that physically press down a pixel when clicked, next to today's flat fill.",
+	"applies": [
+		"Button"
+	],
+	"ios": "Native buttons already feel tactile; add a scale-to-0.97 press with Reanimated plus Haptics.impactAsync(Light) on the primary capture button.",
+	"default": false,
+	"proposed": true
+}

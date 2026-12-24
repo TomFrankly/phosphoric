@@ -1,0 +1,91 @@
+{
+	"$description": "Theme effects (t117, docs/theme-effects.md): visual layers the user turns up, down or off on a theme that offers them. Each level is a fixed, checked point: a few CSS values (--parasol-fx-<effect>-<var>) that its CSS reads. A theme offers effects in resolver.json ($extensions com.parasolui themes.<theme>.effects).",
+	"css": "effects/compose.css",
+	"layers": {
+		"attr": "data-parasol-fx-layer",
+		"what": "Marks every element an effect adds to the page to draw in (the screen overlay, a one-colour theme's filter defs). A layer is decoration: aria-hidden, fixed or absolute, so it never takes room. npm run theme:check leaves layers out by this mark; one that takes room is measured like any box."
+	},
+	"controls": {
+		"attr": "data-parasol-fx-controls",
+		"what": "Marks the settings that show only while the theme on screen offers effects (design rule 33: Settings › Appearance › Effects). They are the theme's content, not its layout: npm run theme:check compares them only with a base that shows them too, and lets the boxes around them grow by their height."
+	},
+	"effects": {
+		"glow": {
+			"label": "Glow",
+			"what": "Text and icons glow softly in their own color, like a phosphor screen. Labels on bright buttons stay crisp.",
+			"kind": "level",
+			"levels": {
+				"subtle": { "vars": { "radius": "3px", "strength": "30%", "icon-radius": "1.5px", "lit-from": "0.3", "lit-to": "0.5" } },
+				"strong": { "vars": { "radius": "6px", "strength": "60%", "icon-radius": "3px", "lit-from": "0.3", "lit-to": "0.5" } }
+			},
+			"css": "effects/glow.css",
+			"ios": "textShadowColor/textShadowRadius on Text from the same values; icons get a shadow too."
+		},
+		"crt": {
+			"label": "CRT screen",
+			"what": "Scanlines, a little grain and a darker edge over the whole window, as if you read it on an old monitor. Full adds a slow rolling band.",
+			"kind": "level",
+			"levels": {
+				"subtle": { "vars": { "scanlines": "0.6", "grain": "0.5", "vignette": "0.6", "band": "0", "tint": "0.012", "max-alpha": "0.08" } },
+				"full": { "vars": { "scanlines": "1", "grain": "1", "vignette": "1", "band": "1", "tint": "0.012", "max-alpha": "0.1" } }
+			},
+			"css": "effects/crt.css",
+			"script": "crt",
+			"moving": ["grain", "band"],
+			"overlay": { "color": "accent.primary", "alpha": "tint", "darken": "max-alpha" },
+			"ios": "A Skia shader over the root view with the same uniforms; still frame under Reduce Motion."
+		},
+		"phosphor": {
+			"label": "Phosphor",
+			"what": "The glass softens everything a touch and letters bleed into their glow, the way an old terminal's did.",
+			"kind": "level",
+			"levels": {
+				"soft": { "vars": { "blur": "0.2px", "bleed": "1px", "lit-from": "0.3", "lit-to": "0.5" } },
+				"strong": { "vars": { "blur": "0.35px", "bleed": "2px", "lit-from": "0.3", "lit-to": "0.5" } }
+			},
+			"css": "effects/phosphor.css",
+			"waives": [
+				{
+					"rule": "no-text-blur",
+					"why": "The softness is the point of a phosphor screen. Capped at 0.35px, never a theme's default, and the contrast floors are still checked on the sharp text.",
+					"limit": { "blur": "0.35px" }
+				}
+			],
+			"ios": "None: React Native can't blur what's under a view cheaply. Not offered there."
+		},
+		"terminal-font": {
+			"label": "Terminal font",
+			"what": "The interface in Geist Mono while this theme is on. Picking an App font yourself turns it off.",
+			"kind": "toggle",
+			"levels": { "on": {} },
+			"css": "effects/terminal-font.css",
+			"font": "app",
+			"ios": "fontFamily GeistMono for the theme's text styles."
+		},
+		"editor-terminal-font": {
+			"label": "Editor uses terminal font",
+			"what": "The editor, Scratchpad, notes and the Article and Transcript text use the terminal font too, instead of the Editor font you picked. Needs Terminal font.",
+			"kind": "toggle",
+			"levels": { "on": {} },
+			"css": "effects/editor-terminal-font.css",
+			"font": "editor",
+			"ios": "None: the iOS editor has no font setting to override. Not offered there."
+		},
+		"line-bubbles": {
+			"label": "Outlined bubbles",
+			"what": "Your questions in Chat sit in a thin line outline instead of a filled bubble, like a prompt in a terminal.",
+			"kind": "toggle",
+			"levels": { "on": {} },
+			"css": "effects/line-bubbles.css",
+			"ios": "A 1px border in the theme's border color and a clear fill on the question bubble."
+		},
+		"monochrome-media": {
+			"label": "Monochrome images",
+			"what": "Pictures take on the screen's one color, so nothing breaks it.",
+			"kind": "toggle",
+			"levels": { "on": {} },
+			"css": "effects/monochrome-media.css",
+			"ios": "A ColorMatrix on Image: grayscale, or the theme's duotone in a monochrome theme."
+		}
+	}
+}

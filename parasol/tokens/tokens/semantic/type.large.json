@@ -1,0 +1,46 @@
+{
+	"font": {
+		"role": {
+			"$type": "dimension",
+			"$description": "Large density (flourish 88): each role a step over the desktop's, body 16. Heading stays 20, the largest size in the scale.",
+			"$extensions": {
+				"com.parasolui": {
+					"css": "--parasol-type"
+				}
+			},
+			"caption": {
+				"$value": "{font.size.13}"
+			},
+			"label": {
+				"$value": "{font.size.14}"
+			},
+			"body": {
+				"$value": "{font.size.16}"
+			},
+			"title": {
+				"$value": "{font.size.18}"
+			}
+		},
+		"leading": {
+			"$type": "dimension",
+			"$description": "Large line heights: about 1.4 of each size, in rem so they grow with the text (flourish 45).",
+			"$extensions": {
+				"com.parasolui": {
+					"css": "--parasol-leading"
+				}
+			},
+			"caption": {
+				"$value": { "value": 1.125, "unit": "rem" }
+			},
+			"label": {
+				"$value": { "value": 1.25, "unit": "rem" }
+			},
+			"body": {
+				"$value": { "value": 1.375, "unit": "rem" }
+			},
+			"title": {
+				"$value": { "value": 1.5, "unit": "rem" }
+			}
+		}
+	}
+}

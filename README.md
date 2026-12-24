@@ -1,1 +1,69 @@
-# phosphoric
+# Phosphoric
+
+A Markdown editor inside a CRT. The curved glass, glow, scan lines and fading phosphor are drawn with WebGL, and behind them is a real rich-text editor: [Parasol UI](https://github.com/TomFrankly/parasolui)'s, built on ProseMirror.
+
+![Phosphoric with a page open on an amber screen](docs/amber.jpg)
+
+| Green | Color |
+| --- | --- |
+| ![The command box on a green screen](docs/green.jpg) | ![A table and highlighted code on a color screen](docs/color.jpg) |
+
+## What it does
+
+- **Editing:** a slash menu, a formatting bar, drag handles, tables, footnotes, code blocks, find and replace, undo, and Markdown shortcuts and paste.
+- **Pages:** kept as Markdown in your browser's storage. Clearing your browsing data deletes them, so copy out what you want to keep.
+- **The monitor:** amber, green, white and color phosphors, and knobs for brightness, glow, scan lines, curve and room light. It also switches off.
+
+| Key | Does |
+| --- | --- |
+| F1 | Commands |
+| F2 | Show or hide pages |
+| F3 | New page |
+| F4 | Markdown source |
+| F8 | Next phosphor |
+
+On a Mac, hold `fn` for these, or click them at the bottom of the screen.
+
+## Run it
+
+You need Node 24 or later.
+
+```sh
+npm install
+npm run dev
+```
+
+Then open http://localhost:5433.
+
+```sh
+npm run check      # types
+npm test           # unit tests
+npm run build
+npm run test:e2e   # the build in a browser; run `npx playwright install chromium` once first
+```
+
+## How it works
+
+Browsers can't yet draw live HTML into WebGL without an experimental feature, so Phosphoric does it in three steps:
+
+1. **The editor is ordinary HTML** in a same-origin frame laid over the glass, fully transparent. The browser still handles typing, selection, the clipboard, spelling and screen readers.
+2. **A painter** (`src/screen/painter.ts`) reads where the browser put each box, line of text and icon, and draws them to a canvas. It only runs when something changes.
+3. **The tube** (`src/tube/`) puts that canvas through its shaders: phosphor persistence, two sizes of glow, then the glass and case.
+
+Curved glass moves what you see away from where it really is. To correct for that, the frame shifts under the pointer by exactly the difference (`src/tube/geometry.ts`), so clicks and selections land on what you see.
+
+The painter draws what this app's styles use, not all of CSS. If you add a style with gradients, shadows or `::before` content, teach the painter to draw it.
+
+### Storing pages somewhere else
+
+`PageStore` in `src/screen/pages.ts` is the only thing that knows where pages live. Write another one and pass it to `Screen.svelte` as `store`.
+
+The build also runs in a sandbox with no frames, workers or inline scripts allowed, which is what a Notion custom block gets. `e2e/` tests that. There is no Notion store yet.
+
+### The copy of Parasol UI
+
+`parasol/` holds the kit's packages from the commit in `parasol/kit-commit.txt`. To take a newer kit, clone it beside this repo and run `npm run kit:sync -- ../parasolui`.
+
+## License
+
+MIT. See [LICENSE](LICENSE) and [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).

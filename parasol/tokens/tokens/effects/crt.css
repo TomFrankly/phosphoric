@@ -1,0 +1,19 @@
+/* Without WebGL (or before the shader has drawn) the screen is still scanlines and a darker
+   edge, from the same values the shader reads, and never moves. */
+:root[data-parasol-fx-crt] #parasol-fx-screen:not(.parasol-fx-webgl)::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+	/* The same caps as the shader: lines darken up to max-alpha, the sheen between them tints up to tint. */
+	--parasol-fx-crt-line: color-mix(in srgb, black calc(var(--parasol-fx-crt-max-alpha) * var(--parasol-fx-crt-scanlines) * 70%), transparent);
+	--parasol-fx-crt-sheen: color-mix(in srgb, var(--color-parasol-accent-primary) calc(var(--parasol-fx-crt-tint) * var(--parasol-fx-crt-scanlines) * 50%), transparent);
+	background:
+		repeating-linear-gradient(to bottom, var(--parasol-fx-crt-line) 0 1px, var(--parasol-fx-crt-sheen) 1px 3px),
+		radial-gradient(ellipse at center, transparent 55%, color-mix(in srgb, black calc(var(--parasol-fx-crt-vignette) * var(--parasol-fx-crt-max-alpha) * 100%), transparent) 100%);
+}
+:root[data-parasol-fx-crt] #parasol-fx-screen canvas {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+}

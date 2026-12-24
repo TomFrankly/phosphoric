@@ -1,0 +1,207 @@
+/*
+ * The base a desktop app imports after kit.css: the one focus ring, for everything that takes
+ * keyboard focus (design rule 24). The extension's twglobal.css declares the same ring; an app's
+ * own stylesheet never does. Menu rows and options draw it inside, where their list clips.
+ * It also draws every Lucide icon at the one stroke, --parasol-icon-stroke (design rule 63).
+ *
+ * The classes an app uses in place of writing an outline (parasol-check's app-outline lint):
+ *   .parasol-focus          the ring, on a custom element whose own CSS removed it.
+ *   .parasol-focus-inset    the ring drawn inside: a row flush against a scroller, a control at a
+ *                       clipping edge. [data-focus-inset] only moves an existing ring inside.
+ *   [data-focus-park]   no ring: a container focused from code only to hold the focus.
+ *   .parasol-focus-within   a wrapper around a bare text field: the ring on the wrapper, after a
+ *                       Tab only (a field matches :focus-visible on a click too).
+ *   .parasol-field-focus    the text field's own focus look (design rule 8: a neutral border and a
+ *                       soft halo, on a click and a Tab alike) for a hand-built field: an editor
+ *                       that opens in place over a value. Never the keyboard ring on a field.
+ * A ring that a clipping ancestor would cut off is drawn inside on its own (focus-fit.ts sets
+ * data-focus-fit), so a ring is never cut.
+ */
+@layer base {
+	/* Pane bars are one height (design rule 90): every pane's top bar is --parasol-pane-head-h and every
+	   bottom bar (a footer, a status bar) --parasol-pane-foot-h, so their lines run straight across the
+	   window. Declared on each density scope too, so the sizes there are that scope's. */
+	:root,
+	.parasol-desktop,
+	[data-parasol-density] {
+		--parasol-pane-head-h: calc(var(--parasol-control-h-md) + var(--parasol-inset));
+		--parasol-pane-foot-h: calc(var(--parasol-control-h-sm) + var(--parasol-inset));
+		/* Above a list's first row and below its last (ListPane, the Sidebar's body), so a selected
+		   row's fill stands clear of a header's line, and a sidebar and a list column line up. */
+		--parasol-list-edge-block: calc(var(--parasol-inset) / 2);
+	}
+	/* UI text is never selectable: a drag across a heading, a row or a bar
+	   selects nothing. Content stays selectable: text fields, editors (editable or read-only), prose (.parasol-prose),
+	   code, and anything an app marks [data-selectable] (a value worth copying). In the base
+	   layer, so a select-text utility still wins. */
+	.parasol-desktop {
+		-webkit-user-select: none;
+		user-select: none;
+	}
+	.parasol-desktop :is(input, textarea, [contenteditable]:not([contenteditable='false']), .ProseMirror, .parasol-prose, pre, code, [data-selectable]) {
+		-webkit-user-select: text;
+		user-select: text;
+	}
+	/* Over an installed app's drag region, a layer that isn't no-drag passes its clicks to the window. */
+	:is(
+			.parasol-desktop-layer > *,
+			[role='dialog'],
+			[role='alertdialog'],
+			[role='menu'],
+			[role='listbox'],
+			[role='tooltip'],
+			[data-slot$='-content'],
+			[data-slot$='-overlay'],
+			[data-parasol-toaster],
+			.parasol-teleprompter
+		) {
+		-webkit-app-region: no-drag;
+		app-region: no-drag;
+	}
+	:focus-visible {
+		outline: var(--parasol-focus-ring-width) solid var(--parasol-focus-ring-color);
+		outline-offset: var(--parasol-focus-ring-offset);
+	}
+	:is([role='menuitem'], [role='menuitemcheckbox'], [role='menuitemradio'], [role='option']):focus-visible {
+		outline-offset: var(--parasol-focus-ring-offset-inset);
+	}
+	/* A container that takes focus only to hold it never draws the ring: a dialog (the card
+	   itself), the kit's dialog, sheet, popover and menu content, a scroll area's viewport, and
+	   anything marked data-focus-park (a list focused from code, whose rows show where the keys
+	   are). A control inside it still gets the ring. */
+	/* focus-ok: the controls inside show the ring. */
+	:is(
+			[role='dialog'],
+			[role='alertdialog'],
+			[data-slot='dialog-content'],
+			[data-slot='sheet-content'],
+			[data-slot='popover-content'],
+			[data-slot='dropdown-menu-content'],
+			[data-slot='dropdown-menu-sub-content'],
+			[data-slot='select-content'],
+			[data-slot='combobox-content'],
+			[data-slot='scroll-area-viewport'],
+			[data-focus-park]
+		):focus-visible {
+		outline: none;
+	}
+	/* The ring follows the keyboard (design rule 87): while the pointer is driving, focus that a
+	   script moved (a menu row under the pointer, a row a click opened) draws no ring. A Tab, an
+	   arrow or another moving key brings it back (focus-fit.ts sets data-focus-source). */
+	/* focus-ok: the ring shows after a moving key. Only what can take focus is named (the same
+	   weight as a bare :focus-visible), so the press that flips data-focus-source restyles those,
+	   not the whole page (a bare :focus-visible there restyled every element: 26 ms on a page). */
+	:where(:root[data-focus-source='pointer'])
+		:where(a, area, button, input, select, textarea, summary, details, iframe, audio, video, dialog, [tabindex], [contenteditable]):focus-visible {
+		outline: none;
+	}
+	/* A text field matches :focus-visible when clicked too, so a bare one (an input, textarea or
+	   contenteditable with no styling of its own) drew the ring on every click. Its ring follows
+	   the keyboard, not the caret: it shows only while <html data-focus-source="keyboard"> (a
+	   Tab; focus-fit.ts, which DesktopShell installs) and goes at the next pointer press. */
+	/* focus-ok: the ring shows after a Tab. */
+	:where(:root:not([data-focus-source='keyboard'])) :is(
+			textarea,
+			[contenteditable]:not([contenteditable='false']),
+			input:not([type='checkbox'], [type='radio'], [type='range'], [type='button'], [type='submit'], [type='reset'], [type='color'], [type='file'])
+		):focus-visible {
+		outline: none;
+	}
+	/* One icon stroke (design rule 63): Lucide's bundled 2 draws at --parasol-icon-stroke (1.75 in
+	   the icon's 24-unit box). A CSS property beats the SVG's presentation attribute, so this
+	   reaches the bundled bodies without rewriting them. Base layer, so a component that sets its
+	   own stroke still wins. */
+	svg[stroke-width='2'],
+	svg [stroke-width='2'] {
+		stroke-width: var(--parasol-icon-stroke);
+	}
+}
+
+/* Unlayered, so they beat a component's `outline: none` and Tailwind's outline-* utilities. */
+.parasol-focus:focus-visible,
+.parasol-focus-inset:focus-visible {
+	outline: var(--parasol-focus-ring-width) solid var(--parasol-focus-ring-color);
+	outline-offset: var(--parasol-focus-ring-offset);
+}
+/* focus-ok: design rule 87, the ring follows the keyboard (see the base layer above). */
+:root[data-focus-source='pointer'] :is(.parasol-focus, .parasol-focus-inset):focus-visible {
+	outline: none;
+}
+.parasol-focus-inset:focus-visible,
+[data-focus-inset]:focus-visible {
+	outline-offset: var(--parasol-focus-ring-offset-inset);
+}
+/* focus-ok: a menu row's keyboard highlight is the same fill as its hover (data-highlighted), as
+   macOS menus show it, never a ring around the row. A row with no highlight keeps the ring. */
+.parasol-menu-row[data-highlighted]:focus-visible {
+	outline: none;
+}
+/*
+ * One text column (design rule 120): a menu with a leading icon on any row starts every row's
+ * text where the icon rows' text starts; section headings stay at the leading edge, over the icons. A leading icon is an <svg> first in the row
+ * (after a check row's indicator, or first in a switch or submenu row's name), or a mark marked
+ * data-menu-icon (an avatar) first in the row or after a check row's indicator; not a trailing one
+ * marked data-menu-trailing (a submenu's chevron). A row with its own icon keeps the normal
+ * start. Rows read --parasol-menu-lead for their start padding (menu.variants.ts);
+ * kit.css sets the tokens.
+ */
+[data-slot][data-parasol-menu][role='menu']:has(
+		.parasol-menu-row > svg:first-child:not([data-menu-trailing]),
+		.parasol-menu-row > [data-menu-icon]:first-child,
+		.parasol-menu-row > [data-slot$='-indicator']:first-child + svg,
+		.parasol-menu-row > [data-slot$='-indicator']:first-child + [data-menu-icon],
+		.parasol-menu-row > [data-slot='dropdown-menu-item-label']:first-child > svg:first-child
+	) {
+	--parasol-menu-lead: var(--parasol-menu-text-start);
+}
+[data-slot][data-parasol-menu]
+	.parasol-menu-row:is(
+		:has(> svg:first-child:not([data-menu-trailing])),
+		:has(> [data-menu-icon]:first-child),
+		:has(> [data-slot$='-indicator']:first-child + svg),
+		:has(> [data-slot$='-indicator']:first-child + [data-menu-icon]),
+		:has(> [data-slot='dropdown-menu-item-label']:first-child > svg:first-child)
+	) {
+	--parasol-menu-lead: var(--parasol-menu-item-px);
+}
+
+/*
+ * A row whose text runs to a second line (a long name, or a description under it) keeps its
+ * icons on the first line, as Notion's and macOS's menus do: each icon is one line tall and sits at
+ * the top. On a one-line row that is where centering puts it too. A switch row centers its switch.
+ */
+.parasol-menu-row:not(:has([data-slot='switch'])) > svg,
+.parasol-menu-row:not(:has([data-slot='switch'])) > [data-slot='dropdown-menu-item-label'] > svg {
+	align-self: flex-start;
+	height: var(--parasol-menu-line);
+}
+
+:where(:root[data-focus-source='keyboard']) .parasol-focus-within:has(:focus-visible) {
+	outline: var(--parasol-focus-ring-width) solid var(--parasol-focus-ring-color);
+	outline-offset: var(--parasol-focus-ring-offset);
+}
+.parasol-focus-within[data-focus-inset]:has(:focus-visible) {
+	outline-offset: var(--parasol-focus-ring-offset-inset);
+}
+/* focus-ok: the field look below (a neutral border and halo) shows the focus, as the kit Input does. */
+.parasol-field-focus:focus,
+.parasol-field-focus:focus-visible {
+	outline: 1px solid var(--input-focus);
+	outline-offset: -1px;
+	box-shadow: 0 0 0 var(--parasol-focus-ring-field-width) var(--parasol-focus-field-ring);
+}
+/* focus-fit.ts measures each element as it takes focus and marks it when a clipping ancestor
+   would cut its ring; !important, as it must win over a component's own offset. */
+[data-focus-fit]:focus-visible,
+.parasol-focus-within[data-focus-fit]:has(:focus-visible) {
+	outline-offset: var(--parasol-focus-ring-offset-inset) !important;
+}
+/* focus-ok: initial focus on entry (design rule 32, initial-focus.ts). Focus is there and the keys
+   work, but no ring and no row fill show until the first key, a pointer press or a blur. */
+[data-quiet-focus]:focus-visible,
+[data-quiet-focus] :focus-visible {
+	outline: none;
+}
+.parasol-menu-row[data-quiet-focus][data-highlighted] {
+	background: transparent;
+}

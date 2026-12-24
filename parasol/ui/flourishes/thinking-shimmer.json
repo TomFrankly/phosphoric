@@ -1,0 +1,15 @@
+{
+	"id": "thinking-shimmer",
+	"name": "Thinking shimmer",
+	"number": 64,
+	"kind": "css",
+	"from": "polish-gallery:ai/thinking-shimmer",
+	"what": "While AI works, the status line (\"Summarizing article…\") carries a light sweep through the text itself, with quiet sub-steps underneath; then it resolves into the result.",
+	"applies": [
+		"ChatStatus",
+		"ChatToolCall"
+	],
+	"ios": "Reanimated: a MaskedView (@react-native-masked-view) with the text as mask over an expo-linear-gradient whose translateX loops.",
+	"default": false,
+	"proposed": true
+}

@@ -1,0 +1,24 @@
+{
+	"name": "fixture",
+	"version": "2025.10",
+	"sets": {
+		"primitive": { "sources": [{ "$ref": "primitive/color.json" }, { "$ref": "primitive/motion.json" }] },
+		"semantic": { "sources": [{ "$ref": "semantic/motion.json" }] },
+		"component": { "sources": [{ "$ref": "component/button.json" }] }
+	},
+	"modifiers": {
+		"theme": {
+			"default": "light",
+			"contexts": {
+				"light": [{ "$ref": "semantic/color.light.json" }],
+				"dark": [{ "$ref": "semantic/color.dark.json" }]
+			}
+		}
+	},
+	"resolutionOrder": [
+		{ "$ref": "#/sets/primitive" },
+		{ "$ref": "#/sets/semantic" },
+		{ "$ref": "#/modifiers/theme" },
+		{ "$ref": "#/sets/component" }
+	]
+}

@@ -1,0 +1,16 @@
+{
+	"id": "focus-return",
+	"name": "Focus comes back",
+	"number": 47,
+	"kind": "behaviour",
+	"from": "polish-gallery:a11y/focus-return",
+	"what": "Close a dialog or popover and keyboard focus goes back to the control that opened it, never to the top of the page (restoreFocusOnClose on Dialog and Popover content).",
+	"applies": [
+		"Dialog",
+		"Popover",
+		"restoreFocusOnClose"
+	],
+	"ios": "VoiceOver returns focus when a modal screen is dismissed; for custom sheets call AccessibilityInfo.setAccessibilityFocus(findNodeHandle(ref)) on the opener after close.",
+	"default": true,
+	"code": "packages/ui/src/restore-focus.ts"
+}

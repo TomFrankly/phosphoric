@@ -1,0 +1,27 @@
+/* The kit's transitions don't read the motion tokens yet: point the ones that move at the spring.
+   --parasol-spring-snappy-duration is the settle time, 0ms under reduced motion (tokens.css). */
+/* Off where <html data-parasol-flourish-off> lists 'spring-easing' (setFlourishFlags). */
+:where(:root:not([data-parasol-flourish-off~='spring-easing'])) {
+	[data-slot='switch-thumb'] {
+		transition-duration: var(--parasol-spring-snappy-duration);
+		transition-timing-function: var(--parasol-spring-snappy);
+	}
+	/* Menus and popovers move on transitions (.parasol-pop, motion.css): the arriving knobs. */
+	:is(
+			[data-slot='popover-content'],
+			[data-slot='dropdown-menu-content'],
+			[data-slot='dropdown-menu-sub-content'],
+			[data-slot='select-content'],
+			[data-slot='combobox-content']
+		):where([data-state='open'], [data-open]:not([data-open='false'])) {
+		--parasol-pop-in-ease: var(--parasol-spring-snappy);
+		--parasol-pop-in: var(--parasol-spring-snappy-duration);
+	}
+	/* The Dialog still plays keyframes (tw-animate-css). */
+	:is(
+			[data-slot='dialog-content']
+		):where([data-state='open'], [data-open]:not([data-open='false'])) {
+		--tw-ease: var(--parasol-spring-snappy);
+		--tw-duration: var(--parasol-spring-snappy-duration);
+	}
+}

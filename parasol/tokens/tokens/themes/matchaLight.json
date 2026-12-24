@@ -1,0 +1,26 @@
+{
+	"$description": "Matcha Matcha: a Parasol UI original palette. Card #f5f8ec is the page (bg-0), the gallery's page color #e7edd9 is bg-1. Pale green-tea light with a deep leaf accent; dark is Hojicha, roasted brown with a fresh green. Gentle, in a rounded sans. A cousin of Everforest, lighter and sweeter.",
+	"id": "matchaLight",
+	"scheme": "light",
+	"colors": {
+		"background": "#f5f8ec",
+		"surface1": "#e7edd9",
+		"foreground": "#222d1a",
+		"accent": "#4a7a22",
+		"danger": "#b3402e",
+		"warning": "#8c7200",
+		"success": "#4a7a22",
+		"info": "#247a6a",
+		"hues": {
+			"red": "#b3402e",
+			"orange": "#b5601c",
+			"yellow": "#8c7200",
+			"green": "#4a7a22",
+			"cyan": "#247a6a",
+			"blue": "#2f5f94",
+			"purple": "#6a4a94",
+			"pink": "#a8406c",
+			"gray": "#55664a"
+		}
+	}
+}

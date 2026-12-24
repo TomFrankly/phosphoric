@@ -1,0 +1,39 @@
+/* Lift and settle (src/drag/ghost.ts): picked up, the drag ghost grows a touch and tilts; let go,
+   it springs onto where the held thing landed (ghost.ts reads the settle time from here, so with
+   this piece off, or under reduced motion, it goes at once). Uses the scale and rotate
+   properties, so they ride on the translate that follows the pointer. A row held on an axis (a
+   table row, a column) lifts without the tilt: a wide row tipped even a degree swings at its ends. */
+/* Off where <html data-parasol-flourish-off> lists 'drag-lift' (setFlourishFlags). */
+:where(:root:not([data-parasol-flourish-off~='drag-lift'])) {
+	@media (prefers-reduced-motion: no-preference) {
+		.parasol-drag-ghost {
+			scale: 1.02;
+			rotate: 1.5deg;
+			transition:
+				scale var(--parasol-spring-snappy-duration) var(--parasol-spring-snappy),
+				rotate var(--parasol-spring-snappy-duration) var(--parasol-spring-snappy);
+		}
+		.parasol-drag-ghost[data-axis] {
+			rotate: none;
+		}
+		@starting-style {
+			.parasol-drag-ghost {
+				scale: 1;
+				rotate: none;
+			}
+		}
+		.parasol-drag-ghost.parasol-drag-settle {
+			scale: 1;
+			rotate: none;
+			transition:
+				transform var(--parasol-spring-snappy-duration) var(--parasol-spring-snappy),
+				scale var(--parasol-spring-snappy-duration) var(--parasol-spring-snappy),
+				rotate var(--parasol-spring-snappy-duration) var(--parasol-spring-snappy),
+				opacity var(--parasol-duration-base) var(--parasol-ease-exit);
+		}
+		/* The held thing in its new place hides while the ghost settles onto it. */
+		.parasol-drag-landing {
+			opacity: 0;
+		}
+	}
+}

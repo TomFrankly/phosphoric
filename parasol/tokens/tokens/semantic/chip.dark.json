@@ -1,0 +1,15 @@
+{
+	"$description": "Dark's filter chips keep the primary's own color as their text, on purpose.",
+	"chip": {
+		"$extensions": {
+			"com.parasolui": {
+				"css": "--parasol-chip"
+			}
+		},
+		"ink": {
+			"$type": "color",
+			"$value": "{text.primary-text}",
+			"$description": "The primary's own color at rest, pointed at and open."
+		}
+	}
+}

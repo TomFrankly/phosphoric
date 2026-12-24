@@ -1,0 +1,16 @@
+{
+	"id": "delay-spinner",
+	"name": "Spinner timing rules",
+	"number": 29,
+	"kind": "behaviour",
+	"from": "polish-gallery:loading/delay-spinner",
+	"what": "A loader shows only once a wait has lasted 300ms, and once shown stays at least 500ms (useDelayedBusy), so a quick save shows nothing and a medium one never flashes a spinner.",
+	"code": "packages/ui/src/delayed-busy.svelte.ts",
+	"applies": [
+		"Button",
+		"Toaster",
+		"LayoutSkeleton"
+	],
+	"ios": "The same hook works unchanged in React Native; pair it with ActivityIndicator and Reanimated FadeIn.delay(300) for lists.",
+	"default": true
+}

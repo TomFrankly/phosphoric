@@ -1,0 +1,25 @@
+{
+	"segment": {
+		"$type": "dimension",
+		"$description": "Segmented control (kit ToggleGroup) option.",
+		"$extensions": {
+			"com.parasolui": {
+				"css": "--parasol-segment"
+			}
+		},
+		"padding-y": {
+			"$value": "{space.1}",
+			"$description": "4px above and below the text (a 24px pill on 12px text); half a step per Control height notch.",
+			"$extensions": {
+				"com.parasolui": {
+					"steps": 1,
+					"derive": "--spacing * (1 + shift / 2)",
+					"knobs": [
+						"density",
+						"controlSteps"
+					]
+				}
+			}
+		}
+	}
+}

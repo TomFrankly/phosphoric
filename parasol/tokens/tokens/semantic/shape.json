@@ -1,0 +1,175 @@
+{
+	"$description": "The shape layer (docs/pro-themes.md): what a theme may change besides color, as tokens components already read. Every value here is the stock look, so a theme that leaves this alone draws exactly as before. A theme changes them in its own semantic/shape.<id>.json (the theme modifier). Edges are inset rings and lifts are box-shadows, so neither changes a box's size: a theme can never re-lay anything out.",
+	"shape": {
+		"edge": {
+			"$type": "dimension",
+			"$description": "The outline a theme draws around boxed things, as an inset ring (--parasol-shape-ring-*), so it never changes a box's size. 0px: no outline (the stock look).",
+			"$extensions": {
+				"com.parasolui": {
+					"css": "--parasol-shape-edge"
+				}
+			},
+			"sm": {
+				"$value": "0px",
+				"$description": "Small boxes: tags, checkboxes, switches, a switcher's selected pill."
+			},
+			"md": {
+				"$value": "0px",
+				"$description": "Controls: filled buttons (Capture, Actions, kit primary and secondary), fields, the selected tab."
+			},
+			"lg": {
+				"$value": "0px",
+				"$description": "Surfaces: the popup card, menus and popovers, dialogs, cards."
+			}
+		},
+		"edge-color": {
+			"$type": "color",
+			"$value": "{text.foreground-strong}",
+			"$description": "The outline's color. Invisible while the edge widths are 0.",
+			"$extensions": {
+				"com.parasolui": {
+					"css": "--parasol-shape-edge-color"
+				}
+			}
+		},
+		"lift": {
+			"$type": "dimension",
+			"$description": "A hard offset shadow (no blur), right and down by this much (--parasol-shape-drop-*). Painted outside the box, so it needs room: only the hookups listed in docs/pro-themes.md draw it, and the theme check fails where an overflow parent cuts it off. 0px: none (the stock look).",
+			"$extensions": {
+				"com.parasolui": {
+					"css": "--parasol-shape-lift"
+				}
+			},
+			"sm": {
+				"$value": "0px",
+				"$description": "Tags and the selected tab."
+			},
+			"md": {
+				"$value": "0px",
+				"$description": "Filled buttons (Capture, Actions, kit primary and secondary)."
+			},
+			"lg": {
+				"$value": "0px",
+				"$description": "Menus, popovers and dialogs (they float, so nothing clips them)."
+			}
+		},
+		"lift-color": {
+			"$type": "color",
+			"$value": "{text.foreground-strong}",
+			"$description": "The hard shadow's color (the ink in light themes; a theme's accent reads well in dark ones).",
+			"$extensions": {
+				"com.parasolui": {
+					"css": "--parasol-shape-lift-color"
+				}
+			}
+		},
+		"press": {
+			"$type": "dimension",
+			"$value": "0px",
+			"$description": "How far a pressed filled button moves right and down into its shadow (a translate, so layout holds); its lift drops to none while pressed. 0px: no movement.",
+			"$extensions": {
+				"com.parasolui": {
+					"css": "--parasol-shape-press"
+				}
+			}
+		},
+		"round": {
+			"$type": "dimension",
+			"$value": "0px",
+			"$description": "Added to every kit corner (kit.css builds rounded-sm/md/lg/xl and the large button's corner from --radius and adds this to each), so a theme can round its corners without touching the UI Lab's Radius knob. Layout-neutral: a corner never changes a box's size. 0px: today's corners.",
+			"$extensions": {
+				"com.parasolui": {
+					"css": "--parasol-shape-round"
+				}
+			}
+		},
+		"pill": {
+			"$type": "number",
+			"$value": 0,
+			"$description": "1: buttons, chips and tags, and switchers (the track, its options and the sliding pill) are fully round, like Aqua's capsules (shape.css). Fields, menus, cards and dialogs keep their corners. Layout-neutral: a corner never changes a box's size. 0: today's corners.",
+			"$extensions": {
+				"com.parasolui": {
+					"css": "--parasol-shape-pill"
+				}
+			}
+		},
+		"soft": {
+			"$type": "number",
+			"$value": 1,
+			"$description": "How much of a hand-written soft (blurred) shadow shows: components multiply such a shadow's alpha by it. 1: all of it; 0: none, for a theme whose surfaces stand on hard lifts. The elevation tokens' own alphas are themed directly (a seed's elevation overrides).",
+			"$extensions": {
+				"com.parasolui": {
+					"css": "--parasol-shape-soft"
+				}
+			}
+		},
+		"gloss": {
+			"$type": "number",
+			"$value": 1,
+			"$description": "How much highlight gradient (a sheen on top of a fill, tactility's lit edge, a gel button) a theme allows: components multiply such a gradient's alpha by it. 1: all of it; 0: flat fills, for a theme that draws depth with edges and hard lifts (High Contrast, Neo-Brutal).",
+			"$extensions": {
+				"com.parasolui": {
+					"css": "--parasol-shape-gloss"
+				}
+			}
+		},
+		"ring": {
+			"$type": "shadow",
+			"$description": "The edges as box-shadow layers, for a component to put first in its box-shadow list.",
+			"$extensions": {
+				"com.parasolui": {
+					"css": "--parasol-shape-ring"
+				}
+			},
+			"sm": {
+				"$value": { "inset": true, "offsetX": "0px", "offsetY": "0px", "blur": "0px", "spread": "{shape.edge.sm}", "color": "{shape.edge-color}" }
+			},
+			"md": {
+				"$value": { "inset": true, "offsetX": "0px", "offsetY": "0px", "blur": "0px", "spread": "{shape.edge.md}", "color": "{shape.edge-color}" }
+			},
+			"lg": {
+				"$value": { "inset": true, "offsetX": "0px", "offsetY": "0px", "blur": "0px", "spread": "{shape.edge.lg}", "color": "{shape.edge-color}" }
+			}
+		},
+		"drop": {
+			"$type": "shadow",
+			"$description": "The lifts as box-shadow layers (hard, offset right and down).",
+			"$extensions": {
+				"com.parasolui": {
+					"css": "--parasol-shape-drop"
+				}
+			},
+			"sm": {
+				"$value": { "offsetX": "{shape.lift.sm}", "offsetY": "{shape.lift.sm}", "blur": "0px", "spread": "0px", "color": "{shape.lift-color}" }
+			},
+			"md": {
+				"$value": { "offsetX": "{shape.lift.md}", "offsetY": "{shape.lift.md}", "blur": "0px", "spread": "0px", "color": "{shape.lift-color}" }
+			},
+			"lg": {
+				"$value": { "offsetX": "{shape.lift.lg}", "offsetY": "{shape.lift.lg}", "blur": "0px", "spread": "0px", "color": "{shape.lift-color}" }
+			}
+		},
+		"icon-stroke": {
+			"$type": "number",
+			"$value": 1.75,
+			"$description": "Outline icon stroke, in the icon's 24-unit box (component icon.stroke reads it). A theme may go heavier or lighter; the icon's box doesn't change.",
+			"$extensions": {
+				"com.parasolui": {
+					"css": "--parasol-shape-icon-stroke"
+				}
+			}
+		}
+	},
+	"font": {
+		"theme": {
+			"$type": "fontFamily",
+			"$value": "{font.ui}",
+			"$description": "The interface font while a theme is on (html font-family reads it). The stock value is the App font setting's (--font-family); a theme that brings its own font sets a metric-matched face here (docs/pro-themes.md, Font metrics), and it wins over the App font while that theme is on.",
+			"$extensions": {
+				"com.parasolui": {
+					"css": "--parasol-font-theme"
+				}
+			}
+		}
+	}
+}

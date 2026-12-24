@@ -1,0 +1,16 @@
+{
+	"id": "container-queries",
+	"name": "Size-aware cards",
+	"number": 37,
+	"kind": "css",
+	"from": "polish-gallery:layout/container-queries",
+	"what": "One flow card that lays itself out by its own width (container queries): stacked in the popup, a row in the side panel, a wide preview card in a full tab.",
+	"applies": [
+		"RecordCard",
+		"Gallery",
+		"Board"
+	],
+	"ios": "No container queries in React Native: measure with onLayout (or useWindowDimensions for iPad split views) and pick the variant.",
+	"default": false,
+	"proposed": true
+}

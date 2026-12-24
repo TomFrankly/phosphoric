@@ -1,0 +1,26 @@
+{
+	"$description": "Tokyo Night Night: from github.com/enkia/tokyo-night-vscode-theme (MIT). Card #1a1b26 is the page (bg-0), the gallery's page color #16161e is bg-1. Deep indigo night with a periwinkle accent; one of the top-installed VS Code themes. Near Synthwave's purple night but cooler and calmer, with no glow.",
+	"id": "tokyoNight",
+	"scheme": "dark",
+	"colors": {
+		"background": "#1a1b26",
+		"surface1": "#16161e",
+		"foreground": "#c0caf5",
+		"accent": "#7aa2f7",
+		"danger": "#f7768e",
+		"warning": "#e0af68",
+		"success": "#9ece6a",
+		"info": "#7dcfff",
+		"hues": {
+			"red": "#f7768e",
+			"orange": "#ff9e64",
+			"yellow": "#e0af68",
+			"green": "#9ece6a",
+			"cyan": "#7dcfff",
+			"blue": "#7aa2f7",
+			"purple": "#bb9af7",
+			"pink": "#ff007c",
+			"gray": "#a9b1d6"
+		}
+	}
+}

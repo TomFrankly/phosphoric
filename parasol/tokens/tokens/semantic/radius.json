@@ -1,0 +1,55 @@
+{
+	"radius": {
+		"$type": "dimension",
+		"base": {
+			"$value": "{radius.8}",
+			"$description": "The Radius knob. Kit corners derive from it: sm = base − 4px, md = base − 2px, lg = base, xl = base + 4px.",
+			"$extensions": {
+				"com.parasolui": {
+					"css": "--radius",
+					"knob": "radius"
+				}
+			}
+		},
+		"sm": {
+			"$value": "{radius.4}",
+			"$description": "rounded-sm on kit elements: base − 4px.",
+			"$extensions": {
+				"com.parasolui": {
+					"css": "--radius-sm",
+					"derive": "base - 4px"
+				}
+			}
+		},
+		"md": {
+			"$value": "{radius.6}",
+			"$description": "rounded-md on kit elements: base − 2px.",
+			"$extensions": {
+				"com.parasolui": {
+					"css": "--radius-md",
+					"derive": "base - 2px"
+				}
+			}
+		},
+		"lg": {
+			"$value": "{radius.8}",
+			"$description": "rounded-lg on kit elements: base.",
+			"$extensions": {
+				"com.parasolui": {
+					"css": "--radius-lg",
+					"derive": "base"
+				}
+			}
+		},
+		"xl": {
+			"$value": "{radius.12}",
+			"$description": "rounded-xl on kit elements: base + 4px.",
+			"$extensions": {
+				"com.parasolui": {
+					"css": "--radius-xl",
+					"derive": "base + 4px"
+				}
+			}
+		}
+	}
+}

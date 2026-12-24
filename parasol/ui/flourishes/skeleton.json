@@ -1,0 +1,20 @@
+{
+	"id": "skeleton",
+	"name": "Skeletons that match",
+	"number": 28,
+	"kind": "behaviour",
+	"from": "polish-gallery:loading/skeleton",
+	"what": "While data loads, a skeleton drawn in the final layout (LayoutSkeleton for a view, DetailSkeleton for a detail pane, ListPane's and DataTable's own rows) holds the space, so nothing jumps when the rows land.",
+	"applies": [
+		"Skeleton",
+		"LayoutSkeleton",
+		"DetailSkeleton",
+		"ListPane",
+		"DataTable",
+		"DetailPanel",
+		"ViewHost"
+	],
+	"ios": "The same component in RN (moti/skeleton or a Reanimated shimmer with expo-linear-gradient), sized from the real FlatList row height so getItemLayout stays valid.",
+	"default": true,
+	"code": "packages/ui/src/components/skeleton/skeleton.svelte"
+}

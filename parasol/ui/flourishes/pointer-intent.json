@@ -1,0 +1,21 @@
+{
+	"id": "pointer-intent",
+	"name": "Pointer takes the row after it moves",
+	"number": 67,
+	"kind": "behaviour",
+	"from": "polish-gallery:lists/pointer-intent",
+	"what": "A list or menu that opens, filters or scrolls under a still pointer keeps the row the keyboard starts on. Only a real pointer move hands the active row to the pointer, and any key hands it back, so two rows never look active. Design rule 21, always on in the app.",
+	"code": "packages/ui/src/pointer-intent.ts",
+	"applies": [
+		"DropdownMenu",
+		"ContextMenu",
+		"Select",
+		"Combobox",
+		"CommandPalette",
+		"ListPane",
+		"Sidebar",
+		"DataTable"
+	],
+	"ios": "Not applicable on touch. With a hardware keyboard or trackpad on iPad, use UIPointerInteraction hover effects only once the pointer has moved.",
+	"default": false
+}

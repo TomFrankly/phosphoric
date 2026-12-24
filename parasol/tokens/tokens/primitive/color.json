@@ -1,0 +1,230 @@
+{
+	"$type": "color",
+	"gray": {
+		"$extensions": { "com.parasolui": { "css": "--color-parasol-gray" } },
+		"$description": "Neutral grays. Code doesn't read these; it reads the semantic tokens.",
+		"50": { "$value": { "colorSpace": "hsl", "components": [0, 0, 96] } },
+		"100": { "$value": { "colorSpace": "hsl", "components": [0, 0, 90] } },
+		"150": { "$value": { "colorSpace": "hsl", "components": [0, 0, 85] } },
+		"200": { "$value": { "colorSpace": "hsl", "components": [0, 0, 79] } },
+		"300": { "$value": { "colorSpace": "hsl", "components": [0, 0, 62] } },
+		"400": { "$value": { "colorSpace": "hsl", "components": [0, 0, 50] } },
+		"500": { "$value": { "colorSpace": "hsl", "components": [0, 0, 32] } },
+		"600": { "$value": { "colorSpace": "hsl", "components": [0, 0, 25] } },
+		"700": { "$value": { "colorSpace": "hsl", "components": [0, 0, 20] } },
+		"750": { "$value": { "colorSpace": "hsl", "components": [0, 0, 17] } },
+		"800": { "$value": { "colorSpace": "hsl", "components": [0, 0, 12] } },
+		"850": { "$value": { "colorSpace": "hsl", "components": [0, 0, 10] } },
+		"900": { "$value": { "colorSpace": "hsl", "components": [0, 0, 7] } },
+		"950": { "$value": { "colorSpace": "hsl", "components": [0, 0, 4] } }
+	},
+	"blue": {
+		"$extensions": { "com.parasolui": { "css": "--color-parasol-accent" } },
+		"$description": "The accent blue scale (older name --color-parasol-accent-*).",
+		"50": { "$value": "#eaf6ff" },
+		"100": { "$value": "#d9e9fe" },
+		"200": { "$value": "#aed0ff" },
+		"300": { "$value": "#86bffc" },
+		"400": { "$value": "#66b5ff" },
+		"500": { "$value": "#55a4fa" },
+		"600": { "$value": "#4b9cf5" },
+		"700": { "$value": "#2772c6" },
+		"800": { "$value": "#245aa6" },
+		"900": { "$value": "#1b4986" },
+		"950": { "$value": "#112f61" }
+	},
+	"media": {
+		"$extensions": { "com.parasolui": { "css": "--parasol-media" } },
+		"$description": "Theme-independent ink for things drawn over photos, video and canvas (scrims, video backdrops, picker handles, alpha masks). They look the same in every theme on purpose. Mix alpha with color-mix(in srgb, var(--parasol-media-black) 60%, transparent).",
+		"black": { "$value": "#000000" },
+		"white": { "$value": "#ffffff" },
+		"play-hover": { "$value": "#ff0000", "$description": "The play button on a video thumbnail under the pointer: a pure red, the same in every theme." }
+	},
+	"swatch": {
+		"$extensions": { "com.parasolui": { "css": "--parasol-swatch" } },
+		"$description": "The ten-color swatch palette (option chips, text highlights, status dots), light and dark.",
+		"light": {
+			"gray": {
+				"highlight": { "$value": "#f1f1ef" },
+				"highlight-border": { "$value": "#dfe0dd" },
+				"bg": {
+					"$value": {
+						"colorSpace": "srgb",
+						"components": [0.1098, 0.0745, 0.0039],
+						"alpha": 0.1098,
+						"hex": "#1c1301"
+					}
+				},
+				"text": { "$value": "#494846" },
+				"circle": { "$value": "#8e8b86" }
+			},
+			"brown": {
+				"highlight": { "$value": "#eee0da" },
+				"highlight-border": { "$value": "#d2bab0" },
+				"bg": { "$value": { "colorSpace": "srgb", "components": [0.498, 0.2, 0], "alpha": 0.156 } },
+				"text": { "$value": "#584437" },
+				"circle": { "$value": "#b68965" }
+			},
+			"orange": {
+				"highlight": { "$value": "#fadec9" },
+				"highlight-border": { "$value": "#e8c4a8" },
+				"bg": {
+					"$value": { "colorSpace": "srgb", "components": [0.7686, 0.3451, 0], "alpha": 0.203 }
+				},
+				"text": { "$value": "#6a4222" },
+				"circle": { "$value": "#d5803b" }
+			},
+			"yellow": {
+				"highlight": { "$value": "#fdecc8" },
+				"highlight-border": { "$value": "#edd49a" },
+				"bg": {
+					"$value": { "colorSpace": "srgb", "components": [0.8196, 0.6118, 0], "alpha": 0.282 }
+				},
+				"text": { "$value": "#655121" },
+				"circle": { "$value": "#d8a32f" }
+			},
+			"green": {
+				"highlight": { "$value": "#dbeddb" },
+				"highlight-border": { "$value": "#b8dcb8" },
+				"bg": { "$value": { "colorSpace": "srgb", "components": [0, 0.3765, 0.149], "alpha": 0.156 } },
+				"text": { "$value": "#2a533c" },
+				"circle": { "$value": "#46a171" }
+			},
+			"blue": {
+				"highlight": { "$value": "#d3e5ef" },
+				"highlight-border": { "$value": "#a8c9d9" },
+				"bg": { "$value": { "colorSpace": "srgb", "components": [0, 0.4627, 0.851], "alpha": 0.203 } },
+				"text": { "$value": "#264a72" },
+				"circle": { "$value": "#2783de" }
+			},
+			"purple": {
+				"highlight": { "$value": "#e8deee" },
+				"highlight-border": { "$value": "#ceb9dc" },
+				"bg": {
+					"$value": { "colorSpace": "srgb", "components": [0.3608, 0, 0.6392], "alpha": 0.141 }
+				},
+				"text": { "$value": "#553b69" },
+				"circle": { "$value": "#b577d6" }
+			},
+			"pink": {
+				"highlight": { "$value": "#f5e0e9" },
+				"highlight-border": { "$value": "#e0b6c9" },
+				"bg": {
+					"$value": { "colorSpace": "srgb", "components": [0.7176, 0, 0.3059], "alpha": 0.152 }
+				},
+				"text": { "$value": "#68354e" },
+				"circle": { "$value": "#db6999" }
+			},
+			"red": {
+				"highlight": { "$value": "#ffe2dd" },
+				"highlight-border": { "$value": "#e8b4ac" },
+				"bg": {
+					"$value": { "colorSpace": "srgb", "components": [0.8078, 0.0941, 0], "alpha": 0.164 }
+				},
+				"text": { "$value": "#6d3531" },
+				"circle": { "$value": "#e56458" }
+			},
+			"default": {
+				"bg": {
+					"$value": {
+						"colorSpace": "srgb",
+						"components": [0.1647, 0.1098, 0],
+						"alpha": 0.0706,
+						"hex": "#2a1c00"
+					}
+				},
+				"text": { "$value": "#2c2c2b" },
+				"circle": { "$value": "#8e8b86" }
+			}
+		},
+		"dark": {
+			"gray": {
+				"highlight": { "$value": "#454545" },
+				"highlight-border": { "$value": "#6b6b6b" },
+				"bg": {
+					"$value": { "colorSpace": "srgb", "components": [1, 0.9882, 0.9216], "alpha": 0.304 }
+				},
+				"text": { "$value": "#f0efed" },
+				"circle": { "$value": "#ada9a3" }
+			},
+			"brown": {
+				"highlight": { "$value": "#594a3a" },
+				"highlight-border": { "$value": "#896d4c" },
+				"bg": {
+					"$value": { "colorSpace": "srgb", "components": [1, 0.7216, 0.5176], "alpha": 0.365 }
+				},
+				"text": { "$value": "#f5ede9" },
+				"circle": { "$value": "#bca290" }
+			},
+			"orange": {
+				"highlight": { "$value": "#594733" },
+				"highlight-border": { "$value": "#a87548" },
+				"bg": {
+					"$value": { "colorSpace": "srgb", "components": [1, 0.5608, 0.2784], "alpha": 0.482 }
+				},
+				"text": { "$value": "#fbebde" },
+				"circle": { "$value": "#cba27d" }
+			},
+			"yellow": {
+				"highlight": { "$value": "#59563b" },
+				"highlight-border": { "$value": "#9e9249" },
+				"bg": {
+					"$value": { "colorSpace": "srgb", "components": [1, 0.7373, 0.2078], "alpha": 0.458 }
+				},
+				"text": { "$value": "#f9f3dc" },
+				"circle": { "$value": "#d8c283" }
+			},
+			"green": {
+				"highlight": { "$value": "#35473f" },
+				"highlight-border": { "$value": "#548164" },
+				"bg": {
+					"$value": { "colorSpace": "srgb", "components": [0.4431, 1, 0.6863], "alpha": 0.339 }
+				},
+				"text": { "$value": "#e8f1ec" },
+				"circle": { "$value": "#8bb79d" }
+			},
+			"blue": {
+				"highlight": { "$value": "#364954" },
+				"highlight-border": { "$value": "#487ca5" },
+				"bg": { "$value": { "colorSpace": "srgb", "components": [0.3176, 0.651, 1], "alpha": 0.495 } },
+				"text": { "$value": "#e5f2fc" },
+				"circle": { "$value": "#83abe1" }
+			},
+			"purple": {
+				"highlight": { "$value": "#443f57" },
+				"highlight-border": { "$value": "#7a6ba8" },
+				"bg": {
+					"$value": { "colorSpace": "srgb", "components": [0.8157, 0.5765, 1], "alpha": 0.426 }
+				},
+				"text": { "$value": "#f3ebf9" },
+				"circle": { "$value": "#b49cc6" }
+			},
+			"pink": {
+				"highlight": { "$value": "#53384a" },
+				"highlight-border": { "$value": "#986984" },
+				"bg": {
+					"$value": { "colorSpace": "srgb", "components": [1, 0.5216, 0.7529], "alpha": 0.426 }
+				},
+				"text": { "$value": "#fae9f1" },
+				"circle": { "$value": "#c897ad" }
+			},
+			"red": {
+				"highlight": { "$value": "#594141" },
+				"highlight-border": { "$value": "#976d6d" },
+				"bg": { "$value": { "colorSpace": "srgb", "components": [1, 0.4471, 0.4], "alpha": 0.526 } },
+				"text": { "$value": "#fce9e7" },
+				"circle": { "$value": "#d0988d" }
+			},
+			"default": {
+				"bg": { "$value": { "colorSpace": "srgb", "components": [1, 1, 0.9529], "alpha": 0.082 } },
+				"text": { "$value": "#f0efed" },
+				"circle": { "$value": "#ada9a3" }
+			}
+		}
+	},
+	"mask": {
+		"$description": "Mask paint. A mask reads only alpha, so every fade mask (mask-image gradients) uses this one opaque value, in every theme: `linear-gradient(to bottom, var(--parasol-mask-opaque) 80%, transparent)`, or color-mix() for a partial fade. Not a color anyone sees.",
+		"$extensions": { "com.parasolui": { "css": "--parasol-mask" } },
+		"opaque": { "$value": "#000000" }
+	}
+}

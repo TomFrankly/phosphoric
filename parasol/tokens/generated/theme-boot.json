@@ -1,0 +1,206 @@
+{
+	"themes": [
+		"light",
+		"dark",
+		"sepia",
+		"warmStudioLight",
+		"warmStudioDark",
+		"highContrastLight",
+		"highContrastDark",
+		"solarizedLight",
+		"solarizedDark",
+		"synthwave",
+		"everforestLight",
+		"everforestDark",
+		"catppuccinLight",
+		"catppuccinDark",
+		"nordLight",
+		"nordDark",
+		"gruvboxLight",
+		"gruvboxDark",
+		"rosePineLight",
+		"rosePineDark",
+		"tokyoNight",
+		"yin",
+		"yang",
+		"hacker",
+		"terminalAmber",
+		"lofiLight",
+		"lofiDark",
+		"matchaLight",
+		"matchaDark",
+		"deepSeaLight",
+		"deepSeaDark",
+		"neoBrutalLight",
+		"neoBrutalDark",
+		"aquaLight",
+		"aquaDark"
+	],
+	"dark": [
+		"dark",
+		"warmStudioDark",
+		"highContrastDark",
+		"solarizedDark",
+		"synthwave",
+		"everforestDark",
+		"catppuccinDark",
+		"nordDark",
+		"gruvboxDark",
+		"rosePineDark",
+		"tokyoNight",
+		"yin",
+		"hacker",
+		"terminalAmber",
+		"lofiDark",
+		"matchaDark",
+		"deepSeaDark",
+		"neoBrutalDark",
+		"aquaDark"
+	],
+	"base": [
+		"light",
+		"dark"
+	],
+	"page": {
+		"light": {
+			"background": "#ffffff",
+			"foreground": "#2e2e2e"
+		},
+		"dark": {
+			"background": "#1f1f1f",
+			"foreground": "#e0e0e0"
+		},
+		"sepia": {
+			"background": "#fbf6ea",
+			"foreground": "#3b2f22"
+		},
+		"warmStudioLight": {
+			"background": "#fbfaf7",
+			"foreground": "#38332d"
+		},
+		"warmStudioDark": {
+			"background": "#141310",
+			"foreground": "#ddd6cc"
+		},
+		"highContrastLight": {
+			"background": "#ffffff",
+			"foreground": "#201f20"
+		},
+		"highContrastDark": {
+			"background": "#0a0a0a",
+			"foreground": "#e2e2e2"
+		},
+		"solarizedLight": {
+			"background": "#fdf6e3",
+			"foreground": "#143741"
+		},
+		"solarizedDark": {
+			"background": "#002b36",
+			"foreground": "#e5e3d3"
+		},
+		"synthwave": {
+			"background": "#1b1829",
+			"foreground": "#e1e0e3"
+		},
+		"everforestLight": {
+			"background": "#fdf6e3",
+			"foreground": "#4e5a61"
+		},
+		"everforestDark": {
+			"background": "#2d353b",
+			"foreground": "#d3c6aa"
+		},
+		"catppuccinLight": {
+			"background": "#eff1f5",
+			"foreground": "#2d2e3f"
+		},
+		"catppuccinDark": {
+			"background": "#1e1e2e",
+			"foreground": "#ced7f4"
+		},
+		"nordLight": {
+			"background": "#eceff4",
+			"foreground": "#292e3a"
+		},
+		"nordDark": {
+			"background": "#3b4252",
+			"foreground": "#e5e9f0"
+		},
+		"gruvboxLight": {
+			"background": "#fbf1c7",
+			"foreground": "#2a2625"
+		},
+		"gruvboxDark": {
+			"background": "#282828",
+			"foreground": "#f0e3c3"
+		},
+		"rosePineLight": {
+			"background": "#fffaf3",
+			"foreground": "#36324d"
+		},
+		"rosePineDark": {
+			"background": "#1f1d2e",
+			"foreground": "#d6d5ea"
+		},
+		"tokyoNight": {
+			"background": "#1a1b26",
+			"foreground": "#c8d1f6"
+		},
+		"yin": {
+			"background": "#0a0a0a",
+			"foreground": "#e0e0e0"
+		},
+		"yang": {
+			"background": "#ffffff",
+			"foreground": "#393839"
+		},
+		"hacker": {
+			"background": "#0a140a",
+			"foreground": "#4ef082"
+		},
+		"terminalAmber": {
+			"background": "#181005",
+			"foreground": "#ffcb7e"
+		},
+		"lofiLight": {
+			"background": "#f6ecd8",
+			"foreground": "#33251c"
+		},
+		"lofiDark": {
+			"background": "#2a221e",
+			"foreground": "#e9dcc5"
+		},
+		"matchaLight": {
+			"background": "#f5f8ec",
+			"foreground": "#2a3422"
+		},
+		"matchaDark": {
+			"background": "#251f19",
+			"foreground": "#dfd8c6"
+		},
+		"deepSeaLight": {
+			"background": "#ebf6f8",
+			"foreground": "#11323e"
+		},
+		"deepSeaDark": {
+			"background": "#0a1f2d",
+			"foreground": "#d0e5ec"
+		},
+		"neoBrutalLight": {
+			"background": "#fffdf4",
+			"foreground": "#363533"
+		},
+		"neoBrutalDark": {
+			"background": "#1a1a1a",
+			"foreground": "#d0d0d0"
+		},
+		"aquaLight": {
+			"background": "#eefafc",
+			"foreground": "#163850"
+		},
+		"aquaDark": {
+			"background": "#062f38",
+			"foreground": "#dae8ed"
+		}
+	}
+}

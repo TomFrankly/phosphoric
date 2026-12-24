@@ -1,0 +1,161 @@
+{
+	"$description": "Yin: black and white, Yang's dark half. Built on Vesper by Rauno Freiberg (github.com/raunofreiberg/vesper, MIT, commit 9043f38): its near-black ink and grays on a Vercel-style black: the main area #0a0a0a, the sidebar a step under it and the frame pure black, white ink, grays and #161616 raised surfaces, with the peach accent swapped for white (2026-11-04). Primary buttons and the focus ring are white; hover and pressed step down to gray. Vesper's mint stays for success and its red for danger; warnings are a pale yellow. Code blocks, inline code and table rows sit on the page and read by their hairline borders, not a darker well. The blue, purple, pink, yellow and cyan tag hues are pastels at Vesper's lightness.",
+	"id": "yin",
+	"scheme": "dark",
+	"colors": {
+		"background": "#0a0a0a",
+		"surface1": "#050505",
+		"surface2": "#000000",
+		"foreground": "#ffffff",
+		"accent": "#ffffff",
+		"danger": "#ff8080",
+		"warning": "#ffe699",
+		"success": "#99ffe4",
+		"info": "#99c7ff",
+		"hues": {
+			"red": "#ff8080",
+			"orange": "#ffc799",
+			"yellow": "#ffe699",
+			"green": "#99ffe4",
+			"cyan": "#99e6ff",
+			"blue": "#99c7ff",
+			"purple": "#c7b3ff",
+			"pink": "#ffb3d9",
+			"gray": "#a0a0a0"
+		}
+	},
+	"syntax": {
+		"keyword": "gray",
+		"string": "green",
+		"number": "orange",
+		"title": "orange",
+		"attr": "gray",
+		"comment": "gray"
+	},
+	"overrides": {
+		"focus.ring": {
+			"value": "#ffffff",
+			"why": "White focus ring: Yin is monochrome, so its ring has no hue (2026-11-24)."
+		},
+		"focus.field-ring": {
+			"value": "rgba(255, 255, 255, 0.14)",
+			"why": "A gray wash of the ink round a focused field, the same as the generated halo but written out so the theme states it has no hue."
+		},
+		"text.foreground-strong": {
+			"value": "#ffffff",
+			"why": "Vesper's ink is pure white (editor.foreground #FFF); the solver stops at 12.6:1 (#dbdadb), which reads gray on #101010."
+		},
+		"text.foreground": {
+			"value": "#e0e0e0",
+			"why": "Body text at Dark's and High Contrast Dark's #e0e0e0 (14:1) instead of the 10:1 floor (#c4c4c4), so Vesper reads crisp like its white-on-black editor."
+		},
+		"text.subtle-foreground": {
+			"value": "#9a9a9a",
+			"why": "Dark's subtle gray. The generated #828282 is 4.6:1 on the page but 3.4:1 on a secondary button (#313131), where a dropdown's placeholder sits (theme check, story.dropdown-select)."
+		},
+		"text.muted-foreground": {
+			"value": "#b0b0b0",
+			"why": "One step over subtle (1.25x, the ladder test) and near Vesper's own #A0A0A0 secondary gray."
+		},
+		"text.primary-text": {
+			"value": "#ffffff",
+			"why": "White, like the strongest text: Yin has no color accent."
+		},
+		"text.warning-text": {
+			"value": "#bd9a2c",
+			"why": "A yellow at 7.5:1, so warnings read as color apart from the white text (design rule 118: colored text sits under 8:1 in a dark theme)."
+		},
+		"text.success-text": {
+			"value": "#45ae96",
+			"why": "Vesper's mint (#99FFE4) at 7.6:1: at 16:1 it was brighter than the body text and read as white (design rule 118)."
+		},
+		"text.destructive-text": {
+			"value": "#f47777",
+			"why": "Vesper's red (editorError #FF8080) just under 8:1 on the page, where colored text stays in a dark theme (design rule 118)."
+		},
+		"menu.bg": {
+			"value": "#161616",
+			"why": "Raised, not outlined: on a near-black page a shadow can't show, so menus step up to Vesper's hover-widget gray #161616."
+		},
+		"dialog.bg": {
+			"value": "#161616",
+			"why": "Dialogs sit a step above the page (Vesper's widget gray) instead of Dark's step below, which is invisible on #101010."
+		},
+		"dialog.modal-bg": {
+			"value": "#161616",
+			"why": "As dialog.bg."
+		},
+		"dialog.confirm-bg": {
+			"value": "#161616",
+			"why": "As dialog.bg."
+		},
+		"surface.card-bg": {
+			"value": "#161616",
+			"why": "Tools-list cards step up to the widget gray; a card darker than #101010 doesn't read."
+		},
+		"border.1": {
+			"value": "#292929",
+			"why": "Hairlines keep the gray they had on the #0b0b0b page. The generator's step off #040404 lands at #1f1f1f (1.24:1), too faint now that code blocks and table rows are drawn by their border alone; #292929 is 1.41:1."
+		},
+		"border.subtle": {
+			"value": "#242424",
+			"why": "A search field in a menu or popover is drawn by this line alone (no fill, design rule 8), and the generated #1a1a1a was 1.04:1 on the #161616 menu: the theme picker's search read as loose text. #242424 is 1.17:1 there, where Dark's (1.18:1) sits, and 1.32:1 on the page, still a step under border.1 (1.41:1)."
+		},
+		"border.2": {
+			"value": "#1b1b1b",
+			"why": "As border.1: the quieter hairline keeps its old gray (the generated #121212 is 1.09:1 on #040404)."
+		},
+		"code.bg": {
+			"value": "{surface.bg-0}",
+			"why": "Code blocks are the page with a hairline (code.edge), not a well: a fill below #040404 can't show."
+		},
+		"code.well": {
+			"value": "{surface.bg-0}",
+			"why": "Reader code and inline code sit on the page too, never darker than it."
+		},
+		"code.well-edge": {
+			"value": "{code.edge}",
+			"why": "A Reader code block on the page reads by the main hairline (border.1), not the quieter tone.edge."
+		},
+		"code.inline-edge": {
+			"value": "{code.edge}",
+			"why": "Inline code on the page gets a hairline in place of the fill."
+		},
+		"editor.table-stripe": {
+			"value": "{surface.bg-0}",
+			"why": "Reader table rows aren't striped: every body row is the page, split by its border."
+		},
+		"editor.table-head-reader": {
+			"value": "{editor.table-head}",
+			"why": "Header cells step up from the page as in the editor (menu.panel-bg, OKLCH L +0.074 over the page) instead of the sunken fill, which can't show below #040404."
+		},
+		"editor.table-head-preview": {
+			"value": "{editor.table-head}",
+			"why": "As editor.table-head-reader, for chat and Learn answers."
+		},
+		"fill.primary-solid-hover": {
+			"value": "#e0e0e0",
+			"why": "A white fill can only darken: hover and pressed step down to gray so the state shows."
+		},
+		"fill.primary-solid-pressed": {
+			"value": "#c8c8c8",
+			"why": "A white fill can only darken: hover and pressed step down to gray so the state shows."
+		},
+		"accent.hover": {
+			"value": "#e0e0e0",
+			"why": "A white fill can only darken: hover and pressed step down to gray so the state shows."
+		},
+		"accent.pressed": {
+			"value": "#c8c8c8",
+			"why": "A white fill can only darken: hover and pressed step down to gray so the state shows."
+		},
+		"surface.drawer-well": {
+			"value": "#151515",
+			"why": "Board columns and wells step up from the page, as Vercel's cards do: the generated step (+0.019 OKLCH L) is too faint on near-black to show a column."
+		},
+		"surface.card": {
+			"value": "#111111",
+			"why": "Gallery and board cards are raised a step over the page and drawn by their hairline, as Vercel's are; a card the page's own color can't be told from it."
+		}
+	}
+}

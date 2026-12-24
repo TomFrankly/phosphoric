@@ -1,0 +1,15 @@
+{
+	"id": "aurora",
+	"name": "Living gradient",
+	"number": 15,
+	"kind": "css",
+	"from": "polish-gallery:materials/aurora",
+	"what": "A slow, drifting aurora of soft colour behind the onboarding card: four blurred blobs wander on transforms only, so it costs the compositor almost nothing.",
+	"applies": [
+		"DesktopShell",
+		"Empty"
+	],
+	"ios": "React Native Skia: a Canvas with Circles filled by RadialGradient, positions driven by Reanimated shared values (withRepeat(withTiming())), or a single mesh-gradient…",
+	"default": false,
+	"proposed": true
+}

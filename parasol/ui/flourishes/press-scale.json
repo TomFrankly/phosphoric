@@ -1,0 +1,16 @@
+{
+	"id": "press-scale",
+	"name": "Press feedback",
+	"number": 21,
+	"kind": "css",
+	"from": "polish-gallery:feedback/press-scale",
+	"what": "Buttons dip to 97% while pressed (small icon buttons to 92%) and spring back on release. No scale under reduced motion.",
+	"css": "press-scale.css",
+	"applies": [
+		"Button",
+		"Toggle",
+		"ToggleGroup"
+	],
+	"ios": "same feel: scaleEffect(0.97) on press with a spring",
+	"default": true
+}

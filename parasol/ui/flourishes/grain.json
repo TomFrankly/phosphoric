@@ -1,0 +1,15 @@
+{
+	"id": "grain",
+	"name": "Grain against banding",
+	"number": 14,
+	"kind": "css",
+	"from": "polish-gallery:materials/grain",
+	"what": "A big soft gradient breaks into visible stripes (banding); a whisper of noise on top dithers the steps away so it reads as one smooth wash.",
+	"applies": [
+		"DesktopShell",
+		"Empty"
+	],
+	"ios": "Skia: draw the gradient with a Shader that adds fract(sin(dot(uv, …))) noise (a few lines of SkSL), or overlay a tiled noise PNG at 4% opacity.",
+	"default": false,
+	"proposed": true
+}

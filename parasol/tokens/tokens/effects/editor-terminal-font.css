@@ -1,0 +1,13 @@
+/* Needs the Terminal font on as well. Everything that follows the Editor Font setting marks itself
+   data-editor-font (the variables it sets inline are beaten by !important here, as terminal-font.css
+   does for the UI font); data-editor-font="self" is for fields that set font-family directly. An
+   Article or Transcript Display font picked by hand is not the editor font, so it doesn't mark itself. */
+:root[data-parasol-fx-editor-terminal-font][data-parasol-fx-terminal-font] [data-editor-font] {
+	--font-family: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace !important;
+	--note-font: var(--font-family) !important;
+	--reader-font: var(--font-family) !important;
+	--transcript-font: var(--font-family) !important;
+}
+:root[data-parasol-fx-editor-terminal-font][data-parasol-fx-terminal-font] [data-editor-font='self'] {
+	font-family: var(--font-family) !important;
+}

@@ -1,0 +1,18 @@
+{
+	"id": "reduced-swap",
+	"name": "Reduce, don't remove",
+	"number": 41,
+	"kind": "behaviour",
+	"from": "polish-gallery:a11y/reduced-swap",
+	"what": "With Reduce Motion on (the OS setting or setMotion('reduced')), a big slide-and-zoom becomes a short crossfade over --parasol-duration-fade, and spinners keep turning, instead of switching every animation off. Menus, popovers, tooltips, the Dialog and Sheet, a menu's leaving ghost and the lightbox all fade.",
+	"applies": [
+		"Dialog",
+		"Sheet",
+		"DropdownMenu",
+		"Popover",
+		"lightbox"
+	],
+	"ios": "AccessibilityInfo.isReduceMotionEnabled() plus the reduceMotionChanged event (or Reanimated's useReducedMotion()); Reanimated's ReduceMotion.System on each animation…",
+	"default": true,
+	"code": "packages/ui/styles/motion.css"
+}

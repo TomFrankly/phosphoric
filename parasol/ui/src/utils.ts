@@ -1,0 +1,15 @@
+import { clsx, type ClassValue } from 'clsx'
+import { twMerge } from './merge'
+
+/** Joins class names and lets later Tailwind classes win (shadcn-svelte's `cn`). */
+export function cn(...inputs: ClassValue[]) {
+	return twMerge(clsx(inputs))
+}
+
+export type WithoutChild<T> = T extends { child?: any } ? Omit<T, 'child'> : T
+export type WithoutChildren<T> = T extends { children?: any } ? Omit<T, 'children'> : T
+export type WithoutChildrenOrChild<T> = WithoutChildren<WithoutChild<T>>
+export type WithElementRef<T, U extends HTMLElement = HTMLElement> = T & {
+	/** The rendered element, for `bind:ref`. Bindable. */
+	ref?: U | null
+}

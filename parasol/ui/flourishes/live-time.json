@@ -1,0 +1,16 @@
+{
+	"id": "live-time",
+	"name": "Living timestamps",
+	"number": 62,
+	"kind": "behaviour",
+	"from": "polish-gallery:type/live-time",
+	"what": "Relative times (\"Just now\", \"1 minute ago\", \"Yesterday 4:12 PM\") update on their own while you look, with a soft crossfade, and hovering one shows the exact date. RelativeTime, used by date cells set to the Relative format and by ChatMessage's `at`; one clock for the page.",
+	"applies": [
+		"RelativeTime",
+		"CellValue",
+		"ChatMessage"
+	],
+	"ios": "SwiftUI Text(date, style: .relative) (expo-ui) updates itself; in RN, a shared minute ticker plus Intl.RelativeTimeFormat (Hermes supports it) and Reanimated…",
+	"default": true,
+	"code": "packages/ui/src/components/value/relative-time.svelte"
+}

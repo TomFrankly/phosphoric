@@ -1,0 +1,41 @@
+{
+	"$description": "Solarized Dark, from Ethan Schoonover's 16 colors (ethanschoonover.com/solarized): base03 page, base02 highlight (hover), base3 ink, the eight accents as hues, base0 as gray.",
+	"id": "solarizedDark",
+	"scheme": "dark",
+	"colors": {
+		"background": "#002b36",
+		"hover": "#073642",
+		"foreground": "#fdf6e3",
+		"accent": "#268bd2",
+		"danger": "#dc322f",
+		"warning": "#cb4b16",
+		"success": "#859900",
+		"info": "#2aa198",
+		"hues": {
+			"red": "#dc322f",
+			"orange": "#cb4b16",
+			"yellow": "#b58900",
+			"green": "#859900",
+			"cyan": "#2aa198",
+			"blue": "#268bd2",
+			"purple": "#6c71c4",
+			"pink": "#d33682",
+			"brown": "#b27255",
+			"gray": "#839496"
+		}
+	},
+	"syntax": {
+		"keyword": "green",
+		"string": "cyan",
+		"number": "pink",
+		"title": "blue",
+		"attr": "orange",
+		"comment": "gray"
+	},
+	"overrides": {
+		"code.fg": {
+			"value": "{text.subtle-foreground}",
+			"why": "Solarized's dark code text is base0, the quiet gray, not the body ink; the hand-made theme kept it."
+		}
+	}
+}

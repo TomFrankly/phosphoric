@@ -1,0 +1,17 @@
+{
+	"id": "flip-reorder",
+	"name": "Reorder with FLIP",
+	"number": 8,
+	"kind": "behaviour",
+	"from": "polish-gallery:motion/flip-reorder",
+	"what": "When a list, table, board or gallery re-sorts, filters or groups, each item glides from its old place to its new one, and items that drop out fade away, instead of everything jumping.",
+	"applies": [
+		"List",
+		"Table",
+		"Board",
+		"Gallery"
+	],
+	"ios": "Reanimated layout animations: itemLayoutAnimation={LinearTransition.springify()} on FlatList, plus exiting={FadeOut} for filtered rows.",
+	"default": true,
+	"code": "packages/ui/src/motion/reorder.ts"
+}

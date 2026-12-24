@@ -1,0 +1,38 @@
+/*
+  Generated from parasol-all-themes.css by `npm run looks` (packages/ui/scripts/nested-looks.mjs). Do not edit.
+
+  parasol-all-themes.css for an app that puts a look on part of a page (`applyLook(look, element)`, or
+  data-parasol-look on an element): import it in place of parasol-all-themes.css. An app whose only look is on
+  <html> imports parasol-all-themes.css, which is faster in Safari.
+
+    @import 'tailwindcss';
+    @import '@parasolui/ui/styles/parasol-all-themes-nested-looks.css';
+*/
+@layer flourish;
+@layer effect;
+@import '@parasolui/tokens/shadcn';
+@import '@parasolui/tokens/hues.css';
+@import '@parasolui/tokens/effects.css';
+@import 'tw-animate-css';
+@import './kit.css';
+@import './motion.css';
+@import './phone-sheet.css';
+@import './look-tones.css';
+@import './look-icons.css';
+@import './look-nested.css';
+@import './raised-edges.css';
+@import './scrollbars.css';
+@import './app.css';
+@import './flourishes.css';
+@import './print.css';
+@import './font.css';
+@source '../src';
+@source not '../src/**/*.test.ts';
+@source not '../src/**/*.test.svelte';
+
+@custom-variant dark (&:where(.dark, .dark-mode, .dark *, .dark-mode *));
+
+/* Every theme is here: the theme state loads no theme files (base.css says `on`). */
+:root {
+	--parasol-theme-files: off;
+}

@@ -1,0 +1,15 @@
+{
+	"id": "tooltip-grouping",
+	"name": "Tooltip delay groups",
+	"number": 56,
+	"kind": "behaviour",
+	"from": "polish-gallery:disclosure/tooltip-grouping",
+	"what": "The first tooltip waits 700ms; once one has shown, the next shows at once until the pointer has been off every tooltip control for 400ms.",
+	"applies": [
+		"Tooltip",
+		"ShellTooltipHost"
+	],
+	"ios": "No hover on iOS.",
+	"default": true,
+	"code": "packages/ui/src/components/tooltip/tooltip.variants.ts"
+}

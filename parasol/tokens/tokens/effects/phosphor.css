@@ -1,0 +1,12 @@
+/* Letters bleed into their own colour; the glass (#parasol-fx-screen, which the app adds while an
+   overlay effect is on) softens what's under it. */
+:root[data-parasol-fx-phosphor] {
+	/* Fades out for dark text like the glow (--parasol-fx-lit, compose.css): a fill's label doesn't bleed. */
+	--parasol-fx-phosphor-shadow: 0 0 var(--parasol-fx-phosphor-bleed) oklch(from currentColor l c h / var(--parasol-fx-lit));
+}
+:root[data-parasol-fx-phosphor] #parasol-fx-screen::before {
+	content: '';
+	position: absolute;
+	inset: 0;
+	backdrop-filter: blur(var(--parasol-fx-phosphor-blur));
+}

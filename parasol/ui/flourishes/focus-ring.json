@@ -1,0 +1,23 @@
+{
+	"id": "focus-ring",
+	"name": "Focus ring that follows",
+	"number": 40,
+	"kind": "token-preset",
+	"from": "polish-gallery:a11y/focus-ring",
+	"what": "A crisp 2px ring in the strong foreground colour with a 2px gap on keyboard focus, drawn inside where it would be clipped (menus, rows, card edges, segmented controls). Text fields keep their neutral halo with a 3:1 border. This is focus gallery preset 3; it is the product's stock look, from the --parasol-focus-ring-* tokens, and the focusRing knob rewrites those. The ring gliding between controls is its behaviour half, focus-glide (shipped 2026-10-24).",
+	"tokens": {
+		"focus-ring.width": "2px",
+		"focus-ring.offset": "2px",
+		"focus-ring.offset-inset": "-2px"
+	},
+	"applies": [
+		"Button",
+		"Input",
+		"Switch",
+		"Tabs",
+		"Toggle",
+		".parasol-focus"
+	],
+	"ios": "n/a: iOS draws its own focus",
+	"default": true
+}

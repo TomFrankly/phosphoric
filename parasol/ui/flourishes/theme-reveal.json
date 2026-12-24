@@ -1,0 +1,15 @@
+{
+	"id": "theme-reveal",
+	"name": "Theme switch reveal",
+	"number": 39,
+	"kind": "behaviour",
+	"from": "polish-gallery:layout/theme-reveal",
+	"what": "Switching theme spreads the new theme out in a circle from the control you clicked (a ThemePicker card, the Theme menu in AppearanceSettings), instead of the whole UI flipping in one frame. A crossfade under reduced motion.",
+	"applies": [
+		"ThemePicker",
+		"AppearanceSettings"
+	],
+	"ios": "Snapshot-and-mask: render the old theme into a react-native-view-shot image on top, switch the theme, then shrink a Skia circular mask on the snapshot (or the reverse).",
+	"default": true,
+	"code": "packages/ui/src/motion/theme-reveal.ts"
+}

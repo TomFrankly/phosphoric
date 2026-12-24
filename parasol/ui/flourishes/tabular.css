@@ -1,0 +1,6 @@
+/* Off where <html data-parasol-flourish-off> lists 'tabular' (setFlourishFlags). */
+:where(:root:not([data-parasol-flourish-off~='tabular'])) {
+	:is(time, [data-numeric], td, th, [data-slot='badge'], [data-slot='kbd']) {
+		font-variant-numeric: tabular-nums;
+	}
+}

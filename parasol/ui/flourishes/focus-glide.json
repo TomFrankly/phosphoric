@@ -1,0 +1,18 @@
+{
+	"id": "focus-glide",
+	"name": "Focus ring that glides",
+	"number": 40,
+	"kind": "behaviour",
+	"from": "polish-gallery:a11y/focus-ring",
+	"what": "When Tab or an arrow key moves focus between nearby controls, the one 2px ring glides from the old control to the new one over --parasol-duration-fast on --parasol-ease-standard, as transforms only, instead of blinking across. Keyboard only: a pointer press, move or wheel (and a list the wheel took over) jumps as before, and so does reduced motion. It never travels out of its region (a switcher, the property list), across a scroll container or between far-apart controls, and never onto a menu row or option: their fill marks the row and lands at once, so the ring jumps with it (2026-10-25: the gliding ring and the jumping fill felt disjointed). The behaviour half of flourish 40; focus-ring is the look. Shipped on by default 2026-10-24.",
+	"code": "packages/ui/src/focus-glide.ts",
+	"applies": [
+		"ToggleGroup",
+		"RadioGroup",
+		"Tabs",
+		"SegmentedControl",
+		"[data-focus-glide]"
+	],
+	"ios": "n/a: iOS draws its own focus (Full Keyboard Access moves its own highlight)",
+	"default": true
+}

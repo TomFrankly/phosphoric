@@ -1,0 +1,16 @@
+{
+	"id": "sync-pill",
+	"name": "Sync status",
+	"number": 33,
+	"kind": "behaviour",
+	"from": "polish-gallery:loading/sync-pill",
+	"what": "A small, quiet status in the header or a pane's foot that says Editing, Saving…, Saved · just now, Offline · 3 queued, or Couldn't save with Retry, while the values below are marked pending (dimmed), saved (a green tick for a moment) or failed (a red corner). Each state's words fade in over the last while the tint crosses over (the width steps, rule 12); under reduced motion it changes at once.",
+	"code": "packages/ui/src/desktop/SyncStatus.svelte",
+	"applies": [
+		"SyncStatus",
+		"SyncTracker",
+		"syncWrites"
+	],
+	"ios": "Essential in the app: @react-native-community/netinfo for connectivity, a persisted queue (MMKV or SQLite), and the same pill in the navigation header.",
+	"default": true
+}

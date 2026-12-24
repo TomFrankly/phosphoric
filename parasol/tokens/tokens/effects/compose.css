@@ -1,0 +1,43 @@
+/* Glow and phosphor both add to one text-shadow, and glow, monochrome and the tint to one icon filter, so
+   the property is written once here from each effect's part. A part an effect hasn't set falls
+   back to nothing. */
+:root:is([data-parasol-fx-glow], [data-parasol-fx-phosphor]) {
+	/* How lit a letter is, 0 to 1 from lit-from to lit-to (OKLCH lightness), read inside an
+	   oklch(from currentColor …): glow and phosphor fade out for dark text, the label on a fill.
+	   Both effects carry the same two values; glow's win when both are on. */
+	--parasol-fx-lit-from: var(--parasol-fx-glow-lit-from, var(--parasol-fx-phosphor-lit-from));
+	--parasol-fx-lit-to: var(--parasol-fx-glow-lit-to, var(--parasol-fx-phosphor-lit-to));
+	--parasol-fx-lit: clamp(0, (l - var(--parasol-fx-lit-from)) / (var(--parasol-fx-lit-to) - var(--parasol-fx-lit-from)), 1);
+}
+:root:is([data-parasol-fx-glow], [data-parasol-fx-phosphor]) body {
+	text-shadow: var(--parasol-fx-glow-shadow, 0 0 0 transparent), var(--parasol-fx-phosphor-shadow, 0 0 0 transparent);
+}
+/* The browser's own stylesheet gives buttons `text-shadow: none`; kit controls glow like the
+   text around them (a fill's dark label fades out on its own, glow.css). */
+:root:is([data-parasol-fx-glow], [data-parasol-fx-phosphor]) body button {
+	text-shadow: inherit;
+}
+/* Fields stay crisp: what you type is never softened. */
+:root:is([data-parasol-fx-glow], [data-parasol-fx-phosphor]) body :is(input, textarea, select) {
+	text-shadow: none;
+}
+/* A one-colour theme (data-parasol-tint, set by the app's tint script) draws every icon on its
+   ramp: each svg, and each box that marks itself an icon (data-parasol-icon: a flow's tile, an
+   avatar, a favicon, an emoji icon) with whatever it holds. The tint replaces Monochrome's grey.
+   An svg inside an icon box is tinted with the box, so it only adds its glow. */
+:root[data-parasol-tint] {
+	--parasol-fx-tint-filter: url(#parasol-fx-tint);
+}
+:root:is([data-parasol-fx-glow], [data-parasol-fx-monochrome-media], [data-parasol-tint]) body svg:not([data-parasol-tint-defs]) {
+	filter: var(--parasol-fx-tint-filter, var(--parasol-fx-monochrome-filter,)) var(--parasol-fx-glow-filter,);
+}
+:root[data-parasol-tint] body [data-parasol-icon]:not([data-parasol-keep-color], [data-parasol-keep-color] *) {
+	filter: var(--parasol-fx-tint-filter);
+}
+:root:is([data-parasol-fx-glow], [data-parasol-tint]) body [data-parasol-icon] svg {
+	filter: var(--parasol-fx-glow-filter,);
+}
+/* Kept colour (a colour swatch, a status dot) is never tinted or greyed. */
+:root:is([data-parasol-fx-monochrome-media], [data-parasol-tint]) body :is(svg, [data-parasol-icon]):is([data-parasol-keep-color], [data-parasol-keep-color] *) {
+	filter: var(--parasol-fx-glow-filter,);
+}

@@ -1,0 +1,10 @@
+/* Pictures turn grey, or in a one-colour theme (Hacker) take its tint: a duotone from the page to
+   the brightest text (compose.css and the app's tint script). Anything that keeps its
+   colour on purpose (a tag, a status dot drawn as an image) sets data-parasol-keep-color on itself or
+   a parent. */
+:root[data-parasol-fx-monochrome-media] {
+	--parasol-fx-monochrome-filter: grayscale(1);
+}
+:root[data-parasol-fx-monochrome-media] body :is(img, video, picture):not([data-parasol-keep-color], [data-parasol-keep-color] *) {
+	filter: var(--parasol-fx-tint-filter, grayscale(1)) contrast(1.05);
+}

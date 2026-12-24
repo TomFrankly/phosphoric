@@ -1,0 +1,14 @@
+{
+	"id": "advanced-count",
+	"name": "Advanced, with a count",
+	"number": 55,
+	"kind": "behaviour",
+	"from": "polish-gallery:disclosure/advanced-count",
+	"what": "A collapsed \"Advanced\" row that says how many settings inside differ from the default (\"2 changed\"); opened, the changed ones carry a dot and a Reset.",
+	"applies": [
+		"SettingRow"
+	],
+	"ios": "A grouped List section (\"Advanced · 2 changed\") that pushes a screen; changed rows get a dot and a swipe-to-reset or a Reset button in their detail.",
+	"default": false,
+	"proposed": true
+}

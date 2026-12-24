@@ -1,0 +1,119 @@
+{
+	"space": {
+		"$type": "dimension",
+		"$extensions": {
+			"com.parasolui": {
+				"css": "--parasol-space"
+			}
+		},
+		"0": {
+			"$value": {
+				"value": 0.0,
+				"unit": "rem"
+			}
+		},
+		"0-5": {
+			"$value": {
+				"value": 0.125,
+				"unit": "rem"
+			}
+		},
+		"1": {
+			"$value": {
+				"value": 0.25,
+				"unit": "rem"
+			}
+		},
+		"1-5": {
+			"$value": {
+				"value": 0.375,
+				"unit": "rem"
+			}
+		},
+		"2": {
+			"$value": {
+				"value": 0.5,
+				"unit": "rem"
+			}
+		},
+		"2-5": {
+			"$value": {
+				"value": 0.625,
+				"unit": "rem"
+			}
+		},
+		"3": {
+			"$value": {
+				"value": 0.75,
+				"unit": "rem"
+			}
+		},
+		"3-5": {
+			"$value": {
+				"value": 0.875,
+				"unit": "rem"
+			}
+		},
+		"4": {
+			"$value": {
+				"value": 1.0,
+				"unit": "rem"
+			}
+		},
+		"5": {
+			"$value": {
+				"value": 1.25,
+				"unit": "rem"
+			}
+		},
+		"6": {
+			"$value": {
+				"value": 1.5,
+				"unit": "rem"
+			}
+		},
+		"7": {
+			"$value": {
+				"value": 1.75,
+				"unit": "rem"
+			}
+		},
+		"8": {
+			"$value": {
+				"value": 2.0,
+				"unit": "rem"
+			}
+		},
+		"9": {
+			"$value": {
+				"value": 2.25,
+				"unit": "rem"
+			}
+		},
+		"10": {
+			"$value": {
+				"value": 2.5,
+				"unit": "rem"
+			}
+		},
+		"12": {
+			"$value": {
+				"value": 3.0,
+				"unit": "rem"
+			}
+		},
+		"14": {
+			"$value": {
+				"value": 3.5,
+				"unit": "rem"
+			}
+		},
+		"16": {
+			"$value": {
+				"value": 4.0,
+				"unit": "rem"
+			}
+		},
+		"$description": "Tailwind's spacing steps (one step = 0.25rem = 4px). Primitive: code reads the semantic and component tokens."
+	}
+}

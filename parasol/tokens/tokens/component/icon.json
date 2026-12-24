@@ -1,0 +1,36 @@
+{
+	"icon": {
+		"$type": "number",
+		"$description": "Icon strokes (critique #26, design rule 63). Every outline icon draws at one weight: Lucide's 2 reads heavy at 14px beside 13px text, and the odd 1px glyph (the Notion page and database marks) looked thin and oversize beside it. twglobal.css applies it to every stroked icon.",
+		"$extensions": {
+			"com.parasolui": {
+				"css": "--parasol-icon"
+			}
+		},
+		"stroke": {
+			"$value": "{shape.icon-stroke}",
+			"$description": "Stroke width in the icon's own 24-unit box (Lucide's default is 2). From the shape layer (shape.icon-stroke, 1.75), so a theme can change it."
+		}
+	},
+	"glyph": {
+		"$type": "number",
+		"$description": "Emoji and letters drawn as text inside a box (design rule 62). In a row or menu icon slot an emoji is just the icon size (--parasol-icon-sm / --parasol-icon-md); a glyph in its own tile, avatar or cover chip is a ratio of that box: font-size: calc(box * ratio).",
+		"$extensions": {
+			"com.parasolui": {
+				"css": "--parasol-glyph"
+			}
+		},
+		"ratio": {
+			"$value": 0.55,
+			"$description": "An emoji centered in a tile, avatar or picker cell."
+		},
+		"ratio-fill": {
+			"$value": 0.8,
+			"$description": "A glyph that fills its box: a page icon on a cover, the launcher's preview."
+		},
+		"ratio-initial": {
+			"$value": 0.4,
+			"$description": "A letter in an avatar."
+		}
+	}
+}

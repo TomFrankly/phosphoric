@@ -1,0 +1,22 @@
+{
+	"id": "drag-lift",
+	"name": "Lift and settle",
+	"number": 26,
+	"kind": "css",
+	"from": "polish-gallery:feedback/drag-lift",
+	"what": "Picking something up to drag it lifts its ghost: a touch bigger (102%), a shadow and a slight tilt (none for a row held on an axis). On release the ghost springs onto where the thing landed, or back where it started after Esc. No movement under reduced motion. (Opening a gap at the target, the things below sliding apart, is a separate choice: setDropLook in @parasolui/ui/drag.)",
+	"css": "drag-lift.css",
+	"applies": [
+		"Table",
+		"Board",
+		"Gallery",
+		"List",
+		"Calendar",
+		"FieldsPanel",
+		"SortPanel",
+		"Tree",
+		"liftGhost"
+	],
+	"ios": "gesture-handler Pan after a long press, Reanimated shared values for the lifted row and withSpring for the others (react-native-reanimated-dnd or draggable-flatlist)…",
+	"default": true
+}

@@ -1,0 +1,310 @@
+/*
+ * A menu, dropdown list or popover on a phone: a sheet from the bottom of the screen (phone-sheet.ts
+ * marks it, below the phone breakpoint). Outside every layer, so the placement and size utilities on
+ * each content component give way; Bits UI places the wrapper with inline styles, hence !important.
+ *
+ *   Room     the wrapper, as big as the screen: it dims the page, and a tap on it closes the sheet.
+ *            Its padding is what the sheet keeps clear of: the status bar, a small gap at the sides
+ *            and under it, and the keyboard.
+ *   Sheet    as tall as its content up to the room, then it scrolls inside; data-phone-sheet-size="full"
+ *            is always as tall as the room, and "page" is a whole screen that slides in from the side.
+ *   Motion   slides up and down. Reduced motion keeps .parasol-pop's crossfade.
+ */
+[data-phone-sheet-room] {
+	--phone-sheet-gap: var(--parasol-space-2);
+	--phone-sheet-keyboard: max(var(--parasol-keyboard-inset, 0px), var(--phone-sheet-covered, 0px));
+	position: fixed !important;
+	inset: 0 !important;
+	z-index: var(--parasol-z-menu, 70) !important;
+	display: flex !important;
+	flex-direction: column;
+	justify-content: flex-end;
+	box-sizing: border-box;
+	width: auto !important;
+	min-width: 0 !important;
+	height: auto !important;
+	padding: calc(env(safe-area-inset-top, 0px) + var(--parasol-space-8)) var(--phone-sheet-gap) calc(var(--phone-sheet-gap) + var(--phone-sheet-keyboard));
+	transform: none !important;
+	pointer-events: auto !important;
+	background: var(--color-parasol-dialog-scrim);
+	transition: background-color var(--parasol-duration-slow) var(--parasol-ease-enter);
+	animation: phone-sheet-dim var(--parasol-duration-slow) var(--parasol-ease-enter);
+}
+@keyframes phone-sheet-dim {
+	from {
+		background-color: transparent;
+	}
+}
+[data-phone-sheet-room]:has(> [data-phone-sheet][data-state='closed']) {
+	background-color: transparent;
+	pointer-events: none !important;
+}
+/* The menu under a submenu has dimmed the page already. */
+[data-phone-sheet-room='sub'] {
+	background: transparent;
+}
+
+[data-phone-sheet][data-phone-sheet] {
+	/* A finger's rows, whatever pointer the phone-sized window has. */
+	--parasol-menu-text: calc(var(--parasol-type-title) * var(--parasol-font-scale, 1));
+	--parasol-menu-line: calc(var(--parasol-menu-text) * 5 / 4);
+	--parasol-menu-item-h: var(--parasol-touch-target);
+	--parasol-menu-item-px: var(--parasol-space-3);
+	--parasol-menu-item-gap: var(--parasol-space-3);
+	--parasol-menu-icon: var(--parasol-space-5);
+	--parasol-menu-indicator: var(--parasol-space-5);
+	--parasol-menu-item-inset: var(--parasol-space-2);
+	--parasol-menu-item-radius: var(--parasol-radius-12);
+	--phone-sheet-clear: max(var(--parasol-space-2), calc(env(safe-area-inset-bottom, 0px) - var(--phone-sheet-keyboard)));
+	position: relative;
+	box-sizing: border-box;
+	width: 100% !important;
+	min-width: 0;
+	max-width: none;
+	max-height: 100%;
+	overscroll-behavior: contain;
+	/* The screen's own corner less the gap, where the screen has round corners (a Home indicator comes with them). */
+	border-radius: max(calc(var(--parasol-radius-12) * 2), min(calc(env(safe-area-inset-bottom, 0px) * 1.4), var(--parasol-space-12)));
+	padding-top: 0;
+	padding-bottom: var(--phone-sheet-clear);
+	scale: none;
+}
+[data-phone-sheet][data-phone-sheet-size='full'] {
+	height: 100%;
+	gap: 0;
+}
+/* A screen of its own: edge to edge, on the page's own background, with nothing dimmed behind it. */
+[data-phone-sheet-room='page'] {
+	padding: 0;
+	background: transparent;
+}
+[data-phone-sheet='page'][data-phone-sheet] {
+	height: 100%;
+	gap: 0;
+	border-radius: 0;
+	padding-top: env(safe-area-inset-top, 0px);
+	padding-bottom: var(--phone-sheet-keyboard);
+	/* A screen is solid, whatever the look's glass: there is nothing to see through to. */
+	background: var(--background) !important;
+	box-shadow: none !important;
+	backdrop-filter: none !important;
+}
+[data-phone-sheet='page'] .parasol-gallery-field {
+	min-height: var(--parasol-touch-target);
+	border-radius: var(--parasol-radius-12);
+}
+[data-phone-sheet='page'] > [data-slot='phone-sheet-head']::before {
+	display: none;
+}
+[data-phone-sheet='page'] > [data-slot='phone-sheet-head'][data-titled] {
+	padding-top: 0;
+}
+[data-phone-sheet='page'] [data-slot='phone-sheet-back'] {
+	inset-inline-start: var(--parasol-space-1);
+	bottom: calc((var(--parasol-space-12) - var(--parasol-touch-target)) / 2);
+}
+/* A popover's few fields and buttons stand clear of the sheet's round corners, at a finger's size. */
+[data-phone-sheet=''][data-phone-sheet][data-slot='popover-content'].p-2\.5 {
+	padding-inline: var(--parasol-space-5);
+	padding-bottom: max(var(--phone-sheet-clear), var(--parasol-space-5));
+}
+[data-phone-sheet=''][data-phone-sheet][data-slot='popover-content'].p-2\.5 :is([data-slot='input'], [data-slot='button']:not([data-size^='icon'])) {
+	min-height: var(--parasol-touch-target);
+	border-radius: var(--parasol-radius-12);
+}
+[data-phone-sheet=''][data-phone-sheet][data-slot='popover-content'].p-2\.5 [data-slot='button']:not([data-size^='icon']) {
+	padding-inline: var(--parasol-space-5);
+	font-size: var(--parasol-type-body);
+}
+/* A picker made for a popover's width fills the sheet, and what is left under the head. */
+[data-phone-sheet][data-phone-sheet] > :is(.parasol-theme-picker, .parasol-theme-wait, .parasol-gallery-picker),
+[data-phone-sheet][data-phone-sheet] > .parasol-theme-picker > .parasol-gallery-picker {
+	flex: 1;
+	width: 100%;
+	min-height: 0;
+}
+/* So does a calendar, its days spread across it. */
+[data-phone-sheet][data-phone-sheet] .parasol-date-panel {
+	width: 100%;
+}
+@media (prefers-reduced-motion: no-preference) {
+	:root:not([data-parasol-motion='reduced']) [data-phone-sheet] {
+		transition-property: translate;
+		transition-duration: var(--parasol-duration-slow);
+	}
+	:root:not([data-parasol-motion='reduced']) [data-phone-sheet][data-state='closed'] {
+		opacity: 1;
+		translate: 0 calc(100% + var(--phone-sheet-gap) + var(--phone-sheet-keyboard));
+	}
+	/* A submenu comes in from the side, over its menu, as a page of the same sheet. */
+	:root:not([data-parasol-motion='reduced']) :is([data-phone-sheet='sub'], [data-phone-sheet='page'])[data-state='closed'] {
+		translate: calc(100% + var(--phone-sheet-gap)) 0;
+	}
+	/* In by keyframes, not @starting-style: a list that measures itself as it is made (a Select's) has
+	   its first style before it is marked as a sheet, and would be in place at once. */
+	:root:not([data-parasol-motion='reduced']) [data-phone-sheet][data-state='open'] {
+		animation: phone-sheet-up var(--parasol-duration-slow) var(--parasol-ease-enter);
+	}
+	:root:not([data-parasol-motion='reduced']) :is([data-phone-sheet='sub'], [data-phone-sheet='page'])[data-state='open'] {
+		animation-name: phone-sheet-over;
+	}
+}
+
+@keyframes phone-sheet-up {
+	from {
+		opacity: 1;
+		translate: 0 calc(100% + var(--phone-sheet-gap));
+	}
+}
+@keyframes phone-sheet-over {
+	from {
+		opacity: 1;
+		translate: calc(100% + var(--phone-sheet-gap)) 0;
+	}
+}
+
+/* The head: the grabber, and under it a title (a submenu's has Back beside it). It stays as the rows scroll. */
+[data-slot='phone-sheet-head'] {
+	position: sticky;
+	top: 0;
+	z-index: 11;
+	display: flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	min-height: var(--parasol-space-5);
+	user-select: none;
+	-webkit-user-select: none;
+	touch-action: none;
+}
+/* Edge to edge, past a menu's inset. */
+[data-parasol-menu] > [data-slot='phone-sheet-head'] {
+	margin-inline: calc(var(--parasol-menu-item-inset) * -1);
+}
+/* Solid over the rows: a second layer of the sheet's glass would show as a lighter box. */
+[data-slot='phone-sheet-head'][data-over] {
+	background: var(--popover);
+}
+[data-slot='phone-sheet-head']::before {
+	content: '';
+	position: absolute;
+	top: var(--parasol-space-2);
+	width: var(--parasol-space-9);
+	height: var(--parasol-space-1);
+	border-radius: var(--parasol-radius-full);
+	background: var(--parasol-resize-handle);
+}
+[data-slot='phone-sheet-head'][data-titled] {
+	min-height: var(--parasol-space-12);
+	padding-top: var(--parasol-space-3);
+}
+[data-slot='phone-sheet-title'] {
+	overflow: hidden;
+	max-width: 70%;
+	color: var(--foreground);
+	font-size: var(--parasol-type-title);
+	font-weight: var(--parasol-font-weight-semibold);
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+[data-slot='phone-sheet-back'] {
+	position: absolute;
+	inset-inline-start: 0;
+	bottom: 0;
+	display: grid;
+	place-items: center;
+	width: var(--parasol-touch-target);
+	height: var(--parasol-touch-target);
+	border-radius: var(--parasol-radius-full);
+	color: var(--foreground);
+}
+[data-slot='phone-sheet-back'] svg {
+	width: var(--parasol-space-5);
+	height: var(--parasol-space-5);
+}
+/* A finger has no keyboard beside it, so no shortcuts; a narrow window with a mouse keeps them. */
+@media (hover: none) and (pointer: coarse) {
+	[data-phone-sheet] [data-slot='dropdown-menu-shortcut'] {
+		display: none;
+	}
+}
+
+/*
+ * Settings on a phone: a screen that slides in from the side, as the Theme page does, with Back and
+ * its name across the top, and nothing a finger presses under 44px.
+ */
+@media (max-width: 719.98px) {
+	:root [data-slot='dialog-content'][data-parasol-surface].parasol-settings-dialog {
+		--parasol-modal-from-x: 100%;
+		--parasol-modal-from-y: 0px;
+		border-radius: 0;
+		background: var(--background) !important;
+		box-shadow: none !important;
+		backdrop-filter: none !important;
+	}
+	/* The status bar's strip is the screen's too: the page runs up under it. */
+	:root [data-slot='dialog-layout'][data-parasol-surface]:has(> .parasol-settings-dialog) {
+		padding-top: 0;
+	}
+	.parasol-settings-dialog .parasol-settings:not(.split) > :is(.parasol-settings-list, .parasol-settings-page) {
+		padding-top: env(safe-area-inset-top, 0px);
+	}
+	/* The search field and the list of pages: 44px each. */
+	.parasol-settings-dialog .parasol-settings-list {
+		--parasol-bar-control-h: var(--parasol-touch-target);
+		--parasol-row-h: var(--parasol-touch-target);
+		--parasol-bar-h-chrome: calc(var(--parasol-touch-target) + var(--parasol-space-2));
+	}
+	/* A control is drawn 36px tall, as iOS draws one in a row, with the padding, corner and text that go
+	   with that height, and takes a finger's 44px round it. A field and Back are 44px as drawn. */
+	.parasol-settings-dialog :is([data-slot='input'], [data-phone-back]) {
+		min-width: var(--parasol-touch-target);
+		height: var(--parasol-touch-target);
+		border-radius: var(--parasol-radius-12);
+	}
+	.parasol-settings-dialog :is([data-slot='select-trigger'], [data-slot='combobox-trigger'], [data-slot='popover-trigger'], [data-slot='button']:not([data-phone-back], [data-size^='icon'])) {
+		position: relative;
+		min-width: var(--parasol-touch-target);
+		height: var(--parasol-space-9);
+		padding-inline: calc(var(--parasol-space-1) * 3.5);
+		border-radius: var(--parasol-radius-12);
+		font-size: var(--parasol-type-body);
+	}
+	.parasol-settings-dialog :is([data-slot='select-trigger'], [data-slot='combobox-trigger'], [data-slot='popover-trigger'], [data-slot='button']:not([data-phone-back], [data-size^='icon']), [data-slot='switch'])::after {
+		content: '';
+		position: absolute;
+		inset: min(0px, calc((100% - var(--parasol-touch-target)) / 2));
+	}
+	/* Every row the same height, whatever its control, so the names keep an even beat. */
+	.parasol-settings-dialog .parasol-setting {
+		min-height: calc(var(--parasol-space-9) + var(--parasol-space-4));
+	}
+	.parasol-settings-dialog [data-slot='switch'] {
+		/* The track and thumb are drawn in spacing steps: half as big again, 48 by 27. */
+		--spacing: calc(var(--parasol-space-1) * 1.5);
+	}
+}
+/* The slide moves the screen and nothing else: the dialog's own keyframes fade and grow a shadow too,
+   which has to be painted again at every step. */
+@media (max-width: 719.98px) and (prefers-reduced-motion: no-preference) {
+	:root:not([data-parasol-motion='reduced']) [data-slot='dialog-content'][data-parasol-surface].parasol-settings-dialog {
+		--parasol-modal-duration: var(--parasol-duration-page);
+		will-change: transform;
+		&[data-state='open'] {
+			animation-name: parasol-screen-in;
+		}
+		&[data-state='closed'] {
+			animation-name: parasol-screen-out;
+		}
+	}
+}
+@keyframes parasol-screen-in {
+	from {
+		transform: translateX(100%);
+	}
+}
+@keyframes parasol-screen-out {
+	to {
+		transform: translateX(100%);
+	}
+}

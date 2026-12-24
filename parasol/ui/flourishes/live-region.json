@@ -1,0 +1,20 @@
+{
+	"id": "live-region",
+	"name": "Announced status",
+	"number": 42,
+	"kind": "behaviour",
+	"from": "polish-gallery:a11y/live-region",
+	"what": "Results that change without focus moving are said to screen readers as well as shown: announce() through one polite and one assertive live region per document. The Toaster, Tree moves and the pickers use it.",
+	"applies": [
+		"Toaster",
+		"Tree",
+		"DockPane",
+		"PicturePicker",
+		"GalleryPicker",
+		"ItemDialog",
+		"announce"
+	],
+	"ios": "AccessibilityInfo.announceForAccessibility('Saved to Reading List'), or announceForAccessibilityWithOptions(text, { queue: true }) on iOS for the polite behaviour…",
+	"default": true,
+	"code": "packages/ui/src/announce.ts"
+}

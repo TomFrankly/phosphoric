@@ -1,0 +1,25 @@
+{
+	"id": "forced-colors",
+	"name": "Forced colours check",
+	"number": 43,
+	"kind": "behaviour",
+	"from": "polish-gallery:a11y/forced-colors",
+	"what": "In Windows contrast themes the browser repaints every fill in one background colour and drops shadows, so a selected row, tab, segment or card and a menu's highlighted item look like the rest. Under forced colours the kit draws a 2px Highlight edge on anything selected, a 1px CanvasText edge on a hovered or highlighted item, and a 1px outline on menus, popovers, dialogs and toasts. Built into the tokens build (forcedColorsCss), beside the high contrast themes' edges.",
+	"applies": [
+		"ListRow",
+		"ListPane",
+		"Table",
+		"Tabs",
+		"ToggleGroup",
+		"SegmentedControl",
+		"RecordCard",
+		"SidebarItem",
+		"DropdownMenu",
+		"Popover",
+		"Dialog",
+		"Toaster"
+	],
+	"ios": "Not applicable on iOS (no forced colours).",
+	"default": true,
+	"code": "packages/tokens/build/css.ts"
+}

@@ -1,0 +1,68 @@
+/* ============================================================================
+   The app scrollbar (design rules 10 and 13), for apps on the kit (@parasolui/ui/styles/scrollbars.css;
+   desktop tools import it after kit.css): a thumb and no track. Separate from kit.css because
+   these rules are global, and the extension, which imports kit.css, keeps its own (twglobal.css).
+   Components don't style their own scrollbars: any scrollbar-width / scrollbar-color on an element
+   makes Chrome drop these rules and draw a track.
+
+   One size everywhere (tokens size.scrollbar.*): an 8px thumb (--parasol-scrollbar-thumb) that sits
+   3px in from the scroller's edge (--parasol-scrollbar-inset), inside a 14px gutter
+   (--parasol-scrollbar-gutter) that takes the pointer, so it's easy to grab beside a pane's divider
+   and never meets a row's highlight. Under the pointer the thumb widens by 2px. Every pane, menu
+   and dialog draws it the same, so a thumb is always the same distance from its edge.
+   .parasol-scroll-inset, which used to opt a scroller into the gutter, is now what every scroller
+   gets; the class stays so existing markup keeps working.
+   ============================================================================ */
+*::-webkit-scrollbar {
+	width: var(--parasol-scrollbar-gutter);
+	height: var(--parasol-scrollbar-gutter);
+	background: transparent;
+}
+*::-webkit-scrollbar-button {
+	width: 0;
+	height: 0;
+}
+*::-webkit-scrollbar-thumb {
+	background: var(--parasol-tone-scrollbar-thumb);
+	background-clip: padding-box;
+	border: var(--parasol-scrollbar-inset) solid transparent;
+	border-radius: var(--parasol-radius-full);
+}
+*::-webkit-scrollbar-thumb:active {
+	background-color: var(--parasol-tone-scrollbar-thumb-hover);
+	border-width: calc(var(--parasol-scrollbar-inset) - 1px);
+}
+@media (hover: hover) {
+	*::-webkit-scrollbar-thumb:hover {
+		background-color: var(--parasol-tone-scrollbar-thumb-hover);
+		border-width: calc(var(--parasol-scrollbar-inset) - 1px);
+	}
+}
+*::-webkit-scrollbar-track-piece,
+*::-webkit-scrollbar-corner {
+	background: transparent;
+}
+/* Browsers without ::-webkit-scrollbar (Firefox): the same thin, trackless look. */
+@supports not selector(::-webkit-scrollbar) {
+	* {
+		scrollbar-width: thin;
+		scrollbar-color: var(--parasol-tone-scrollbar-thumb) transparent;
+	}
+}
+
+/* No rubber band. A pane, list, table or menu stops dead at its ends, as a desktop app's do,
+   instead of stretching past them on a trackpad or a phone, and a scroll that reaches its end
+   doesn't carry on into the page behind it. Only on what scrolls, and only on the axes it
+   scrolls: on every element, a box that merely clips (overflow: hidden, an option in a picker)
+   would swallow the wheel and its list wouldn't scroll under the pointer. The kit's own
+   scrollers set it in their rules; these are the utility classes. Zero specificity, so a part
+   that wants the page to scroll on past it (overscroll-behavior: auto) still can. */
+:where(.overflow-auto, .overflow-scroll) {
+	overscroll-behavior: none;
+}
+:where(.overflow-y-auto, .overflow-y-scroll) {
+	overscroll-behavior-y: none;
+}
+:where(.overflow-x-auto, .overflow-x-scroll) {
+	overscroll-behavior-x: none;
+}

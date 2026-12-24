@@ -1,0 +1,312 @@
+{
+	"$description": "Aqua Dark's tactility skin (preset 11): the teal gel kept bright under dark text, like bioluminescence, with the 50% gloss split; near-black shadows; the press shades instead of sinking; a tinted gel on chosen options and selected rows; a sunken track with a raised glass pill, gel chips, round glass icon buttons; the same gel on an on switch and a checked checkbox, in a sunken track; a white glass orb for the switch thumb; glossy window bars, a sky-lit card, glass menus, inset fields, gem icon tiles, a gel scrollbar thumb, a breathing Capture with gel stripes while it saves, jelly springs on switches, pills, checks and opening panels, glass keycaps and a glass ring for today (design/theme-ideas-gallery/aqua-next.html).",
+	"tact": {
+		"$extensions": {
+			"com.parasolui": {
+				"css": "--parasol-tact"
+			}
+		},
+		"ink": {
+			"$type": "color",
+			"$value": "#00151a"
+		},
+		"light": {
+			"$type": "color",
+			"$value": "#ffffff"
+		},
+		"sink": {
+			"$type": "dimension",
+			"$value": "0px"
+		},
+		"fill": {
+			"$type": "gradient",
+			"$value": [
+				{
+					"color": "#a6fff2",
+					"position": 0
+				},
+				{
+					"color": "#4fd8c8",
+					"position": 0.3
+				},
+				{
+					"color": "#2bccbb",
+					"position": 0.5
+				},
+				{
+					"color": "#17c3b2",
+					"position": 0.5
+				},
+				{
+					"color": "#14b0a1",
+					"position": 1
+				}
+			]
+		},
+		"pressed-fill": {
+			"$type": "gradient",
+			"$value": [
+				{
+					"color": "#14b0a1",
+					"position": 0
+				},
+				{
+					"color": "#17c3b2",
+					"position": 1
+				}
+			]
+		},
+		"selected": {
+			"$type": "gradient",
+			"$value": "linear-gradient(to bottom, color-mix(in srgb, #4fd8c8 36%, transparent), color-mix(in srgb, #4fd8c8 22%, transparent))"
+		},
+		"track": {
+			"$type": "gradient",
+			"$value": "linear-gradient(to bottom, color-mix(in srgb, #00151a 32%, transparent), color-mix(in srgb, #00151a 14%, transparent))"
+		},
+		"track-shadow": {
+			"$type": "shadow",
+			"$value": [
+				"inset 0 1px 2px color-mix(in srgb, #00151a 50%, transparent)",
+				"inset 0 0 0 1px color-mix(in srgb, #ffffff 8%, transparent)",
+				"0 1px 0 color-mix(in srgb, #ffffff 6%, transparent)"
+			]
+		},
+		"segment": {
+			"$type": "shadow",
+			"$value": [
+				"inset 0 1px 0 color-mix(in srgb, #ffffff 22%, transparent)",
+				"0 0 0 0.5px color-mix(in srgb, #ffffff 16%, transparent)",
+				"0 1px 3px color-mix(in srgb, #00151a 45%, transparent)",
+				"0 2px 6px -2px color-mix(in srgb, #00151a 50%, transparent)"
+			]
+		},
+		"segment-fill": {
+			"$type": "gradient",
+			"$value": "linear-gradient(color-mix(in srgb, #ffffff 14%, transparent), color-mix(in srgb, #ffffff 14%, transparent))"
+		},
+		"icon-button": {
+			"$type": "gradient",
+			"$value": "linear-gradient(to bottom, color-mix(in srgb, #ffffff 18%, transparent), color-mix(in srgb, #4fd8c8 10%, transparent))"
+		},
+		"icon-button-shadow": {
+			"$type": "shadow",
+			"$value": [
+				"0 0 0 1px color-mix(in srgb, #ffffff 14%, transparent)",
+				"0 1px 2px color-mix(in srgb, #00151a 40%, transparent)",
+				"inset 0 1px 0 color-mix(in srgb, #ffffff 24%, transparent)"
+			]
+		},
+		"chip-top": {
+			"$type": "number",
+			"$value": 0.18
+		},
+		"chip-bottom": {
+			"$type": "number",
+			"$value": 0.4
+		},
+		"chip-ring": {
+			"$type": "number",
+			"$value": 0.6
+		},
+		"chip-sheen": {
+			"$type": "number",
+			"$value": 0.14
+		},
+		"chip-dot": {
+			"$type": "number",
+			"$value": 0.9
+		},
+		"icon-button-round": {
+			"$type": "number",
+			"$value": 1
+		},
+		"switch-fill": {
+			"$type": "gradient",
+			"$value": [
+				{
+					"color": "#a6fff2",
+					"position": 0
+				},
+				{
+					"color": "#4fd8c8",
+					"position": 0.3
+				},
+				{
+					"color": "#2bccbb",
+					"position": 0.5
+				},
+				{
+					"color": "#17c3b2",
+					"position": 0.5
+				},
+				{
+					"color": "#14b0a1",
+					"position": 1
+				}
+			]
+		},
+		"switch-shadow": {
+			"$type": "shadow",
+			"$value": [
+				"inset 0 1px 2px color-mix(in srgb, #00151a 55%, transparent)",
+				"inset 0 0 0 1px color-mix(in srgb, #00151a 30%, transparent)"
+			]
+		},
+		"checkbox-fill": {
+			"$type": "gradient",
+			"$value": [
+				{
+					"color": "#a6fff2",
+					"position": 0
+				},
+				{
+					"color": "#4fd8c8",
+					"position": 0.3
+				},
+				{
+					"color": "#2bccbb",
+					"position": 0.5
+				},
+				{
+					"color": "#17c3b2",
+					"position": 0.5
+				},
+				{
+					"color": "#14b0a1",
+					"position": 1
+				}
+			]
+		},
+		"checkbox-shadow": {
+			"$type": "shadow",
+			"$value": [
+				"inset 0 1px 0 color-mix(in srgb, #ffffff 24%, transparent)",
+				"0 1px 2px color-mix(in srgb, #00151a 45%, transparent)"
+			]
+		},
+		"thumb-image": {
+			"$type": "gradient",
+			"$value": "radial-gradient(ellipse 70% 45% at 50% 22%, #ffffff 0 30%, color-mix(in srgb, #ffffff 0%, transparent) 100%), radial-gradient(circle at 50% 35%, #ffffff 0 40%, #9cc3cc 100%)"
+		},
+		"chrome": {
+			"$type": "gradient",
+			"$value": "linear-gradient(to bottom, color-mix(in srgb, #ffffff 13%, transparent), color-mix(in srgb, #ffffff 4%, transparent) 50%, color-mix(in srgb, #ffffff 0%, transparent) 50%, color-mix(in srgb, #4fd8c8 8%, transparent))"
+		},
+		"chrome-shadow": {
+			"$type": "shadow",
+			"$value": [
+				"inset 0 1px 0 color-mix(in srgb, #ffffff 16%, transparent)",
+				"inset 0 -1px 0 color-mix(in srgb, #00151a 40%, transparent)",
+				"inset 0 -6px 6px -6px color-mix(in srgb, #00151a 50%, transparent)"
+			]
+		},
+		"foot-shadow": {
+			"$type": "shadow",
+			"$value": [
+				"inset 0 1px 0 color-mix(in srgb, #ffffff 14%, transparent)"
+			]
+		},
+		"surface": {
+			"$type": "gradient",
+			"$value": "radial-gradient(130% 60% at 12% -12%, color-mix(in srgb, #4fd8c8 9%, transparent), color-mix(in srgb, #4fd8c8 0%, transparent) 62%), linear-gradient(to bottom, #062f38, #05292f 62%, #04232a)"
+		},
+		"panel": {
+			"$type": "gradient",
+			"$value": "linear-gradient(to bottom, color-mix(in srgb, #ffffff 12%, transparent), color-mix(in srgb, #ffffff 0%, transparent) 30%)"
+		},
+		"panel-rim": {
+			"$type": "shadow",
+			"$value": [
+				"inset 0 1px 0 color-mix(in srgb, #ffffff 20%, transparent)",
+				"inset 0 0 0 1px color-mix(in srgb, #ffffff 8%, transparent)"
+			]
+		},
+		"field": {
+			"$type": "shadow",
+			"$value": [
+				"inset 0 1.5px 3px color-mix(in srgb, #00151a 55%, transparent)",
+				"0 1px 0 color-mix(in srgb, #ffffff 8%, transparent)"
+			]
+		},
+		"gem-sheen": {
+			"$type": "number",
+			"$value": 0.6
+		},
+		"gem-depth": {
+			"$type": "number",
+			"$value": 1
+		},
+		"scrollbar-thumb": {
+			"$type": "gradient",
+			"$value": "linear-gradient(to right, #a6fff2, #2bccbb 50%, #17c3b2 50%, #14b0a1)"
+		},
+		"pulse": {
+			"$type": "number",
+			"$value": 0.6
+		},
+		"busy": {
+			"$type": "gradient",
+			"$value": "repeating-linear-gradient(-45deg, color-mix(in srgb, #ffffff 30%, transparent) 0 6px, color-mix(in srgb, #ffffff 0%, transparent) 6px 12px)"
+		},
+		"spring": {
+			"$type": "cubicBezier",
+			"$value": "{motion.spring.jelly}"
+		},
+		"squish": {
+			"$type": "number",
+			"$value": 0.18
+		},
+		"pop": {
+			"$type": "number",
+			"$value": 0.12
+		},
+		"pop-ease": {
+			"$type": "cubicBezier",
+			"$value": "{motion.spring.jelly}"
+		},
+		"key-fill": {
+			"$type": "gradient",
+			"$value": "linear-gradient(to bottom, color-mix(in srgb, #ffffff 16%, transparent), color-mix(in srgb, #ffffff 5%, transparent) 50%, color-mix(in srgb, #ffffff 0%, transparent) 50%), linear-gradient(to bottom, #164550, #0d3640)"
+		},
+		"key": {
+			"$type": "shadow",
+			"$value": [
+				"inset 0 0 0 1px color-mix(in srgb, #ffffff 10%, transparent)",
+				"inset 0 -1.5px 0 color-mix(in srgb, #00151a 50%, transparent)",
+				"0 1px 1px color-mix(in srgb, #00151a 50%, transparent)"
+			]
+		},
+		"today": {
+			"$type": "shadow",
+			"$value": [
+				"inset 0 0 0 1.5px color-mix(in srgb, #17c3b2 60%, transparent)",
+				"inset 0 1px 0 color-mix(in srgb, #ffffff 18%, transparent)"
+			]
+		},
+		"today-fill": {
+			"$type": "color",
+			"$value": "transparent"
+		},
+		"today-text": {
+			"$type": "color",
+			"$value": "#5fe3d4"
+		},
+		"pop-duration": {
+			"$type": "duration",
+			"$value": "520ms"
+		},
+		"thumb-ease": {
+			"$type": "cubicBezier",
+			"$value": "{motion.spring.jelly}"
+		},
+		"thumb-duration": {
+			"$type": "duration",
+			"$value": "520ms"
+		},
+		"surface-layer": {
+			"$type": "color",
+			"$value": "transparent"
+		}
+	}
+}

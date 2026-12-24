@@ -1,0 +1,16 @@
+{
+	"id": "new-dot",
+	"name": "New, once",
+	"number": 51,
+	"kind": "behaviour",
+	"from": "polish-gallery:education/new-dot",
+	"what": "A small dot marks a new feature: it pulses once when first seen, then rests without motion, and clears for good the first time it is opened.",
+	"applies": [
+		"SidebarItem",
+		"DropdownMenu",
+		"Tabs"
+	],
+	"ios": "The same seenFeatures set (synced through the account), drawn as a dot on tab bar items or menu rows; never an app-icon badge for features.",
+	"default": false,
+	"proposed": true
+}

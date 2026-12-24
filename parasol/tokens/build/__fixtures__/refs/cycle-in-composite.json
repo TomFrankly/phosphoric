@@ -1,0 +1,5 @@
+{
+	"s": { "$type": "shadow", "$value": { "color": "{c}", "offsetX": "{x}", "offsetY": "{x}" } },
+	"x": { "$type": "dimension", "$value": "{s}" },
+	"c": { "$type": "color", "$value": "#000" }
+}

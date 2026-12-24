@@ -1,0 +1,123 @@
+/*
+ * Floating motion: how menus, popovers, Select, Combobox and tooltips open and close, and the
+ * plain Dialog's crossfade under reduced motion (at the end)
+ * (`menuMotionClass` and `tooltipMotionClass` put `.parasol-pop` on them; flourishes 2, 4, 7 and 41).
+ *
+ * Transitions, not keyframes (flourish 2, interruptible motion). A keyframe animation restarts
+ * from its first frame, so a second click mid-way made the menu jump. A transition runs from
+ * wherever the surface is: close a menu while it is still growing and it shrinks back from that
+ * point; open it again while it is leaving and it grows back. Bits UI keeps the content mounted
+ * until its transitions finish (it waits on `getAnimations()`), as it did for the keyframes.
+ *
+ *   Arriving   @starting-style gives the first frame (faded, at --parasol-pop-scale; a tooltip also
+ *              shifted by --parasol-pop-x/-y), then it moves to rest over --parasol-pop-in on --parasol-pop-in-ease.
+ *   Leaving    data-state="closed": back to faded and scaled over --parasol-pop-out, 70% of
+ *              the arriving step (rule 61, flourish 4), on the exit curve.
+ *   Origin     each content sets `origin-(--bits-…-transform-origin)`, so it grows out of its
+ *              trigger (flourish 7). Only opacity, scale and translate transition (rule 12), so the
+ *              origin never glides as Bits UI places the surface.
+ *   Reduced    the OS setting or Disable animations (data-parasol-motion="reduced", rule 74): nothing
+ *              scales or slides; the surface crossfades over --parasol-duration-fade, the one step
+ *              reduced motion keeps (flourish 41). These rules sit outside every layer so a
+ *              flourish, a theme (tact.css) or a caller's class can't put the movement back.
+ *
+ * The knobs are custom properties on the surface: the duration ladder (flourishes/
+ * duration-ladder.css) gives tooltips the fast step, the spring (spring-easing.css) and Tactility
+ * (tact.css) set the arriving curve, length and scale.
+ */
+
+@layer components {
+	.parasol-pop {
+		--parasol-pop-scale: 0.96;
+		--parasol-pop-in: var(--parasol-duration-base);
+		--parasol-pop-in-ease: var(--parasol-ease-enter);
+		--parasol-pop-out: calc(var(--parasol-duration-base) * 0.7);
+		--parasol-pop-out-ease: var(--parasol-ease-exit);
+		transition-property: opacity, scale;
+		transition-duration: var(--parasol-pop-in);
+		transition-timing-function: var(--parasol-pop-in-ease);
+	}
+	@starting-style {
+		.parasol-pop {
+			opacity: 0;
+			scale: var(--parasol-pop-scale);
+		}
+	}
+	.parasol-pop:where([data-state='closed'], [data-closed]:not([data-closed='false'])) {
+		opacity: 0;
+		scale: var(--parasol-pop-scale);
+		transition-duration: var(--parasol-pop-out);
+		transition-timing-function: var(--parasol-pop-out-ease);
+	}
+
+	/* A tooltip starts a little smaller and 8px back toward its trigger. It leaves without the
+	   slide, as before: closing drops translate from the list, so Bits UI doesn't wait for it. */
+	.parasol-pop-tip {
+		--parasol-pop-scale: 0.95;
+		--parasol-pop-x: 0px;
+		--parasol-pop-y: 0px;
+		transition-property: opacity, scale, translate;
+	}
+	@starting-style {
+		.parasol-pop-tip {
+			translate: var(--parasol-pop-x) var(--parasol-pop-y);
+		}
+	}
+	.parasol-pop-tip:where([data-state='closed']) {
+		transition-property: opacity, scale;
+	}
+	.parasol-pop-tip:where([data-side='bottom']) {
+		--parasol-pop-y: -0.5rem;
+	}
+	.parasol-pop-tip:where([data-side='top']) {
+		--parasol-pop-y: 0.5rem;
+	}
+	.parasol-pop-tip:where([data-side='left']) {
+		--parasol-pop-x: 0.5rem;
+	}
+	.parasol-pop-tip:where([data-side='right']) {
+		--parasol-pop-x: -0.5rem;
+	}
+	/* Once one tooltip has shown, the next opens at once (flourish 56, tooltip grouping). */
+	.parasol-pop-tip:where([data-state='instant-open']) {
+		transition-duration: 0s;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.parasol-pop {
+		--parasol-pop-scale: 1;
+		--parasol-pop-x: 0px;
+		--parasol-pop-y: 0px;
+		--parasol-pop-in: var(--parasol-duration-fade);
+		--parasol-pop-in-ease: linear;
+		--parasol-pop-out: var(--parasol-duration-fade);
+		--parasol-pop-out-ease: linear;
+	}
+}
+:root[data-parasol-motion='reduced'] .parasol-pop {
+	--parasol-pop-scale: 1;
+	--parasol-pop-x: 0px;
+	--parasol-pop-y: 0px;
+	--parasol-pop-in: var(--parasol-duration-fade);
+	--parasol-pop-in-ease: linear;
+	--parasol-pop-out: var(--parasol-duration-fade);
+	--parasol-pop-out-ease: linear;
+}
+
+/*
+ * The plain Dialog (dialogMotionClass: a keyframe fade on --parasol-duration-base) under reduced
+ * motion. The tokens zero duration-base there, so it cut in and out; it crossfades over
+ * --parasol-duration-fade instead, like the surface Dialog and Sheet (dialog-surface.css). Outside
+ * every layer, like the rules above, so the utilities' duration can't win.
+ */
+@media (prefers-reduced-motion: reduce) {
+	:is([data-slot='dialog-content'], [data-slot='dialog-overlay']):not([data-parasol-surface]) {
+		animation-duration: var(--parasol-duration-fade);
+		animation-timing-function: linear;
+	}
+}
+:root[data-parasol-motion='reduced'] :is([data-slot='dialog-content'], [data-slot='dialog-overlay']):not([data-parasol-surface]) {
+	animation-duration: var(--parasol-duration-fade);
+	animation-timing-function: linear;
+}

@@ -1,0 +1,89 @@
+{
+	"$description": "Neo-Brutal Light's shape (docs/pro-themes.md): only the shape layer's tokens (semantic/shape.json), nothing else. Ink outlines and hard ink shadows, Space Grotesk (metric-matched, styles/fonts.css), heavier icons, and filled buttons that sink into their shadow when pressed.",
+	"shape": {
+		"edge": {
+			"$type": "dimension",
+			"$extensions": {
+				"com.parasolui": {
+					"css": "--parasol-shape-edge"
+				}
+			},
+			"sm": {
+				"$value": "2px"
+			},
+			"md": {
+				"$value": "2px"
+			},
+			"lg": {
+				"$value": "3px"
+			}
+		},
+		"lift": {
+			"$type": "dimension",
+			"$extensions": {
+				"com.parasolui": {
+					"css": "--parasol-shape-lift"
+				}
+			},
+			"sm": {
+				"$value": "2px"
+			},
+			"md": {
+				"$value": "3px"
+			},
+			"lg": {
+				"$value": "6px"
+			}
+		},
+		"press": {
+			"$type": "dimension",
+			"$value": "3px",
+			"$extensions": {
+				"com.parasolui": {
+					"css": "--parasol-shape-press"
+				}
+			}
+		},
+		"soft": {
+			"$type": "number",
+			"$value": 0,
+			"$extensions": {
+				"com.parasolui": {
+					"css": "--parasol-shape-soft"
+				}
+			}
+		},
+		"icon-stroke": {
+			"$type": "number",
+			"$value": 2.25,
+			"$extensions": {
+				"com.parasolui": {
+					"css": "--parasol-shape-icon-stroke"
+				}
+			}
+		},
+		"gloss": {
+			"$type": "number",
+			"$value": 0,
+			"$extensions": {
+				"com.parasolui": {
+					"css": "--parasol-shape-gloss"
+				}
+			}
+		}
+	},
+	"font": {
+		"theme": {
+			"$type": "fontFamily",
+			"$value": [
+				"Parasol Space Grotesk",
+				"{font.ui}"
+			],
+			"$extensions": {
+				"com.parasolui": {
+					"css": "--parasol-font-theme"
+				}
+			}
+		}
+	}
+}

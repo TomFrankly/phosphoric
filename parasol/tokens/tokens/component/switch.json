@@ -1,0 +1,83 @@
+{
+	"switch": {
+		"$type": "dimension",
+		"$description": "Kit Switch, size md: 40×20 track, 14px thumb, 3px inset inside a 1px border.",
+		"$extensions": {
+			"com.parasolui": {
+				"css": "--parasol-switch"
+			}
+		},
+		"height": {
+			"$value": "{space.5}",
+			"$description": "Default size. The kit rule in packages/ui/styles/kit.css scales it: --spacing × (steps + --parasol-control-steps − 8), with --spacing = 0.25rem × --parasol-density.",
+			"$extensions": {
+				"com.parasolui": {
+					"steps": 5,
+					"knobs": [
+						"density",
+						"controlSteps"
+					]
+				}
+			}
+		},
+		"width": {
+			"$value": "{space.10}",
+			"$description": "Twice the height: the track stays a 2:1 pill.",
+			"$extensions": {
+				"com.parasolui": {
+					"derive": "height * 2",
+					"knobs": [
+						"density",
+						"controlSteps"
+					]
+				}
+			}
+		},
+		"thumb": {
+			"$value": "{space.3-5}",
+			"$description": "Default size. The kit rule in packages/ui/styles/kit.css scales it: --spacing × (steps + --parasol-control-steps − 8), with --spacing = 0.25rem × --parasol-density.",
+			"$extensions": {
+				"com.parasolui": {
+					"steps": 3.5,
+					"knobs": [
+						"density",
+						"controlSteps"
+					]
+				}
+			}
+		},
+		"thumb-off": {
+			"$value": {
+				"value": 3,
+				"unit": "px"
+			},
+			"$description": "(height − thumb) / 2.",
+			"$extensions": {
+				"com.parasolui": {
+					"derive": "(height - thumb) / 2",
+					"knobs": [
+						"density",
+						"controlSteps"
+					]
+				}
+			}
+		},
+		"thumb-on": {
+			"$value": {
+				"value": 21,
+				"unit": "px"
+			},
+			"$description": "width − 2 × border − thumb − thumb-off.",
+			"$extensions": {
+				"com.parasolui": {
+					"derive": "width - 2 * borderWidth - thumb - thumb-off",
+					"knobs": [
+						"density",
+						"controlSteps",
+						"borderWidth"
+					]
+				}
+			}
+		}
+	}
+}

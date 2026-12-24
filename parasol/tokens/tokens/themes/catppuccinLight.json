@@ -1,0 +1,26 @@
+{
+	"$description": "Catppuccin Latte: from github.com/catppuccin/catppuccin (MIT). Card #eff1f5 is the page (bg-0), the gallery's page color #e6e9ef is bg-1. Latte and Mocha: soft pastels on warm grays with a lavender accent (Latte uses subtext1 for muted text; subtext0 is 4.4:1). The most-installed community palette of the last three years, and nothing like the default grays.",
+	"id": "catppuccinLight",
+	"scheme": "light",
+	"colors": {
+		"background": "#eff1f5",
+		"surface1": "#e6e9ef",
+		"foreground": "#4c4f69",
+		"accent": "#8839ef",
+		"danger": "#d20f39",
+		"warning": "#df8e1d",
+		"success": "#40a02b",
+		"info": "#179299",
+		"hues": {
+			"red": "#d20f39",
+			"orange": "#fe640b",
+			"yellow": "#df8e1d",
+			"green": "#40a02b",
+			"cyan": "#179299",
+			"blue": "#1e66f5",
+			"purple": "#8839ef",
+			"pink": "#ea76cb",
+			"gray": "#5c5f77"
+		}
+	}
+}

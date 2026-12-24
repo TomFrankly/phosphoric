@@ -1,0 +1,20 @@
+{
+	"id": "lightbox",
+	"name": "Zoom from the image",
+	"number": 38,
+	"kind": "behaviour",
+	"from": "polish-gallery:layout/lightbox",
+	"what": "Double-click a picture that is the thing itself and it grows from where it sits into a full-window view while the page dims, with zoom, pan and a bar; closing shrinks it back into its slot.",
+	"applies": [
+		"Media",
+		"Cover",
+		"ItemPage",
+		"ItemDialog",
+		"Table",
+		"PicturePicker",
+		"lightbox"
+	],
+	"ios": "A shared-element transition: Reanimated's sharedTransitionTag (or react-native-awesome-gallery with a measured origin), plus pinch to zoom and swipe down to dismiss back…",
+	"default": true,
+	"code": "packages/ui/src/lightbox/lightbox.ts"
+}

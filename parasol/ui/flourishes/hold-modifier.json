@@ -1,0 +1,14 @@
+{
+	"id": "hold-modifier",
+	"name": "Hold ⌘ to reveal shortcuts",
+	"number": 50,
+	"kind": "behaviour",
+	"from": "polish-gallery:education/hold-modifier",
+	"what": "Holding the modifier key for a moment overlays a key chip on every control that has a shortcut; let go and they vanish.",
+	"applies": [
+		"DesktopShell"
+	],
+	"ios": "iPadOS gives this for free with a hardware keyboard: register UIKeyCommands (via a small native module) and the system shows the hold-⌘ overlay.",
+	"default": false,
+	"proposed": true
+}

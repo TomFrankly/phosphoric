@@ -1,0 +1,26 @@
+{
+	"$description": "Lo-fi Cassette Side B: a Parasol UI original palette. Card #2a221e is the page (bg-0), the gallery's page color #1e1815 is bg-1. Brown tape-deck plastics with orange and teal labels; light is a cream J-card. A soft serif for titles and generous rounded corners. Warm like Sepia but far more saturated.",
+	"id": "lofiDark",
+	"scheme": "dark",
+	"colors": {
+		"background": "#2a221e",
+		"surface1": "#1e1815",
+		"foreground": "#f1e4cc",
+		"accent": "#ff8a4c",
+		"danger": "#f06a5a",
+		"warning": "#ecc05a",
+		"success": "#9bc47a",
+		"info": "#58b8ae",
+		"hues": {
+			"red": "#f06a5a",
+			"orange": "#ff8a4c",
+			"yellow": "#ecc05a",
+			"green": "#9bc47a",
+			"cyan": "#58b8ae",
+			"blue": "#7fa6d6",
+			"purple": "#b496d6",
+			"pink": "#e891a8",
+			"gray": "#bba98d"
+		}
+	}
+}

@@ -1,0 +1,22 @@
+{
+	"$description": "Aqua Light's glass (docs/pro-themes.md): floating panels are frosted glass over bg-0. The Solid fallback stays the base's opaque menu color.",
+	"glass": {
+		"$extensions": {
+			"com.parasolui": {
+				"css": "--parasol-glass"
+			}
+		},
+		"panel": {
+			"$type": "color",
+			"$value": "color-mix(in srgb, #eefafc 74%, transparent)"
+		},
+		"panel-filter": {
+			"$type": "filter",
+			"$value": "blur(12px) saturate(1.8)"
+		},
+		"popover": {
+			"$type": "color",
+			"$value": "color-mix(in srgb, #eefafc 74%, transparent)"
+		}
+	}
+}

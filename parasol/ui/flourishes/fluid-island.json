@@ -1,0 +1,15 @@
+{
+	"id": "fluid-island",
+	"name": "Morphing status pill",
+	"number": 27,
+	"kind": "behaviour",
+	"from": "polish-gallery:feedback/fluid-island",
+	"what": "One dark pill on the page grows from a resting dot into \"Capturing… 2/3\", reshapes into \"Saved to Reading List\" with a check (or a red \"Retry\"), then shrinks back to the dot.",
+	"applies": [
+		"PageHeader",
+		"PaneFoot"
+	],
+	"ios": "In the iOS app this is literally a Live Activity in the Dynamic Island for a share-sheet capture (ActivityKit via an Expo config plugin), and an in-app Reanimated pill…",
+	"default": false,
+	"proposed": true
+}

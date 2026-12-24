@@ -1,0 +1,17 @@
+{
+	"id": "lqip",
+	"name": "Blur-up images",
+	"number": 30,
+	"kind": "behaviour",
+	"from": "polish-gallery:loading/lqip",
+	"what": "A Notion page cover goes from an empty box to a soft blurred preview of itself (a few hundred bytes, inline) and then crossfades to the sharp image when it arrives.",
+	"applies": [
+		"Media",
+		"Cover",
+		"Gallery",
+		"ItemPage"
+	],
+	"ios": "expo-image does this natively: placeholder={{ blurhash }} plus transition={300}.",
+	"default": false,
+	"proposed": true
+}

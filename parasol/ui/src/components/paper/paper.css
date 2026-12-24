@@ -1,0 +1,212 @@
+/*
+ * palette-data: the paper's own tones (white and sepia paper and their ink), light in every theme.
+ *
+ * Paper mode's sheet (@parasolui/ui/paper). A page shell turns it on with attributes:
+ *
+ *   [data-parasol-paper]          the scroll container: see-through, so the PaperDesk behind it shows.
+ *   [data-parasol-paper-sheet]    the page column: a sheet of paper on the desk.
+ *     data-parasol-paper-tone     "white" (default) or "sepia".
+ *     --parasol-paper-width       the sheet's widest, 850px by default.
+ *
+ * An app sets its own paper on :root (or a theme's class there), after this file:
+ *
+ *   --parasol-paper-white         the White tone's paper.
+ *   --parasol-paper-sepia         the Sepia tone's paper.
+ *   --parasol-paper-shadow        the sheet's shadow on the desk (`none` for a flat sheet).
+ *
+ * The inks don't follow: a paper much darker than these two needs its own --parasol-paper-ink on the
+ * sheet and its menus.
+ *
+ * The sheet always reads as light paper, in a dark theme too: it sets the kit's colour tokens
+ * (text, borders, fills, links, code, quotes, rules) to light values inside it. Aliases such as
+ * --text are set again here because a theme resolves them on the root, where they'd keep the dark
+ * values. The categorical hues (a block's color, a highlight, the Color menu's swatches) take the
+ * light rule on the sheet and on paper menus too (@parasolui/tokens hues.css, LIGHT_SCOPES), so they
+ * aren't the dark theme's. Menus, popovers and bars open outside the sheet but float over it, so
+ * they take the paper as their surface, unless the sheet opts out:
+ *
+ *     data-parasol-paper-menus    "paper" (default: menus take the paper's look) or "app" (they keep
+ *                                 the app's theme).
+ *   [data-parasol-paper-menu]     a menu opened from text on the sheet (marked by @parasolui/ui/overlay:
+ *                             the format bar, / menu, emoji menu, link preview, block and right-click
+ *                             menus, popovers, submenus). It takes the sheet's tokens and its tone,
+ *                             so it reads as the same paper in every theme.
+ *
+ * The desk ([data-parasol-paper-desk], PaperDesk) changes colour with a short fade. In the Hacker theme
+ * it turns green, so the sheet sits in a green terminal room; the sheet keeps
+ * its own ink: no glow or phosphor bleed on its text, and the phosphor glass doesn't soften the
+ * window while a sheet is open. The CRT lines still cover the desk.
+ */
+
+:root {
+	--parasol-paper-white: #ffffff;
+	--parasol-paper-sepia: #f5f0e8;
+	--parasol-paper-shadow: 0 1px 3px rgb(0 0 0 / 0.12), 0 1px 2px rgb(0 0 0 / 0.24);
+}
+
+:where([data-parasol-paper]) {
+	position: relative;
+	z-index: 1;
+}
+[data-parasol-paper] {
+	background: transparent;
+}
+
+[data-parasol-paper-desk] {
+	transition: background-color var(--parasol-duration-slow) var(--parasol-ease-standard);
+}
+:is(.parasol-hacker, .hacker-mode, .ui-lab-hacker) [data-parasol-paper-desk] {
+	filter: grayscale(1) sepia(1) hue-rotate(60deg) saturate(2.5) brightness(0.86) contrast(1.04);
+}
+:root:is([data-parasol-fx-glow], [data-parasol-fx-phosphor]) :is([data-parasol-paper-sheet], [data-parasol-paper-menu]) {
+	text-shadow: none;
+}
+:root[data-parasol-fx-phosphor]:has([data-parasol-paper-sheet]) #parasol-fx-screen::before {
+	backdrop-filter: none;
+}
+
+/* The paper's tokens: on the sheet, and on a menu opened from it (paper menus). */
+:is([data-parasol-paper-sheet], [data-parasol-paper-menu]) {
+	--parasol-paper-bg: var(--parasol-paper-white);
+	--parasol-paper-ink: #37352f;
+	--parasol-paper-ink-strong: color-mix(in srgb, var(--parasol-paper-ink) 85%, #000000);
+	--parasol-paper-ink-muted: color-mix(in srgb, var(--parasol-paper-ink) 80%, var(--parasol-paper-bg));
+	--parasol-paper-ink-subtle: color-mix(in srgb, var(--parasol-paper-ink) 62%, var(--parasol-paper-bg));
+	--parasol-paper-ink-faint: color-mix(in srgb, var(--parasol-paper-ink) 45%, var(--parasol-paper-bg));
+	--parasol-paper-edge: color-mix(in srgb, var(--parasol-paper-ink) 16%, transparent);
+	--parasol-paper-edge-soft: color-mix(in srgb, var(--parasol-paper-ink) 9%, transparent);
+	--parasol-paper-wash: #efeeeb;
+	--parasol-paper-link: #2a5fc4;
+
+	color-scheme: light;
+
+	/* The kit's tokens, as light paper. */
+	--foreground: var(--parasol-paper-ink);
+	--foreground-strong: var(--parasol-paper-ink-strong);
+	--muted-foreground: var(--parasol-paper-ink-muted);
+	--subtle-foreground: var(--parasol-paper-ink-subtle);
+	--disabled-foreground: var(--parasol-paper-ink-faint);
+	--background: var(--parasol-paper-bg);
+	--card: var(--parasol-paper-bg);
+	--card-foreground: var(--parasol-paper-ink);
+	--muted: var(--parasol-paper-wash);
+	--accent: var(--parasol-paper-wash);
+	--accent-foreground: var(--parasol-paper-ink-strong);
+	--border: var(--parasol-paper-edge);
+	--border-subtle: var(--parasol-paper-edge-soft);
+	--input: var(--parasol-paper-edge);
+	--primary-text: var(--parasol-paper-link);
+	--color-parasol-bg-0: var(--parasol-paper-bg);
+	--color-parasol-bg-1: color-mix(in srgb, var(--parasol-paper-ink) 4%, var(--parasol-paper-bg));
+	--color-parasol-bg-2: var(--parasol-paper-wash);
+	--color-parasol-view-bg: var(--parasol-paper-bg);
+	--color-parasol-hover: var(--parasol-paper-wash);
+	--color-parasol-selection: #d6e3f7;
+	/* Selected blocks, rows and cells: tinted with the paper's link color, not the theme's primary,
+	   so a selection on paper reads as the text selection does (blue on white, brown on sepia). */
+	--parasol-selected-hue: var(--parasol-paper-link);
+	--color-parasol-border-1: var(--parasol-paper-edge);
+	--color-parasol-border-2: var(--parasol-paper-edge-soft);
+	--color-parasol-text-0: var(--parasol-paper-ink-strong);
+	--color-parasol-text-1: var(--parasol-paper-ink);
+	--color-parasol-text-2: var(--parasol-paper-ink-muted);
+	--color-parasol-text-3: var(--parasol-paper-ink-subtle);
+	--color-parasol-text-4: var(--parasol-paper-ink-faint);
+	--color-parasol-placeholder: var(--parasol-paper-ink-subtle);
+	--text: var(--parasol-paper-ink);
+	--text-active: var(--parasol-paper-ink-strong);
+	--text-secondary: var(--parasol-paper-ink-muted);
+	--text-tertiary: var(--parasol-paper-ink-subtle);
+	--color-mode-text-0: var(--parasol-paper-ink-strong);
+	--color-mode-text-1: var(--parasol-paper-ink);
+	--color-mode-text-2: var(--parasol-paper-ink-muted);
+	--color-mode-text-3: var(--parasol-paper-ink-subtle);
+	--color-mode-text-4: var(--parasol-paper-ink-faint);
+	--bg: var(--parasol-paper-bg);
+	--border-color: var(--parasol-paper-edge);
+	--parasol-tone-edge: var(--parasol-paper-edge);
+	--parasol-editor-rule: var(--parasol-paper-edge);
+	--parasol-editor-quote-edge: var(--parasol-paper-edge);
+	--parasol-editor-table-edge: var(--parasol-paper-edge);
+	--parasol-editor-table-head: var(--color-parasol-bg-1);
+	--parasol-editor-table-stripe: var(--color-parasol-bg-1);
+	--parasol-code-bg: var(--parasol-paper-wash);
+	--parasol-code-fg: var(--parasol-paper-ink);
+	--parasol-code-well: var(--parasol-paper-wash);
+	--parasol-code-inline-bg: var(--parasol-paper-wash);
+	--parasol-code-inline-fg: #eb5757;
+	/* Set here, not left to --parasol-tone-edge above: a theme resolves its code edge on the root
+	   (a dark theme's is near black), so the paper's own edge never reached it. Paper is always
+	   light, so its code takes the light theme's syntax colors, not a dark theme's pale ones. */
+	--parasol-code-edge: var(--parasol-paper-edge);
+	--parasol-code-well-edge: var(--parasol-paper-edge);
+	--parasol-code-inline-edge: transparent;
+	--parasol-code-syntax-keyword: #c2255c;
+	--parasol-code-syntax-string: #2b6a3f;
+	--parasol-code-syntax-number: #1d5fa8;
+	--parasol-code-syntax-comment: #6b6b6b;
+	--parasol-code-syntax-title: #7240c4;
+	--parasol-code-syntax-attr: #9a4b10;
+}
+
+[data-parasol-paper-sheet] {
+	box-sizing: border-box;
+	max-width: var(--parasol-paper-width, 850px);
+	margin: var(--parasol-space-10) auto;
+	padding: var(--parasol-space-12) calc(var(--parasol-space-12) + var(--parasol-space-3));
+	background: var(--parasol-paper-bg);
+	color: var(--parasol-paper-ink);
+	box-shadow: var(--parasol-paper-shadow);
+}
+
+/* Paper menus: the menu tokens too, for the paper toolbar and / menu (the paper for the
+   surface, its edge for the border, its wash for the highlight). On the sheet as well, for a menu
+   drawn inside it. The popover ring and the glass panels are set again because the theme resolves
+   them on the root, with its own edge colour. */
+:is([data-parasol-paper-sheet]:not([data-parasol-paper-menus='app']), [data-parasol-paper-menu]) {
+	--color-parasol-menu-bg: var(--parasol-paper-bg);
+	--color-parasol-menu-raised-bg: var(--parasol-paper-bg);
+	--color-parasol-menu-panel-bg: var(--color-parasol-bg-1);
+	--color-parasol-menu-border: var(--parasol-paper-edge);
+	--color-parasol-menu-highlight: var(--parasol-paper-wash);
+	--color-parasol-menu-separator: var(--parasol-paper-edge-soft);
+	--popover: var(--parasol-paper-bg);
+	--popover-foreground: var(--parasol-paper-ink);
+	--parasol-glass-panel: var(--parasol-paper-bg);
+	--parasol-glass-popover: var(--parasol-paper-bg);
+	--parasol-glass-panel-filter: none;
+	--parasol-tint-hover: var(--parasol-paper-wash);
+	--parasol-edge-hair: var(--parasol-paper-edge);
+	--parasol-elevation-popover-ring:
+		0 0 0 1px var(--parasol-paper-edge),
+		0 1px 1px rgb(0 0 0 / var(--parasol-popover-a1)),
+		0 2px 4px rgb(0 0 0 / var(--parasol-popover-a2)),
+		0 6px 12px -3px rgb(0 0 0 / var(--parasol-popover-a3)),
+		0 12px 24px -6px rgb(0 0 0 / var(--parasol-popover-a4));
+}
+[data-parasol-paper-menu] {
+	color: var(--parasol-paper-ink);
+}
+
+:is([data-parasol-paper-sheet], [data-parasol-paper-menu])[data-parasol-paper-tone='sepia'] {
+	--parasol-paper-bg: var(--parasol-paper-sepia);
+	--parasol-paper-ink: #5b4636;
+	--parasol-paper-wash: color-mix(in srgb, var(--parasol-paper-ink) 9%, var(--parasol-paper-bg));
+	--parasol-paper-link: #8a4b1f;
+	--color-parasol-selection: #ead9bf;
+}
+
+/* A narrow sheet (a phone, or a side peek in a sized container) keeps the paper but gives the text
+   the room: the window's width, and the pane's where the sheet sits in a container. */
+@media (max-width: 640px) {
+	[data-parasol-paper-sheet] {
+		margin: var(--parasol-space-4) var(--parasol-space-2);
+		padding: var(--parasol-space-8) var(--parasol-space-5);
+	}
+}
+@container (max-width: 640px) {
+	[data-parasol-paper-sheet] {
+		margin: var(--parasol-space-4) var(--parasol-space-2);
+		padding: var(--parasol-space-8) var(--parasol-space-5);
+	}
+}

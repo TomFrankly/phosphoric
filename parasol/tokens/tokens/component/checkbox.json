@@ -1,0 +1,65 @@
+{
+	"checkbox": {
+		"$type": "dimension",
+		"$description": "Kit Checkbox boxes (12 / 16 / 20px) and their border.",
+		"$extensions": {
+			"com.parasolui": {
+				"css": "--parasol-checkbox"
+			}
+		},
+		"size-sm": {
+			"$value": "{space.3}",
+			"$description": "Default size. The kit rule in packages/ui/styles/kit.css scales it: --spacing × (steps + --parasol-control-steps − 8), with --spacing = 0.25rem × --parasol-density.",
+			"$extensions": {
+				"com.parasolui": {
+					"steps": 3,
+					"knobs": [
+						"density",
+						"controlSteps"
+					]
+				}
+			}
+		},
+		"size-md": {
+			"$value": "{space.4}",
+			"$description": "Default size. The kit rule in packages/ui/styles/kit.css scales it: --spacing × (steps + --parasol-control-steps − 8), with --spacing = 0.25rem × --parasol-density.",
+			"$extensions": {
+				"com.parasolui": {
+					"steps": 4,
+					"knobs": [
+						"density",
+						"controlSteps"
+					]
+				}
+			}
+		},
+		"size-lg": {
+			"$value": "{space.5}",
+			"$description": "Default size. The kit rule in packages/ui/styles/kit.css scales it: --spacing × (steps + --parasol-control-steps − 8), with --spacing = 0.25rem × --parasol-density.",
+			"$extensions": {
+				"com.parasolui": {
+					"steps": 5,
+					"knobs": [
+						"density",
+						"controlSteps"
+					]
+				}
+			}
+		},
+		"border-width": {
+			"$value": {
+				"value": 2,
+				"unit": "px"
+			},
+			"$description": "Twice the kit border width.",
+			"$extensions": {
+				"com.parasolui": {
+					"derive": "borderWidth * 2",
+					"knobs": [
+						"borderWidth"
+					]
+				}
+			}
+		}
+	}
+}

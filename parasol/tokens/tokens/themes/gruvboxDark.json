@@ -1,0 +1,26 @@
+{
+	"$description": "Gruvbox Dark: from github.com/gruvbox-community/gruvbox (MIT/X11). Card #282828 is the page (bg-0), the gallery's page color #1d2021 is bg-1. Retro warm browns with orange and yellow. A cult favorite with developers; the closest to Sepia and Everforest, so it adds least on the light side.",
+	"id": "gruvboxDark",
+	"scheme": "dark",
+	"colors": {
+		"background": "#282828",
+		"surface1": "#1d2021",
+		"foreground": "#ebdbb2",
+		"accent": "#fe8019",
+		"danger": "#fb4934",
+		"warning": "#fabd2f",
+		"success": "#b8bb26",
+		"info": "#8ec07c",
+		"hues": {
+			"red": "#fb4934",
+			"orange": "#fe8019",
+			"yellow": "#fabd2f",
+			"green": "#b8bb26",
+			"cyan": "#8ec07c",
+			"blue": "#83a598",
+			"purple": "#d3869b",
+			"pink": "#d3869b",
+			"gray": "#a89984"
+		}
+	}
+}

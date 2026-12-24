@@ -1,0 +1,928 @@
+/*
+ * @parasolui/ui kit styles: the shadcn-svelte token bridge and the kit's [data-slot] rules.
+ *
+ * The kit components in packages/ui/src/components read shadcn's CSS variables
+ * (--background, --primary, --muted, --border, --radius ...) through Tailwind
+ * colors (bg-primary, text-muted-foreground, border-input ...). The variables
+ * themselves are generated: they are aliases in packages/tokens/tokens
+ * (aliases.json) and land in packages/tokens/generated/aliases.css, which the
+ * app imports before this file. --radius is a size token (tokens.css).
+ * SHADCN_TOKENS in packages/ui/src/tokens.ts lists them for the lab.
+ * Docs: packages/ui/README.md, docs/shadcn.md. The extension imports it from
+ * twglobal.css, ahead of its own src/styles/shadcn-theme.css (the popup-only
+ * rules: stacking over the card dialog, side-panel corners, popup scale).
+ *
+ * This file keeps what the generator can't express: the Tailwind mapping for
+ * the shadcn color utilities and the [data-slot] rules, whose control sizes
+ * scale with the UI Lab knobs
+ * (calc(var(--spacing) * (N + var(--parasol-control-shift))), radius +/- px).
+ *
+ * Host scale: --parasol-ui-scale (default 1) is the host's UI scale. A few hit-area
+ * sizes (--parasol-button-h-sm and --parasol-tab-height, both 28px) divide by min(scale, 1)
+ * so they never get smaller on screen below 100%. An app that never scales leaves it unset.
+ *
+ * Rules for this file:
+ * - Add a new shadcn variable as an alias in packages/tokens/tokens, not here.
+ * - Nothing global: no `*`, `body` or element rules. Everything that styles
+ *   elements is scoped to [data-slot] (every kit element has one; nothing else
+ *   in the app does), so existing components look exactly as before.
+ * - Nothing about one host: no popup, side panel or window classes. Those go in
+ *   the app's own sheet (the extension's src/styles/shadcn-theme.css).
+ *
+ * Customizing: override any variable on `:root:not(.parasol-dark)` (light) or
+ * `:root.parasol-dark, .ui-lab-dark` (dark), the selectors the UI Lab's token
+ * tweaks use (src/design-system/engine/tweaks.ts).
+ */
+
+@theme inline {
+	/* shadcn color utilities. Names registered elsewhere
+	   (foreground, muted-foreground, destructive, destructive-foreground, ring)
+	   are not repeated here. */
+	--color-background: var(--background);
+	--color-card: var(--card);
+	--color-card-foreground: var(--card-foreground);
+	--color-popover: var(--popover);
+	--color-popover-foreground: var(--popover-foreground);
+	--color-primary: var(--primary);
+	--color-primary-foreground: var(--primary-foreground);
+	--color-secondary: var(--secondary);
+	--color-secondary-foreground: var(--secondary-foreground);
+	--color-muted: var(--muted);
+	--color-accent: var(--accent);
+	--color-accent-foreground: var(--accent-foreground);
+	--color-border: var(--border);
+	--color-border-subtle: var(--border-subtle);
+	--color-input: var(--input);
+	--color-input-hover: var(--input-hover);
+	--color-input-focus: var(--input-focus);
+	--color-input-ring: var(--parasol-focus-field-ring);
+	/* Motion (design rules 12 and 61): a bare `transition-colors` / `transition-opacity` /
+	   `transition` runs on the ladder's state-change step and curve, so it follows the tokens and
+	   stops under reduced motion. Hover feedback adds `duration-(--parasol-duration-fast)`. */
+	--default-transition-duration: var(--parasol-duration-base);
+	--default-transition-timing-function: var(--parasol-ease-standard);
+}
+
+@layer base {
+	/* The one hover fill for an icon button (a sidebar toggle, a detail bar's ‹ ›, a picker's icon),
+	   so every icon button lights the same (design rule 45). */
+	:root {
+		--parasol-icon-hover-bg: var(--parasol-tint-hover);
+	}
+	/* A placeholder (or a value, while the field isn't focused) too long for its field ends in
+	   "…", never cut mid-letter (design rule 77). Every text-like input, kit or not; a textarea
+	   wraps instead. An input already clips its overflow, so the ellipsis is all it needs. */
+	input:not([type='checkbox'], [type='radio'], [type='range'], [type='color'], [type='file'], [type='hidden'], [type='button'], [type='submit'], [type='reset'], [type='image']) {
+		text-overflow: ellipsis;
+	}
+	/*
+	 * shadcn's own base layer sets `* { border-color: var(--border) }` and derives
+	 * the theme's --radius-sm/md/lg/xl from --radius. Both would touch every
+	 * existing component of an app, so here they apply to kit elements only.
+	 * Tailwind's rounded-* utilities read --radius-*, so redefining those on
+	 * [data-slot] lets --radius drive the kit's corners and nothing else. At
+	 * 0.5rem they equal Tailwind's defaults.
+	 */
+	[data-slot] {
+		border-color: var(--border);
+		outline-color: var(--parasol-focus-ring-color);
+		/* A shaped theme rounds every step by --parasol-shape-round (docs/pro-themes.md; 0px default). */
+		--radius-sm: calc(var(--radius) - 4px + var(--parasol-shape-round, 0px));
+		--radius-md: calc(var(--radius) - 2px + var(--parasol-shape-round, 0px));
+		--radius-lg: calc(var(--radius) + var(--parasol-shape-round, 0px));
+		--radius-xl: calc(var(--radius) + 4px + var(--parasol-shape-round, 0px));
+	}
+}
+
+/*
+ * Pill padding. A round end takes width away from what's inside it: on average
+ * (1 − π/4) × r on each side. A pill adds that back to its padding on both sides, so the label
+ * has the room it would have in a rounded rectangle. (Adobe Spectrum's pill padding grows by
+ * about the same: +3/+4/+5/+6 at 24/32/40/48 tall.) A part sets --parasol-pill-r to its corner (badges,
+ * and every button and toggle in a capsule theme) and --parasol-pill-half to half its height, and adds
+ * var(--parasol-pill-edge, 0px) to its padding. Neither inherits, so a pill never widens a part
+ * inside it; unset, both are 0 and the padding is as before. Buttons are rounded rectangles
+ * (button.variants.ts), so outside a capsule theme they leave --parasol-pill-r unset.
+ */
+@property --parasol-pill-r {
+	syntax: '<length>';
+	inherits: false;
+	initial-value: 0px;
+}
+@property --parasol-pill-half {
+	syntax: '<length>';
+	inherits: false;
+	initial-value: 0px;
+}
+[data-slot='button'],
+[data-slot='toggle'],
+[data-slot='toggle-group-item'],
+[data-slot='badge'] {
+	--parasol-pill-edge: calc((1 - pi / 4) * min(var(--parasol-pill-r), var(--parasol-pill-half)));
+}
+
+/*
+ * The ghost Button's tint (button.variants.ts): its hover and open states set this, one plain
+ * `bg-(--parasol-ghost-bg)` paints it, so a caller's own bg classes win. It doesn't inherit, so a
+ * hovered ghost Button never tints a ghost Button inside it.
+ */
+@property --parasol-ghost-bg {
+	syntax: '<color>';
+	inherits: false;
+	initial-value: transparent;
+}
+
+/*
+ * The parasol-look buttons: the editor toolbars (parasolButtonVariants in
+ * ui/button/button.variants.ts) and kit Buttons that borrow the 28px icon size
+ * (`data-parasol-button="icon"` with `size-(--parasol-button-h-sm)`).
+ *
+ * Every size they use is one of these tokens, built from the variables the UI Lab's Design knobs
+ * write (designKnobs.ts). With no knob set each equals the old hand-written CSS exactly, so the
+ * app looks as before; set a knob (or the variable) and every such button follows.
+ * They are declared on the button itself, so they resolve against whatever knob values the
+ * button inherits (the page, a UI Lab column, a compare pane).
+ *
+ *   knob           variable               drives
+ *   Density        --parasol-density          --spacing: padding, gaps, icon size, heights
+ *   Control height --parasol-control-steps    --parasol-button-h-*: default + one spacing step per notch
+ *   Text size      --parasol-font-scale       --text-xs/sm/base/xl: labels
+ *   Radius         --radius               rounded-md (radius - 2px), rounded-lg (radius)
+ *   Border width   --parasol-border-width     --parasol-button-border-width
+ * Colors are the kit's color tokens (primary-solid*, parasol-btn-*, parasol-border-1, greys), which the
+ * Primary and Neutral knobs already write.
+ */
+[data-slot][data-parasol-button] {
+	--spacing: calc(0.25rem * var(--parasol-density, 1));
+	--text-xs: calc(var(--parasol-type-caption) * var(--parasol-font-scale, 1));
+	--text-sm: calc(var(--parasol-type-label) * var(--parasol-font-scale, 1));
+	/* Control heights in spacing steps: 5 / 7 / 8 / 9 = 20 / 28 / 32 / 36px, --parasol-control-h-* at
+	   every density but large (until 2026-12-13 the popup's were 20 / 24 / 36 / 40, so no button
+	   matched a 28px icon button). The one
+	   control-height rule (see "Control sizes" below): height = default + shift × --spacing,
+	   shift = --parasol-control-steps − 8 (the Control height knob writes 7 / 8 / 9). */
+	--parasol-control-shift: calc(var(--parasol-control-steps, 8) - 8);
+	--parasol-button-h-xs: calc(var(--spacing) * (5 + var(--parasol-control-shift)));
+	/* sm is the icon-button size, so below 100% popup scale it keeps its on-screen size: the
+	   popup's scale shrinks type, not hit areas (WCAG 2.5.8, 24px targets). Above 100% it grows. */
+	--parasol-button-h-sm: calc(
+		var(--spacing) * (7 + var(--parasol-control-shift)) / min(var(--parasol-ui-scale, 1), 1)
+	);
+	--parasol-button-h-md: calc(var(--spacing) * (8 + var(--parasol-control-shift)));
+	--parasol-button-h-lg: calc(var(--spacing) * (9 + var(--parasol-control-shift)));
+	--parasol-button-border-width: var(--parasol-border-width, 1px);
+}
+
+/*
+ * The secondary Badge's hover fills (badge.variants.ts), named once so the Badge story's Hovered
+ * row paints the same ones. Its label stays button.secondary-foreground, which the theme generator
+ * solves on both (textOnFill.ts; textOnFill.test.ts keeps the 8% and 80% equal to the map's).
+ */
+[data-slot='badge'] {
+	--parasol-badge-secondary-hover: color-mix(in oklch, var(--secondary), var(--foreground) 8%);
+	--parasol-badge-secondary-link-hover: color-mix(in oklab, var(--secondary) 80%, transparent);
+}
+
+/*
+ * Control sizes: the on/off switch (Boolean), the checkbox (Checkbox) and the
+ * segmented control (Radio). Every size here is built from shared inputs, so
+ * the Design customizer's knobs (src/design-system/engine/designKnobs.ts) move these
+ * controls with the rest of the kit:
+ *   --spacing             Tailwind's unit (0.25rem). The Density knob scales it
+ *                         on kit elements.
+ *   --parasol-control-steps   Control height in spacing steps: 8 = the default "md"
+ *                         height (32px buttons). The Control height knob writes
+ *                         7 / 8 / 9.
+ * One control-height rule for every control (buttons above, these, and the kit
+ * inputs / selects / toggles the knob wiring sizes):
+ *     height = default + shift × --spacing,  shift = --parasol-control-steps − 8
+ * so each notch moves every control by one spacing step (4px at 100% density).
+ *   --parasol-border-width    Border width of kit elements (Border width knob).
+ * Each fallback is today's value, so with no knob set these resolve to exactly
+ * the sizes the controls had as plain classes (noted per line). Declared on
+ * the control elements themselves, so a --spacing set on [data-slot] (the
+ * Density wiring) is the one they read.
+ * Shapes, not tokens: the switch track and thumb are pills (rounded-full) at
+ * any size. The checkbox and segmented control corners follow --radius
+ * through rounded-md / rounded-sm (6px / 4px at the default 8px).
+ */
+[data-slot='switch'],
+[data-slot='switch-thumb'],
+[data-slot='checkbox'],
+[data-slot='toggle-group'],
+[data-slot='toggle-group-item'] {
+	--parasol-control-shift: calc(var(--parasol-control-steps, 8) - 8);
+
+	/* Switch, size "md": 40×20 track, 14px thumb, 3px from each end inside a
+	   1px border (4px from the outer edge). Track and thumb both grow one step
+	   per notch, so the inset stays 3px; the track stays a 2:1 pill. */
+	--parasol-switch-height: calc(var(--spacing) * (5 + var(--parasol-control-shift)));
+	--parasol-switch-width: calc(var(--parasol-switch-height) * 2);
+	--parasol-switch-thumb: calc(var(--spacing) * (3.5 + var(--parasol-control-shift)));
+	--parasol-switch-thumb-off: calc((var(--parasol-switch-height) - var(--parasol-switch-thumb)) / 2);
+	--parasol-switch-thumb-on: calc(
+		var(--parasol-switch-width) - 2 * var(--parasol-border-width, 1px) - var(--parasol-switch-thumb) -
+			var(--parasol-switch-thumb-off)
+	);
+
+	/* Checkbox boxes (12 / 16 / 20px, one step more or less per notch) and
+	   their border, twice the kit's border width (2px). */
+	--parasol-checkbox-size-sm: calc(var(--spacing) * (3 + var(--parasol-control-shift)));
+	--parasol-checkbox-size-md: calc(var(--spacing) * (4 + var(--parasol-control-shift)));
+	--parasol-checkbox-size-lg: calc(var(--spacing) * (5 + var(--parasol-control-shift)));
+	--parasol-checkbox-border-width: calc(var(--parasol-border-width, 1px) * 2);
+
+	/* Segmented control option: 4px above and below its text (a 24px pill on
+	   12px text). Half a step each side per notch, so the pill moves one step. */
+	--parasol-segment-padding-y: calc(var(--spacing) * (1 + var(--parasol-control-shift) / 2));
+}
+
+/* Hold to confirm (src/hold-confirm.ts): a background image over the control's own color, so no
+   extra element; it runs on --parasol-hold-ms, not a motion token, as it is the information. */
+[data-slot][data-parasol-hold] {
+	--parasol-hold-fill: color-mix(in oklch, currentColor 22%, transparent);
+	background-image: linear-gradient(var(--parasol-hold-fill), var(--parasol-hold-fill));
+	background-repeat: no-repeat;
+	background-position: left center;
+	background-size: 0% 100%;
+	transition-property: background-size, background-color, color;
+	transition-duration: var(--parasol-duration-base);
+	transition-timing-function: var(--parasol-ease-exit);
+	-webkit-touch-callout: none;
+	user-select: none;
+}
+[data-slot][data-parasol-hold='holding'] {
+	background-size: 100% 100%;
+	transition: background-size var(--parasol-hold-ms, 1000ms) linear;
+}
+[data-slot][data-parasol-hold='done'] {
+	transition: none;
+}
+
+/*
+ * Menus and dropdown lists: kit DropdownMenu (and its submenus), kit Select and the combobox.
+ * Every one of them carries data-parasol-menu on its list surface, and their items, labels,
+ * separators and indicators size themselves from these tokens (classes in
+ * packages/ui/src/components/menu/menu.variants.ts). So one change here, or one Design knob, moves
+ * every menu and dropdown in the app.
+ *
+ * The inset rule: the list has padding on all four sides (--parasol-menu-padding above and below,
+ * --parasol-menu-item-inset left and right) and nothing sits outside it, so every item's highlight
+ * is a rounded pill (--parasol-menu-item-radius) the same small distance from the list edge,
+ * selected or not, options and actions alike.
+ *
+ * With no knob set each token is the app's context menu as it was (4px list padding, 28px
+ * items with 6px padding, 12px text, 14px icons, 6px corners, a 1px gray-100 edge and Tailwind's
+ * shadow-xl). Knob inputs, as for the buttons above:
+ *   Density        --parasol-density          --spacing: padding, gaps, item height, icon size
+ *   Control height --parasol-control-steps    item height: the one control-height rule, 28px
+ *                                         ± one spacing step per notch (--parasol-control-shift)
+ *   Text size      --parasol-font-scale       item and label text
+ *   Radius         --radius               list corners (radius - 2px), item pills (list corners - inset, rule 120)
+ *   Border width   --parasol-border-width     list edge
+ *   Shadow         --parasol-shadow-strength  list shadow alpha
+ * Colours are the --color-parasol-menu-* tokens in twglobal.css (Neutral tint moves them).
+ */
+[data-slot][data-parasol-menu] {
+	--spacing: calc(0.25rem * var(--parasol-density, 1));
+	--text-xs: calc(var(--parasol-type-caption) * var(--parasol-font-scale, 1));
+	--text-sm: calc(var(--parasol-type-label) * var(--parasol-font-scale, 1));
+	--parasol-control-shift: calc(var(--parasol-control-steps, 8) - 8);
+
+	/* The list: padding (inset of every item), corners, edge, shadow, height cap. */
+	--parasol-menu-padding: calc(var(--spacing) * 1);
+	--parasol-menu-item-inset: calc(var(--spacing) * 1);
+	--parasol-menu-radius: calc(var(--radius) - 2px);
+	--parasol-menu-border-width: var(--parasol-border-width, 1px);
+	/* The popover elevation (twglobal.css, Elevation): a small layered shadow under the hairline
+	   border, even all round (no top highlight, which read as a thicker top edge); the Shadow
+	   knob scales its alphas. */
+	--parasol-menu-shadow:
+		var(--parasol-shape-ring-md),
+		var(--parasol-shape-drop-md),
+		0 1px 1px rgb(0 0 0 / calc(var(--parasol-popover-a1) * var(--parasol-shadow-strength, 1))),
+		0 2px 4px rgb(0 0 0 / calc(var(--parasol-popover-a2) * var(--parasol-shadow-strength, 1))),
+		0 6px 12px -3px rgb(0 0 0 / calc(var(--parasol-popover-a3) * var(--parasol-shadow-strength, 1))),
+		0 12px 24px -6px rgb(0 0 0 / calc(var(--parasol-popover-a4) * var(--parasol-shadow-strength, 1)));
+	--parasol-menu-max-height: 300px;
+
+	/* Items: height, padding, gap, corners, text, icons. A row is its 17px line (13px label text)
+	   plus 5px above and below (28px); the Control height knob moves it one spacing step per notch and the padding follows. */
+	--parasol-menu-text: calc(var(--parasol-type-label) * var(--parasol-font-scale, 1)); /* 13px */
+	--parasol-menu-line: calc(var(--parasol-menu-text) * 4 / 3);
+	--parasol-menu-item-h: calc(var(--spacing) * (7 + var(--parasol-control-shift)));
+	--parasol-menu-item-px: calc(var(--spacing) * 1.5);
+	--parasol-menu-item-py: max(0px, calc((var(--parasol-menu-item-h) - var(--parasol-menu-line)) / 2));
+	--parasol-menu-item-gap: calc(var(--spacing) * 2);
+	/* Concentric corners: a row's pill is the list's corner less the inset it sits in (6 - 4 = 2px
+	   at the default radius), so the highlight's corners follow the frame's instead of bulging
+	   against it. Never below 0 (a square theme stays square). */
+	--parasol-menu-item-radius: max(0px, calc(var(--parasol-menu-radius) - var(--parasol-menu-item-inset)));
+	--parasol-menu-icon: calc(var(--spacing) * 3.5);
+	/* Where a row's text starts when the row has a leading icon: the menu's one text column. In a
+	   menu where any row has a leading icon, rows without one start here too
+	   (--parasol-menu-lead, app.css), as macOS, Figma and Notion menus line up. */
+	--parasol-menu-text-start: calc(var(--parasol-menu-item-px) + var(--parasol-menu-icon) + var(--parasol-menu-item-gap));
+	--parasol-menu-lead: var(--parasol-menu-item-px);
+	/* Room on the right for a check or radio indicator. */
+	--parasol-menu-indicator: calc(var(--spacing) * 4);
+
+	/* Labels (section headers) and separators. A label's text lines up with the rows' text. */
+	--parasol-menu-label-px: var(--parasol-menu-item-px);
+	--parasol-menu-label-py: calc(var(--spacing) * 1);
+	--parasol-menu-separator-my: calc(var(--spacing) * 1);
+	--parasol-menu-separator-mx: var(--parasol-menu-item-px);
+}
+
+/*
+ * Desktop density. Inside .parasol-desktop or [data-parasol-density='desktop'] (the density scope in
+ * packages/tokens: tokens.css redeclares --parasol-row-h and the spacing roles there, and
+ * [data-parasol-density='large'] inside it --parasol-control-h-* and --parasol-type-* as well),
+ * the parasol-look buttons read --parasol-control-h-* (20 / 28 / 32 / 36px, as the compact rule
+ * above; 24 / 32 / 36 / 40 at large) and menu rows are --parasol-row-h. The Control height knob
+ * still moves them one spacing step per notch. :where() keeps these at the kit rules' own
+ * specificity, so they win by coming later.
+ */
+:where(.parasol-desktop, [data-parasol-density='desktop']) [data-slot][data-parasol-button] {
+	--text-xs: calc(var(--parasol-type-caption) * var(--parasol-font-scale, 1));
+	--text-sm: calc(var(--parasol-type-label) * var(--parasol-font-scale, 1));
+	--parasol-button-h-xs: calc(var(--parasol-control-h-xs) + var(--spacing) * var(--parasol-control-shift));
+	--parasol-button-h-sm: calc(
+		(var(--parasol-control-h-sm) + var(--spacing) * var(--parasol-control-shift)) / min(var(--parasol-ui-scale, 1), 1)
+	);
+	--parasol-button-h-md: calc(var(--parasol-control-h-md) + var(--spacing) * var(--parasol-control-shift));
+	--parasol-button-h-lg: calc(var(--parasol-control-h-lg) + var(--spacing) * var(--parasol-control-shift));
+}
+:where(.parasol-desktop, [data-parasol-density='desktop']) [data-slot][data-parasol-menu] {
+	--text-xs: calc(var(--parasol-type-caption) * var(--parasol-font-scale, 1));
+	--text-sm: calc(var(--parasol-type-label) * var(--parasol-font-scale, 1));
+	--parasol-menu-text: calc(var(--parasol-type-label) * var(--parasol-font-scale, 1));
+	--parasol-menu-item-h: calc(var(--parasol-row-h) + var(--spacing) * var(--parasol-control-shift));
+}
+
+/*
+ * A finger (pointer: coarse, a phone or a tablet, whatever its width): every menu and listbox row
+ * is a 44px target (--parasol-touch-target) with title-size text (16px in a desktop app) and an 18px icon, as iOS and Android
+ * menus are, and the menu's cap grows with them (--parasol-menu-cap, menu.variants.ts) so rows
+ * don't end in "…" sooner. After the density rules, so it wins in either.
+ */
+@media (pointer: coarse) {
+	/* A finger's tap on a control: no gray flash over it (its own :active state shows the press) and
+	   no wait for a double-tap zoom (a quick second tap is a second tap). :where() keeps it at no
+	   specificity, under any control's own rule. */
+	:where(button, a[href], summary, [role='button'], [role='tab'], [role='option'], [role='menuitem'], [role='checkbox'], [role='switch'], [role='radio']) {
+		-webkit-tap-highlight-color: transparent;
+		touch-action: manipulation;
+	}
+	[data-slot][data-parasol-menu] {
+		--parasol-menu-text: calc(var(--parasol-type-title) * var(--parasol-font-scale, 1));
+		--parasol-menu-line: calc(var(--parasol-menu-text) * 5 / 4);
+		--parasol-menu-item-h: var(--parasol-touch-target);
+		--parasol-menu-item-px: calc(var(--spacing) * 2.5);
+		--parasol-menu-item-gap: calc(var(--spacing) * 3);
+		--parasol-menu-icon: calc(var(--spacing) * 4.5);
+		--parasol-menu-indicator: calc(var(--spacing) * 5);
+		--parasol-menu-cap: 24rem;
+		--parasol-menu-max-height: min(26rem, 60dvh);
+	}
+}
+
+/*
+ * Dialogs: an extension's modals and confirms, i.e. the kit Dialog with placement="card" and
+ * look="parasol". The box, overlay, content, header,
+ * title, description and footer all carry data-parasol-dialog="modal" | "confirm" and take every
+ * size and colour from these tokens. Each is built from the variables the UI Lab's Design
+ * knobs write and, with no knob set, equals the old Modal / ConfirmModal (noted per line):
+ *   Density        --parasol-density          --spacing: padding, gaps
+ *   Text size      --parasol-font-scale       title and message text
+ *   Radius         --radius               corners (radius + 4px: 12px)
+ *   Shadow         --parasol-shadow-strength  shadow alpha
+ *   Border width   (none)                 the frame has no line: the scrim sets it off
+ * Colours are the --color-parasol-dialog-* tokens in twglobal.css.
+ * The frame's 1px border (stone-200 / border-1) was dropped in the card-dialog swap
+ * (candidate 28): it only outlined the card against the scrim. Set
+ * --parasol-dialog-border-width: var(--parasol-border-width, 1px) to bring it back.
+ */
+[data-slot][data-parasol-dialog] {
+	--spacing: calc(0.25rem * var(--parasol-density, 1));
+	--text-xs: calc(var(--parasol-type-label) * var(--parasol-font-scale, 1));
+	--text-sm: calc(var(--parasol-type-title) * var(--parasol-font-scale, 1));
+
+	/* Frame */
+	--parasol-dialog-bg: var(--color-parasol-dialog-bg);
+	--parasol-dialog-text: var(--color-parasol-text-1);
+	--parasol-dialog-radius: calc(var(--radius) + 4px); /* 12px */
+	--parasol-dialog-border-width: 0px; /* was 1px */
+	--parasol-dialog-border: var(--color-parasol-dialog-border);
+	/* The card's elevation (twglobal.css, Elevation): the lit edge inside the frame and the
+	   layered shadow over the scrim; the Shadow knob scales its alphas. */
+	--parasol-dialog-shadow:
+		var(--parasol-shape-ring-lg),
+		var(--parasol-shape-drop-lg),
+		var(--parasol-edge-lit),
+		0 1px 1px rgb(0 0 0 / calc(var(--parasol-card-a1) * var(--parasol-shadow-strength, 1))),
+		0 2px 4px rgb(0 0 0 / calc(var(--parasol-card-a2) * var(--parasol-shadow-strength, 1))),
+		0 8px 16px -4px rgb(0 0 0 / calc(var(--parasol-card-a3) * var(--parasol-shadow-strength, 1))),
+		0 24px 48px -12px rgb(0 0 0 / calc(var(--parasol-card-a4) * var(--parasol-shadow-strength, 1)));
+	--parasol-dialog-width: 22rem; /* 352px, w-88; a caller's containerClassName replaces it */
+	--parasol-dialog-margin-y: 12px; /* max height: the card minus 24px */
+	--parasol-dialog-scrim: var(--color-parasol-dialog-scrim);
+	--parasol-dialog-scrim-radius: 0.75rem; /* the card's corner */
+
+	/* Modal: title bar (title + close button) over a padded body. */
+	--parasol-dialog-header-padding: calc(var(--spacing) * 1) calc(var(--spacing) * 1) 0
+		calc(var(--spacing) * 3); /* 4px 4px 0 12px */
+	--parasol-dialog-header-title-size: calc(var(--parasol-type-label) * var(--parasol-font-scale, 1)); /* 12px */
+	--parasol-dialog-header-title-line: 1.5; /* 18px */
+	--parasol-dialog-header-title: var(--color-parasol-text-3);
+	--parasol-dialog-body-padding: calc(var(--spacing) * 2); /* 8px */
+
+	/* Confirm: title, message, buttons. */
+	--parasol-dialog-confirm-bg: var(--color-parasol-dialog-confirm-bg);
+	--parasol-dialog-confirm-min-width: 20rem; /* 320px */
+	--parasol-dialog-confirm-max-width: 24rem; /* 384px */
+	--parasol-dialog-padding: calc(var(--spacing) * 4); /* 16px */
+	--parasol-dialog-gap: calc(var(--spacing) * 4); /* 16px */
+	--parasol-dialog-title-size: calc(var(--parasol-type-title) * var(--parasol-font-scale, 1)); /* 14px */
+	--parasol-dialog-title-line: calc(var(--parasol-dialog-title-size) * 10 / 7); /* 20px */
+	--parasol-dialog-title: var(--color-parasol-text-1);
+	--parasol-dialog-message-size: calc(var(--parasol-type-body) * var(--parasol-font-scale, 1)); /* 13px */
+	--parasol-dialog-message-line: 1.625; /* leading-relaxed */
+	--parasol-dialog-message: var(--color-parasol-text-2);
+	--parasol-dialog-footer-gap: calc(var(--spacing) * 2); /* 8px */
+}
+
+/* In layer components, so a caller's utilities (a wider modal's width class) still win. */
+@layer components {
+	[data-slot='dialog-overlay'][data-parasol-dialog] {
+		background-color: var(--parasol-dialog-scrim);
+		border-radius: var(--parasol-dialog-scrim-radius);
+		animation-duration: 120ms;
+	}
+	[data-slot='dialog-content'][data-parasol-dialog] {
+		position: relative;
+		z-index: 10;
+		display: flex;
+		flex-direction: column;
+		min-width: 0;
+		min-height: 0;
+		width: var(--parasol-dialog-width);
+		max-width: 100%;
+		max-height: calc(100% - 2 * var(--parasol-dialog-margin-y));
+		overflow: hidden;
+		background-color: var(--parasol-dialog-bg);
+		color: var(--parasol-dialog-text);
+		border: var(--parasol-dialog-border-width) solid var(--parasol-dialog-border);
+		border-radius: var(--parasol-dialog-radius);
+		box-shadow: var(--parasol-dialog-shadow);
+		animation-duration: 150ms;
+	}
+	[data-slot='dialog-content'][data-parasol-dialog='confirm'] {
+		width: auto;
+		min-width: min(var(--parasol-dialog-confirm-min-width), 100%);
+		max-width: min(var(--parasol-dialog-confirm-max-width), 100%);
+		overflow: auto;
+		overscroll-behavior: none;
+		padding: var(--parasol-dialog-padding);
+		gap: var(--parasol-dialog-gap);
+		background-color: var(--parasol-dialog-confirm-bg);
+	}
+	[data-slot='dialog-header'][data-parasol-dialog='modal'] {
+		display: flex;
+		flex-shrink: 0;
+		align-items: center;
+		justify-content: space-between;
+		padding: var(--parasol-dialog-header-padding);
+	}
+	[data-slot='dialog-title'][data-parasol-dialog] {
+		margin: 0;
+		font-size: var(--parasol-dialog-title-size);
+		line-height: var(--parasol-dialog-title-line);
+		font-weight: 500;
+		color: var(--parasol-dialog-title);
+	}
+	[data-slot='dialog-title'][data-parasol-dialog='modal'] {
+		font-size: var(--parasol-dialog-header-title-size);
+		line-height: var(--parasol-dialog-header-title-line);
+		color: var(--parasol-dialog-header-title);
+	}
+	[data-slot='dialog-description'][data-parasol-dialog] {
+		margin: 0;
+		font-size: var(--parasol-dialog-message-size);
+		line-height: var(--parasol-dialog-message-line);
+		color: var(--parasol-dialog-message);
+	}
+	[data-slot='dialog-footer'][data-parasol-dialog] {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: flex-end;
+		gap: var(--parasol-dialog-footer-gap);
+	}
+	[data-slot='dialog-body'][data-parasol-dialog] {
+		display: flex;
+		flex: 1 1 auto;
+		flex-direction: column;
+		min-height: 0;
+		overflow: auto;
+		overscroll-behavior: none;
+		padding: var(--parasol-dialog-body-padding);
+	}
+}
+
+/*
+ * State variants. The kit (upstream new-york v4) styles state with short variants
+ * like `data-checked:` and `data-open:`, which upstream's globals.css defines.
+ * Bits UI 2 marks state as `data-state="checked"`, `data-orientation="vertical"`
+ * etc., so without these the plain `data-*` variant looks for attributes that are
+ * never set (unchecked switch tracks and checked checkboxes had no fill). Each
+ * matches the Bits UI attribute, or a bare `data-<name>` attribute. Only kit
+ * files use these class names.
+ */
+@custom-variant data-open (&:where([data-state='open'], [data-open]:not([data-open='false'])));
+@custom-variant data-closed (&:where([data-state='closed'], [data-closed]:not([data-closed='false'])));
+@custom-variant data-checked (&:where([data-state='checked'], [data-checked]:not([data-checked='false'])));
+@custom-variant data-indeterminate (&:where([data-state='indeterminate'], [data-indeterminate]:not([data-indeterminate='false'])));
+@custom-variant data-unchecked (&:where([data-state='unchecked'], [data-unchecked]:not([data-unchecked='false'])));
+@custom-variant data-active (&:where([data-state='active'], [data-active]:not([data-active='false'])));
+@custom-variant data-horizontal (&:where([data-orientation='horizontal']));
+@custom-variant data-vertical (&:where([data-orientation='vertical']));
+
+/* ============================================================================
+ * Data picker source tabs (kit Tabs with look="parasol", parasolTabs*Variants in
+ * ui/tabs/tabs-list.variants.ts). Candidate 28, data-picker tabs swap.
+ *
+ * The tabs (Web, Utility, CSS …) take every size and colour from these
+ * tokens, each built from the variables the UI Lab's Design knobs write
+ * (sizes noted per line). They are minimal: no strip, borders or shadow.
+ *   Density        --parasol-density        --spacing: padding, gaps, icon, height
+ *   Control height --parasol-control-steps  --parasol-tab-height: one step per notch
+ *   Text size      --parasol-font-scale     --parasol-tab-text-size
+ *   Radius         --radius             --parasol-tab-radius (radius - 2px)
+ *   Border width   --parasol-border-width   --parasol-tab-border-width
+ *   Primary        --primary-text       selected border
+ *   Neutral tint   --color-parasol-gray-*   border, text and hover greys
+ * Declared on the tab list and on each tab, so they resolve against whatever
+ * knob values the element inherits (page, UI Lab column, compare pane).
+ * ========================================================================== */
+[data-slot][data-parasol-tabs] {
+	--spacing: calc(0.25rem * var(--parasol-density, 1));
+	--text-xs: calc(var(--parasol-type-label) * var(--parasol-font-scale, 1));
+	/* 28px, the tool bars' control height (--parasol-icon-button-md, kit Button size="icon-bar"), and
+	   the same on screen below 100% popup scale. Every switcher is 28 on the outside (rule 58, 64). */
+	--parasol-tab-height: calc(
+		var(--spacing) * (7 + var(--parasol-control-steps, 8) - 8) / min(var(--parasol-ui-scale, 1), 1)
+	);
+	--parasol-tab-gap: calc(var(--spacing) * 1.5); /* 6px: between tabs, and icon to label */
+	--parasol-tab-pad-y: calc(var(--spacing) * 0.75); /* 3px */
+	--parasol-tab-pad-start: calc(var(--spacing) * 1.5); /* 6px */
+	--parasol-tab-pad-end: calc(var(--spacing) * 2.25); /* 9px */
+	--parasol-tab-icon-size: calc(var(--spacing) * 3.5); /* 14px */
+	--parasol-tab-text-size: calc(var(--parasol-type-label) * var(--parasol-font-scale, 1)); /* 12px */
+	--parasol-tab-radius: calc(var(--radius) - 2px); /* 6px */
+	--parasol-tab-border-width: var(--parasol-border-width, 1px);
+	/* Minimal tabs: no strip or borders, just a tint of the text colour over whatever the
+	   row sits on, a little for hover and more for the chosen tab (works in light and dark). */
+	--parasol-tab-border: transparent;
+	--parasol-tab-border-active: transparent;
+	--parasol-tab-text: var(--color-parasol-text-3); /* inactive: muted, as in Notion */
+	--parasol-tab-weight: 450; /* a touch over regular; the destination name above matches */
+	--parasol-tab-text-active: var(--color-parasol-text-1);
+	--parasol-tab-hover: var(--parasol-tint-hover);
+	--parasol-tab-bg-active: var(--parasol-tint-active);
+	--parasol-tab-list-bg: transparent;
+	--parasol-tab-list-pad: 0px;
+	--parasol-tab-list-radius: 0px;
+	--parasol-tab-list-gap: calc(var(--spacing) * 0.5); /* 2px */
+}
+
+/* ============================================================================
+ * Text inputs (TextInput: kit Input / Textarea / Label with look="parasol") and the
+ * Number field (common/number, its own <input>). Candidate 28, inputs swap.
+ *
+ * Every size and colour the two read is one of these tokens, declared on their
+ * container ([data-slot="input-group"][data-parasol-input]), so they resolve against
+ * whatever knob values the field inherits (page, UI Lab column, compare pane).
+ * Each is built from the variables the UI Lab's Design knobs write and, with no
+ * knob set, equals the old hand-written value (noted per line):
+ *   Density        --parasol-density        --spacing: padding, gaps, icons, heights
+ *   Control height --parasol-control-steps  --parasol-input-h-*, --parasol-input-field-pad-y,
+ *                                       --parasol-input-minimal-pad-y: one step per notch
+ *                                       (height = default + shift × --spacing)
+ *   Text size      --parasol-font-scale     --parasol-input-text-size, --parasol-input-label-size
+ *   Radius         --radius             --parasol-input-radius (radius - 2px)
+ *   Border width   --parasol-border-width   --parasol-input-border-width
+ *   Border colour  --color-parasol-border-1 --parasol-input-border
+ *   Neutral tint   --color-parasol-gray-*   --parasol-input-border, -border-hover, -border-focus, -ring
+ *                                       (the field's fill is surface.field-bg; no accent colour)
+ * ========================================================================== */
+[data-slot][data-parasol-input] {
+	--spacing: calc(0.25rem * var(--parasol-density, 1));
+	--parasol-control-shift: calc(var(--parasol-control-steps, 8) - 8);
+
+	/* Type */
+	--parasol-input-text-size: calc(var(--parasol-type-body) * var(--parasol-font-scale, 1)); /* 13px: value, placeholder (body, rule 62) */
+	--parasol-input-label-size: calc(var(--parasol-type-caption) * var(--parasol-font-scale, 1)); /* 12px: label, validation (caption, the text floor: rule 92) */
+
+	/* Heights: the one control-height rule. */
+	--parasol-input-h-sm: calc(var(--spacing) * (8 + var(--parasol-control-shift))); /* 32px: small, Number */
+	--parasol-input-h-xs: calc(var(--spacing) * (6 + var(--parasol-control-shift))); /* 24px: Number small */
+	/* Unsized fields grow by their text's padding: half a step above and below per notch. */
+	--parasol-input-field-pad-y: calc(var(--spacing) * (1 + var(--parasol-control-shift) / 2)); /* 4px */
+	--parasol-input-minimal-pad-y: calc(var(--spacing) * (2 + var(--parasol-control-shift) / 2)); /* 8px */
+
+	/* Spacing */
+	--parasol-input-pad-y: calc(var(--spacing) * 1.5); /* 6px */
+	--parasol-input-pad-start: calc(var(--spacing) * 2.25); /* 9px */
+	--parasol-input-pad-end: calc(var(--spacing) * 1.5); /* 6px */
+	--parasol-input-small-pad-end: calc(var(--spacing) * 0.75); /* 3px */
+	--parasol-input-minimal-pad-x: calc(var(--spacing) * 3.5); /* 14px */
+	--parasol-input-minimal-field-inset: calc(var(--spacing) * 1.5); /* 6px: minimal text, Number text */
+	--parasol-input-gap: calc(var(--spacing) * 1.5); /* 6px: icon, field, clear */
+	--parasol-input-label-gap: calc(var(--spacing) * 0.25); /* 1px: label to field */
+	--parasol-input-validation-gap: calc(var(--spacing) * 0.5); /* 2px */
+	--parasol-input-icon-size: calc(var(--spacing) * 4); /* 16px */
+	--parasol-input-minimal-icon-size: calc(var(--spacing) * 4.5); /* 18px */
+	--parasol-input-clear-size: calc(var(--spacing) * 3.5); /* 14px */
+	--parasol-input-clear-pad: calc(var(--spacing) * 0.75); /* 3px: clear button; Number's side padding */
+	--parasol-input-placeholder-icon-inset: calc(var(--spacing) * 6); /* 24px */
+	--parasol-input-placeholder-clear-inset: calc(var(--spacing) * 6.5); /* 26px: clear button + gap */
+	--parasol-input-area-min-h: calc(var(--spacing) * 20); /* 80px: isArea */
+
+	/* Shape */
+	--parasol-input-radius: calc(var(--radius) - 2px); /* 6px */
+	--parasol-input-border-width: var(--parasol-border-width, 1px);
+	/* Number draws no border today (its CSS pointed at an undefined variable); setting this to
+	   var(--parasol-input-border-width) would give it the inputs' border. */
+	--parasol-number-border-width: 0px;
+
+	/* Colour: the tokens the old CSS used. */
+	/* Monochrome (design rule 8): a fill a step above the surface it sits on (surface.field-bg),
+	   a neutral line, a darker line on hover, and on focus a neutral line plus a soft halo. */
+	--parasol-input-bg: var(--color-parasol-field-bg);
+	--parasol-input-border: var(--input);
+	--parasol-input-border-hover: var(--input-hover);
+	--parasol-input-border-focus: var(--input-focus);
+	--parasol-input-ring: var(--parasol-focus-field-ring);
+	--parasol-input-ring-width: var(--parasol-focus-ring-field-width);
+	--parasol-input-text: var(--foreground);
+	--parasol-input-placeholder: var(--subtle-foreground);
+	--parasol-input-label: var(--subtle-foreground); /* label, icon, validation */
+	--parasol-input-icon: var(--subtle-foreground);
+	--parasol-input-clear: var(--muted-foreground);
+	--parasol-input-clear-hover: var(--parasol-tone-button-hover);
+	--parasol-input-error: var(--destructive-text);
+	--parasol-input-warn: var(--color-parasol-yellow-1);
+	--parasol-input-info: var(--parasol-tone-info);
+	--parasol-number-text: var(--text);
+}
+
+/* ============================================================================
+ * Tooltips (candidate 28, tooltip swap). One look for every tooltip: a host's
+ * own (behind its tooltip() attachment) and every kit Tooltip. Classes in
+ * packages/ui/src/components/tooltip/tooltip.variants.ts. shadcn's default: an
+ * inverted fill (the body text colour), the page colour for text, no border
+ * (away from line borders, toward simple background colours), an arrow.
+ * With no knob set each token is upstream's value (noted per line). Knob inputs:
+ *   Density        --parasol-density          --spacing: padding, gap, icon, arrow
+ *   Text size      --parasol-font-scale       --parasol-tooltip-text (and its line)
+ *   Radius         --radius               --parasol-tooltip-radius (radius - 2px)
+ *   Neutral tint   --foreground, --color-parasol-bg-0: fill and text
+ * Declared on the tooltip surface, so they resolve against whatever knob values
+ * it inherits (the floating layer gets the page's). The open delay is a constant,
+ * TOOLTIP_DELAY_MS (500 ms) in tooltip.variants.ts, not a token.
+ * ========================================================================== */
+[data-slot][data-parasol-tooltip] {
+	--spacing: calc(0.25rem * var(--parasol-density, 1));
+	--text-xs: calc(var(--parasol-type-label) * var(--parasol-font-scale, 1));
+
+	/* Colour: inverted (dark on light, light on dark). */
+	--parasol-tooltip-bg: var(--color-parasol-tooltip-bg, var(--foreground));
+	--parasol-tooltip-fg: var(--background);
+	/* Quieter text inside a tooltip (HTML tooltips' text-muted / text-subtle spans). */
+	--parasol-tooltip-fg-muted: color-mix(in oklab, var(--parasol-tooltip-fg) 68%, var(--parasol-tooltip-bg));
+
+	/* Shape and spacing. */
+	--parasol-tooltip-radius: calc(var(--radius) - 2px); /* 6px: rounded-md */
+	--parasol-tooltip-px: calc(var(--spacing) * 3); /* 12px: px-3 */
+	--parasol-tooltip-py: calc(var(--spacing) * 1.5); /* 6px: py-1.5 */
+	--parasol-tooltip-gap: calc(var(--spacing) * 1.5); /* 6px: gap-1.5 */
+	--parasol-tooltip-icon: calc(var(--spacing) * 3.5); /* 14px */
+	--parasol-tooltip-arrow: calc(var(--spacing) * 2.5); /* 10px: size-2.5 */
+
+	/* Type. */
+	--parasol-tooltip-text: calc(var(--parasol-type-label) * var(--parasol-font-scale, 1)); /* 12px */
+	--parasol-tooltip-line: calc(var(--parasol-tooltip-text) * 4 / 3); /* 16px */
+
+	/* Width: long text wraps at max-w-xs; an image tooltip is a fixed width. */
+	--parasol-tooltip-max-width: 20rem; /* 320px: max-w-xs */
+	--parasol-tooltip-image-width: 12rem; /* 192px: as before */
+}
+
+/* ============================================================================
+ * Action toolbars (common/action-toolbar/ActionToolbar.svelte): the data card action
+ * bar and the text selection bars (Article, Transcript). A menu-like surface with
+ * minimal kit Buttons; built from the Design knobs' variables like the menus.
+ * ========================================================================== */
+[data-slot][data-parasol-toolbar] {
+	--spacing: calc(0.25rem * var(--parasol-density, 1));
+	--parasol-toolbar-bg: var(--color-parasol-menu-raised-bg);
+	--parasol-toolbar-border: var(--color-parasol-menu-border);
+	--parasol-toolbar-border-width: var(--parasol-border-width, 1px);
+	--parasol-toolbar-padding: calc(var(--spacing) * 0.5); /* 2px */
+	/* Concentric corners: the bar is the buttons' radius plus its padding. ActionToolbar sets the
+	   buttons' radius with !rounded-(…): the kit button's own rounded-lg would win otherwise. */
+	--parasol-toolbar-button-radius: calc(var(--radius) - 2px); /* 6px */
+	--parasol-toolbar-radius: calc(var(--parasol-toolbar-button-radius) + var(--parasol-toolbar-padding)); /* 8px */
+	/* Where a card or picture places its bar (EditorActionBar). */
+	--parasol-toolbar-inset: calc(var(--spacing) * 1.5); /* 6px */
+	--parasol-toolbar-gap: calc(var(--spacing) * 0.25); /* 1px */
+	--parasol-toolbar-shadow-alpha: calc(0.12 * var(--parasol-shadow-strength, 1));
+	--parasol-toolbar-shadow: 0 4px 12px rgb(0 0 0 / var(--parasol-toolbar-shadow-alpha));
+}
+
+/* ============================================================================
+ * Date picker calendar (candidate 28, date picker swap). The day grid of
+ * a date picker is the kit Calendar (Bits UI,
+ * packages/ui/src/components/calendar) drawn with `look="parasol"`: the old grid's look,
+ * from these tokens. With no knob set each one is the old class's value (noted
+ * per line). Knob inputs:
+ *   Density        --parasol-density          --spacing: day and heading padding, row gap
+ *   Text size      --parasol-font-scale       day and weekday text
+ *   Radius         --radius               --parasol-date-day-radius (radius - 4px)
+ *   Primary        --primary-solid        the chosen day
+ *   Neutral tint   --color-parasol-gray-*, --color-parasol-text-*, --color-parasol-accent-light
+ * Declared on the calendar root. Its own block, so line-border / fill passes
+ * elsewhere in this file merge cleanly.
+ * ========================================================================== */
+[data-slot][data-parasol-date] {
+	--spacing: calc(0.25rem * var(--parasol-density, 1));
+
+	/* Day cells. */
+	--parasol-date-day-pad: calc(var(--spacing) * 2); /* 8px: p-2 */
+	--parasol-date-day-text: calc(var(--parasol-type-body) * var(--parasol-font-scale, 1)); /* 13px: body */
+	--parasol-date-day-line: calc(20 / 13); /* 20px: body's line */
+	--parasol-date-day-radius: calc(var(--radius) - 4px); /* 4px: rounded */
+	--parasol-date-day-fg: var(--color-parasol-text-1); /* text-parasol-text-1 */
+	--parasol-date-outside-fg: var(--color-parasol-text-3); /* other month: text-parasol-text-3 */
+	--parasol-date-hover-bg: var(--color-parasol-gray-200); /* hover:bg-parasol-gray-200 */
+	--parasol-date-range-bg: var(--color-parasol-accent-light); /* bg-parasol-accent-light */
+	--parasol-date-selected-bg: var(--primary-solid); /* bg-primary-solid */
+	--parasol-date-selected-fg: var(--primary-solid-foreground); /* text-primary-solid-foreground */
+	/* Today, when it isn't chosen: its number in red with no fill (macOS Calendar's mini month),
+	   so it stays quieter than the chosen day's fill. The calendar view marks today the same way.
+	   destructive-text keeps 4.5:1 on the surface. */
+	--parasol-date-today-bg: transparent;
+	--parasol-date-today-fg: var(--destructive-text);
+
+	/* Weekday headings and the grid. */
+	--parasol-date-head-pad: calc(var(--spacing) * 1); /* 4px: p-1 */
+	--parasol-date-head-text: calc(var(--parasol-type-label) * var(--parasol-font-scale, 1)); /* 12px: label */
+	--parasol-date-head-line: calc(16 / 12); /* 16px: label's line */
+	--parasol-date-head-fg: var(--color-parasol-text-3); /* subtle: readable text keeps AA (was text-4) */
+	--parasol-date-grid-gap: calc(var(--spacing) * 1); /* 4px: mb-1 under the grid */
+}
+
+/* Dark: a lighter hover (dark:hover:bg-white/10), as the old grid had. The app's `dark:`
+   variant is "inside .dark / .dark-mode". */
+.dark [data-slot][data-parasol-date],
+.dark-mode [data-slot][data-parasol-date] {
+	--parasol-date-hover-bg: color-mix(in oklab, var(--color-white) 10%, transparent);
+}
+
+/* The utility names the kit's parts use: the text
+   roles, the solid and destructive fills, the parasol-* palette and shadows, and the five-step type
+   scale (rule 62: text-caption 12/16, text-label 12/16, text-body 13/20, text-title 14/20,
+   text-heading 18/24). Without them those classes compile to nothing in an app on the kit. */
+@theme inline {
+	--color-parasol-gray-50: var(--color-parasol-gray-50);
+	--color-parasol-gray-100: var(--color-parasol-gray-100);
+	--color-parasol-gray-150: var(--color-parasol-gray-150);
+	--color-parasol-gray-200: var(--color-parasol-gray-200);
+	--color-parasol-gray-300: var(--color-parasol-gray-300);
+	--color-parasol-gray-400: var(--color-parasol-gray-400);
+	--color-parasol-gray-500: var(--color-parasol-gray-500);
+	--color-parasol-gray-600: var(--color-parasol-gray-600);
+	--color-parasol-gray-700: var(--color-parasol-gray-700);
+	--color-parasol-gray-750: var(--color-parasol-gray-750);
+	--color-parasol-gray-800: var(--color-parasol-gray-800);
+	--color-parasol-gray-850: var(--color-parasol-gray-850);
+	--color-parasol-gray-900: var(--color-parasol-gray-900);
+	--color-parasol-gray-950: var(--color-parasol-gray-950);
+	--color-parasol-accent-50: var(--color-parasol-accent-50);
+	--color-parasol-accent-100: var(--color-parasol-accent-100);
+	--color-parasol-accent-200: var(--color-parasol-accent-200);
+	--color-parasol-accent-300: var(--color-parasol-accent-300);
+	--color-parasol-accent-400: var(--color-parasol-accent-400);
+	--color-parasol-accent-500: var(--color-parasol-accent-500);
+	--color-parasol-accent-600: var(--color-parasol-accent-600);
+	--color-parasol-accent-700: var(--color-parasol-accent-700);
+	--color-parasol-accent-800: var(--color-parasol-accent-800);
+	--color-parasol-accent-900: var(--color-parasol-accent-900);
+	--color-parasol-accent-950: var(--color-parasol-accent-950);
+	--color-parasol-text-0: var(--color-parasol-text-0);
+	--color-parasol-text-1: var(--color-parasol-text-1);
+	--color-parasol-text-2: var(--color-parasol-text-2);
+	--color-parasol-text-3: var(--color-parasol-text-3);
+	--color-parasol-text-4: var(--color-parasol-text-4);
+	--color-parasol-placeholder: var(--color-parasol-placeholder);
+	--color-parasol-text-light: var(--color-parasol-text-light);
+	--color-parasol-bg-0: var(--color-parasol-bg-0);
+	--color-parasol-bg-1: var(--color-parasol-bg-1);
+	--color-parasol-bg-2: var(--color-parasol-bg-2);
+	--color-parasol-drawer-well: var(--color-parasol-drawer-well);
+	--color-parasol-view-bg: var(--color-parasol-view-bg);
+	--color-parasol-border-1: var(--color-parasol-border-1);
+	--color-parasol-border-2: var(--color-parasol-border-2);
+	--color-parasol-input-border-hover: var(--color-parasol-input-border-hover);
+	--color-parasol-input-border-focus: var(--color-parasol-input-border-focus);
+	--color-parasol-input-ring: var(--color-parasol-input-ring);
+	--color-parasol-hover: var(--color-parasol-hover);
+	--color-parasol-selection: var(--color-parasol-selection);
+	--color-parasol-menu-bg: var(--color-parasol-menu-bg);
+	--color-parasol-menu-border: var(--color-parasol-menu-border);
+	--color-parasol-menu-raised-bg: var(--color-parasol-menu-raised-bg);
+	--color-parasol-menu-highlight: var(--color-parasol-menu-highlight);
+	--color-parasol-menu-separator: var(--color-parasol-menu-separator);
+	--color-parasol-menu-danger: var(--color-parasol-menu-danger);
+	--color-parasol-dialog-bg: var(--color-parasol-dialog-bg);
+	--color-parasol-dialog-confirm-bg: var(--color-parasol-dialog-confirm-bg);
+	--color-parasol-dialog-border: var(--color-parasol-dialog-border);
+	--color-parasol-dialog-scrim: var(--color-parasol-dialog-scrim);
+	--color-parasol-control-thumb: var(--color-parasol-control-thumb);
+	--color-parasol-control-raised: var(--color-parasol-control-raised);
+	--color-parasol-control-track: var(--color-parasol-control-track);
+	--color-parasol-control-track-hover: var(--color-parasol-control-track-hover);
+	--color-parasol-control-track-edge: var(--color-parasol-control-track-edge);
+	--color-parasol-control-track-foreground: var(--color-parasol-control-track-foreground);
+	--color-parasol-control-placeholder: var(--color-parasol-control-placeholder);
+	--color-parasol-control-value: var(--color-parasol-control-value);
+	--color-parasol-control-raised-foreground: var(--color-parasol-control-raised-foreground);
+	--color-parasol-control-track-hover-foreground: var(--color-parasol-control-track-hover-foreground);
+	--color-parasol-red-1: var(--color-parasol-red-1);
+	--color-parasol-red-2: var(--color-parasol-red-2);
+	--color-parasol-orange-1: var(--color-parasol-orange-1);
+	--color-parasol-brown-1: var(--color-parasol-brown-1);
+	--color-parasol-yellow-1: var(--color-parasol-yellow-1);
+	--color-parasol-green-1: var(--color-parasol-green-1);
+	--color-parasol-blue-1: var(--color-parasol-blue-1);
+	--color-parasol-purple-1: var(--color-parasol-purple-1);
+	--color-parasol-pink-1: var(--color-parasol-pink-1);
+	--color-parasol-orange-2: var(--color-parasol-orange-2);
+	--color-parasol-brown-2: var(--color-parasol-brown-2);
+	--color-parasol-yellow-2: var(--color-parasol-yellow-2);
+	--color-parasol-green-2: var(--color-parasol-green-2);
+	--color-parasol-blue-2: var(--color-parasol-blue-2);
+	--color-parasol-purple-2: var(--color-parasol-purple-2);
+	--color-parasol-pink-2: var(--color-parasol-pink-2);
+	--color-parasol-btn-secondary: var(--color-parasol-btn-secondary);
+	--color-parasol-btn-secondary-hover: var(--color-parasol-btn-secondary-hover);
+	--color-parasol-btn-secondary-pressed: var(--color-parasol-btn-secondary-pressed);
+	--color-parasol-btn-secondary-foreground: var(--color-parasol-btn-secondary-foreground);
+	--color-parasol-btn-secondary-hover-foreground: var(--color-parasol-btn-secondary-hover-foreground);
+	--color-parasol-kbd-foreground: var(--color-parasol-kbd-foreground);
+	--color-parasol-tooltip-bg: var(--color-parasol-tooltip-bg);
+	--color-parasol-btn-danger: var(--color-parasol-btn-danger);
+	--color-parasol-btn-danger-hover: var(--color-parasol-btn-danger-hover);
+	--color-parasol-btn-danger-pressed: var(--color-parasol-btn-danger-pressed);
+	--color-parasol-btn-minimal-hover: var(--color-parasol-btn-minimal-hover);
+	--color-parasol-btn-ghost-hover: var(--color-parasol-btn-ghost-hover);
+	--color-parasol-btn-outline-hover: var(--color-parasol-btn-outline-hover);
+	--color-parasol-accent-primary: var(--color-parasol-accent-primary);
+	--color-parasol-accent-hover: var(--color-parasol-accent-hover);
+	--color-parasol-accent-pressed: var(--color-parasol-accent-pressed);
+	--color-parasol-accent-light: var(--color-parasol-accent-light);
+	--shadow-parasol-sm: var(--shadow-parasol-sm);
+	--shadow-parasol-lg: var(--shadow-parasol-lg);
+	--shadow-parasol-inset-top: var(--shadow-parasol-inset-top);
+	--shadow-parasol-inset-bottom: var(--shadow-parasol-inset-bottom);
+	--color-foreground-strong: var(--foreground-strong);
+	--color-foreground: var(--foreground);
+	--color-muted-foreground: var(--muted-foreground);
+	--color-subtle-foreground: var(--subtle-foreground);
+	--color-disabled-foreground: var(--disabled-foreground);
+	--color-primary-text: var(--primary-text);
+	--color-destructive-text: var(--destructive-text);
+	--color-warning-text: var(--warning-text);
+	--color-success-text: var(--success-text);
+	--color-primary-solid: var(--primary-solid);
+	--color-primary-solid-hover: var(--primary-solid-hover);
+	--color-primary-solid-pressed: var(--primary-solid-pressed);
+	--color-primary-solid-foreground: var(--primary-solid-foreground);
+	--color-destructive: var(--destructive);
+	--color-destructive-hover: var(--destructive-hover);
+	--color-destructive-pressed: var(--destructive-pressed);
+	--color-destructive-foreground: var(--destructive-foreground);
+	--color-ring: var(--ring);
+	--color-control-border: var(--control-border);
+	--text-caption: var(--parasol-type-caption);
+	--text-caption--line-height: var(--parasol-leading-caption);
+	--text-label: var(--parasol-type-label);
+	--text-label--line-height: var(--parasol-leading-label);
+	--text-body: var(--parasol-type-body);
+	--text-body--line-height: var(--parasol-leading-body);
+	--text-title: var(--parasol-type-title);
+	--text-title--line-height: var(--parasol-leading-title);
+	--text-heading: var(--parasol-type-heading);
+	--text-heading--line-height: var(--parasol-leading-heading);
+}

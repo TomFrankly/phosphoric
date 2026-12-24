@@ -1,0 +1,123 @@
+{
+	"$description": "Warm Studio Dark: a Parasol UI original from the look gallery's 10 · Warm studio (design/look-gallery, 2026-11-25). Deep warm near-blacks a few visible steps apart (sidebar and pages #141310, the list #0d0c0b, raised #1f1c18) with warm hairlines instead of gray lines, and cream ink. No color accent: primary buttons, checks and the focus ring are the cream ink, so color comes from the content (covers, tags). Like Yin, but warm and with real surface steps.",
+	"id": "warmStudioDark",
+	"scheme": "dark",
+	"colors": {
+		"background": "#141310",
+		"surface1": "#0d0c0b",
+		"surface2": "#0b0a09",
+		"hover": "#221f1a",
+		"foreground": "#f6f2ec",
+		"accent": "#f6f2ec",
+		"danger": "#f08a7a",
+		"warning": "#e8c37a",
+		"success": "#9fd4a6",
+		"info": "#9cc2e8",
+		"hues": {
+			"red": "#f08a7a",
+			"orange": "#f0a56e",
+			"yellow": "#e8c37a",
+			"green": "#9fd4a6",
+			"cyan": "#8fd0cf",
+			"blue": "#9cc2e8",
+			"purple": "#c3aee8",
+			"pink": "#eba8c6",
+			"brown": "#c9a27e",
+			"gray": "#a69d91"
+		}
+	},
+	"syntax": {
+		"keyword": "gray",
+		"string": "green",
+		"number": "orange",
+		"title": "orange",
+		"attr": "gray",
+		"comment": "gray"
+	},
+	"overrides": {
+		"focus.ring": {
+			"value": "#f6f2ec",
+			"why": "Cream focus ring: Warm Studio has no color accent."
+		},
+		"focus.field-ring": {
+			"value": "rgba(246, 242, 236, 0.14)",
+			"why": "A wash of the ink round a focused field, no hue (as Yin's)."
+		},
+		"text.foreground-strong": {
+			"value": "#f6f2ec",
+			"why": "The cream ink itself for names and titles (the gallery's strong text)."
+		},
+		"text.primary-text": {
+			"value": "#f6f2ec",
+			"why": "Links and primary text are the ink: there is no color accent."
+		},
+		"dialog.bg": {
+			"value": "#181612",
+			"why": "Dialogs sit a step above the page, as on Yin."
+		},
+		"dialog.modal-bg": {
+			"value": "#181612",
+			"why": "As dialog.bg."
+		},
+		"dialog.confirm-bg": {
+			"value": "#181612",
+			"why": "As dialog.bg."
+		},
+		"surface.card-bg": {
+			"value": "#1a1814",
+			"why": "Cards step up from the page; a card below #141310 doesn't read."
+		},
+		"border.1": {
+			"value": "#36312a",
+			"why": "Warm hairlines, not a gray line: one step over the raised fill, enough to draw a code block on its own (1.3:1)."
+		},
+		"border.2": {
+			"value": "#1f1c18",
+			"why": "The quieter hairline at the raised fill (the gallery's hair)."
+		},
+		"fill.primary-solid-hover": {
+			"value": "#e4ddd2",
+			"why": "A cream fill can only darken: hover and pressed step down so the state shows."
+		},
+		"fill.primary-solid-pressed": {
+			"value": "#cfc7ba",
+			"why": "As fill.primary-solid-hover."
+		},
+		"accent.hover": {
+			"value": "#e4ddd2",
+			"why": "As fill.primary-solid-hover."
+		},
+		"accent.pressed": {
+			"value": "#cfc7ba",
+			"why": "As fill.primary-solid-hover."
+		},
+		"text.foreground": {
+			"value": "#ddd6cc",
+			"why": "Warm body text (the gallery's fg); the solver's #cac7c1 is gray."
+		},
+		"text.muted-foreground": {
+			"value": "#b8b0a4",
+			"why": "Warm muted text at the solved gray's lightness."
+		},
+		"text.subtle-foreground": {
+			"value": "#9e968a",
+			"why": "Warm subtle text at the solved gray's lightness."
+		},
+		"button.secondary": {
+			"value": "#2a2620",
+			"why": "Secondary buttons are a warm raised fill (the gallery's full step). Warm, not the generated neutral gray."
+		},
+		"button.secondary-hover": {
+			"value": "#353029",
+			"why": "Warm, not the generated neutral gray."
+		},
+		"button.secondary-pressed": {
+			"value": "#3c372f",
+			"why": "Warm, not the generated neutral gray; a step past the hover, so pressing never steps back toward the page (design rule 117)."
+		},
+		"surface.selection": {
+			"value": "#3e382f",
+			"why": "Selected rows and text in a warm gray. Warm, not the generated neutral gray."
+		}
+	}
+}

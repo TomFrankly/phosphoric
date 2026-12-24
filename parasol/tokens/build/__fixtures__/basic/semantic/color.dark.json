@@ -1,0 +1,22 @@
+{
+	"$type": "color",
+	"text": {
+		"$extensions": { "com.parasolui": { "css": "--" } },
+		"muted-foreground": {
+			"$value": "{gray.300}",
+			"$extensions": { "com.parasolui": { "native": "mutedForeground", "contrast": 7 } }
+		}
+	},
+	"surface": {
+		"$extensions": { "com.parasolui": { "css": "--color-parasol" } },
+		"bg-0": { "$value": "{gray.800}", "$extensions": { "com.parasolui": { "native": "background" } } }
+	},
+	"fill": {
+		"$extensions": { "com.parasolui": { "css": "--" } },
+		"primary-solid": { "$value": "{blue.600}", "$extensions": { "com.parasolui": { "native": "primary" } } }
+	},
+	"edge": {
+		"$extensions": { "com.parasolui": { "css": "--parasol-edge" } },
+		"hair": { "$value": { "colorSpace": "srgb", "components": [1, 1, 1], "alpha": 0.11 } }
+	}
+}

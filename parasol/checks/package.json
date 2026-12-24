@@ -1,0 +1,34 @@
+{
+	"name": "@parasolui/checks",
+	"version": "0.1.1",
+	"description": "parasol-check: the design rules a script can check, run against any repo's source (Svelte, CSS, TS). No install in the repo being checked, no dependencies.",
+	"type": "module",
+	"bin": {
+		"parasol-check": "bin/parasol-check.mjs"
+	},
+	"exports": {
+		".": "./src/run.mjs",
+		"./lints": "./src/lints.mjs",
+		"./examples": "./src/examples.mjs",
+		"./contrast": "./src/contrast.mjs",
+		"./color": "./src/color.mjs",
+		"./pattern": "./src/pattern.mjs",
+		"./bar-sweep": "./src/bar-sweep.mjs",
+		"./pane-lines": "./src/pane-lines.mjs",
+		"./ref-marks": "./src/ref-marks.mjs",
+		"./rules-doc": "./src/rules-doc.mjs"
+	},
+	"sideEffects": false,
+	"license": "MIT",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/TomFrankly/parasolui.git",
+		"directory": "packages/checks"
+	},
+	"homepage": "https://github.com/TomFrankly/parasolui/tree/main/packages/checks#readme",
+	"bugs": "https://github.com/TomFrankly/parasolui/issues",
+	"publishConfig": {
+		"access": "public",
+		"provenance": true
+	}
+}

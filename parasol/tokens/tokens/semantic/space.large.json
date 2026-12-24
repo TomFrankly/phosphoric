@@ -1,0 +1,49 @@
+{
+	"size": {
+		"$type": "dimension",
+		"$description": "Large density (flourish 88): the desktop a step bigger, for anyone who wants larger targets and text. 24 / 32 / 36 / 40px controls and 36px rows; BarButtons keep their labels until the bar's last step. It loads after the desktop files, so only what differs is here.",
+		"control": {
+			"$extensions": {
+				"com.parasolui": {
+					"css": "--parasol-control-h"
+				}
+			},
+			"xs": {
+				"$value": "{space.6}"
+			},
+			"sm": {
+				"$value": "{space.8}"
+			},
+			"md": {
+				"$value": "{space.9}"
+			},
+			"lg": {
+				"$value": "{space.10}"
+			}
+		},
+		"row": {
+			"$value": "{space.9}",
+			"$extensions": {
+				"com.parasolui": {
+					"css": "--parasol-row-h"
+				}
+			}
+		},
+		"section-gap": {
+			"$value": "{space.10}",
+			"$extensions": {
+				"com.parasolui": {
+					"css": "--parasol-section-gap"
+				}
+			}
+		},
+		"page-pad": {
+			"$value": "{space.12}",
+			"$extensions": {
+				"com.parasolui": {
+					"css": "--parasol-page-pad"
+				}
+			}
+		}
+	}
+}

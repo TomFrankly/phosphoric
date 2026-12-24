@@ -1,0 +1,52 @@
+/* The insert line (./insert-line.ts): a line in the drop line's colour with a + on it, on the
+   edge where a new block would go. The line lets the pointer through; only the + takes clicks. */
+.parasol-insert-line {
+	position: absolute;
+	z-index: 3;
+	height: var(--parasol-space-5);
+	margin-top: calc(var(--parasol-space-5) / -2);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	pointer-events: none;
+}
+.parasol-insert-line[hidden] {
+	display: none;
+}
+.parasol-insert-line::before {
+	content: '';
+	position: absolute;
+	inset-inline: 0;
+	top: calc(50% - var(--parasol-space-0-5) / 2);
+	height: var(--parasol-space-0-5);
+	border-radius: var(--parasol-radius-full);
+	background: var(--ring);
+}
+.parasol-insert-button {
+	position: relative;
+	display: grid;
+	place-items: center;
+	width: var(--parasol-space-5);
+	height: var(--parasol-space-5);
+	padding: 0;
+	border: 0;
+	border-radius: var(--parasol-radius-full);
+	background: var(--ring);
+	color: var(--background);
+	cursor: pointer;
+	pointer-events: auto;
+}
+@media (hover: hover) {
+	.parasol-insert-button:hover {
+		background: var(--primary);
+		color: var(--primary-foreground);
+	}
+}
+.parasol-insert-button svg {
+	width: var(--parasol-space-3);
+	height: var(--parasol-space-3);
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 3;
+	stroke-linecap: round;
+}

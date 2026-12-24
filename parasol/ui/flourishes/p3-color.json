@@ -1,0 +1,16 @@
+{
+	"id": "p3-color",
+	"name": "Wide-gamut colour",
+	"number": 16,
+	"kind": "token-preset",
+	"from": "polish-gallery:materials/p3-color",
+	"what": "Highlight colours and the accent defined in Display P3, so on a modern Mac or iPhone screen they glow with saturation sRGB can't reach.",
+	"applies": [
+		"Tag",
+		"HuePicker",
+		"Badge"
+	],
+	"ios": "React Native passes color(display-p3 …) strings through on iOS (RN 0.76+ supports display-p3 in its colour parser with the new architecture); Skia accepts P3 colour…",
+	"default": false,
+	"proposed": true
+}

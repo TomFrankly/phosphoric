@@ -1,0 +1,18 @@
+{
+	"id": "undo-toast",
+	"name": "Undo instead of confirm",
+	"number": 23,
+	"kind": "behaviour",
+	"from": "polish-gallery:feedback/undo-toast",
+	"what": "A delete happens at once and the toast says what went with Undo (⌘Z while it's the newest), instead of asking first (design rule 97). The data views' deletes use it through ViewHost or the app's Toaster.",
+	"applies": [
+		"Toaster",
+		"List",
+		"Table",
+		"Board",
+		"Gallery"
+	],
+	"ios": "Swipe-to-archive on a row (gesture-handler Swipeable) with Reanimated Layout.springify() closing the gap, and a bottom snackbar with Undo.",
+	"default": true,
+	"code": "packages/ui/src/components/toast/toast-store.svelte.ts"
+}

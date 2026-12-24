@@ -1,0 +1,15 @@
+{
+	"id": "text-morph",
+	"name": "Text morph",
+	"number": 10,
+	"kind": "behaviour",
+	"from": "polish-gallery:motion/text-morph",
+	"what": "A label in TextMorph morphs letter by letter when it changes (Save → Saved): letters the old and new words share slide into their new places, the rest fade.",
+	"applies": [
+		"TextMorph",
+		"Button"
+	],
+	"ios": "SwiftUI Text with .contentTransition(.interpolate) via expo-ui gives the native glyph morph; in RN, a per-letter Animated.View list with Reanimated layout transitions…",
+	"default": true,
+	"code": "packages/ui/src/components/text-morph/text-morph.svelte"
+}

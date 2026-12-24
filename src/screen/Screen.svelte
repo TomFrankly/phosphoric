@@ -1,0 +1,372 @@
+<!-- The terminal: a status line, the pages, the page being written, and the function keys. -->
+<script lang="ts">
+	import { onMount, tick } from 'svelte'
+	import type { Node } from 'prosemirror-model'
+	import { PageEditor, type PageEditorHandle } from '@parasolui/editor'
+	import { MarkdownSource } from '@parasolui/editor/source'
+	import { type Monitor, PHOSPHORS } from '../surface'
+	import Commands, { type Ask, type Command } from './Commands.svelte'
+	import { LocalPages, type PageInfo, type PageStore, toDoc, toText } from './pages'
+	import { shrink } from './pictures'
+
+	let { monitor, store = new LocalPages() }: { monitor: Monitor; store?: PageStore } = $props()
+
+	const VIEW = 'phosphoric:view'
+	const SIZES = [18, 20, 22, 24, 28, 32]
+	type View = { page?: string; files: boolean; face: 'vt323' | '3270'; size: number }
+	const view: View = $state({ files: window.innerWidth > 900, face: 'vt323', size: 24, ...remembered() })
+	function remembered(): Partial<View> {
+		try {
+			return JSON.parse(localStorage.getItem(VIEW) ?? '{}')
+		} catch {
+			return {}
+		}
+	}
+	$effect(() => {
+		document.documentElement.dataset.face = view.face
+		document.documentElement.style.setProperty('--text', `${view.size}px`)
+		try {
+			localStorage.setItem(VIEW, JSON.stringify(view))
+		} catch {
+			// The view just isn't remembered.
+		}
+	})
+
+	let pages = $state.raw<PageInfo[]>([])
+	let open = $state.raw<{ page: PageInfo; doc: Node; source: string | null; turn: number } | null>(null)
+	const name = $derived(pages.find((p) => p.id === open?.page.id)?.name ?? '')
+	let status = $state('')
+	let words = $state(0)
+	let ask = $state.raw<Ask | null>(null)
+	let editor: PageEditorHandle | undefined
+	/** The page as last handed back: what the source view and a copy read. */
+	let latest: Node | null = null
+	let turn = 0
+	let scroller = $state<HTMLElement>()
+	let time = $state(clock())
+	function clock() {
+		return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+	}
+
+	async function save(doc: Node | null, id: string) {
+		if (id === open?.page.id) latest = doc
+		try {
+			await store.write(id, doc)
+			status = 'Saved'
+		} catch (e) {
+			console.error('The page couldn’t be saved.', e)
+			status = 'NOT SAVED: storage is full'
+		}
+	}
+	const failed = (e: unknown): void => {
+		console.error(e)
+		status = 'That didn’t work: storage is full'
+	}
+
+	async function show(page: PageInfo, source = false) {
+		editor?.flush()
+		editor = undefined
+		const doc = (await store.read(page.id)) ?? toDoc('')
+		latest = doc
+		status = ''
+		// The word count comes from the page's editor; the source view has none.
+		if (source) words = 0
+		open = { page, doc, source: source ? toText(doc) : null, turn: ++turn }
+		view.page = page.id
+		scroller?.scrollTo(0, 0)
+		pages = await store.list()
+	}
+	async function first() {
+		pages = await store.list()
+		await show(pages.find((p) => p.id === view.page) ?? pages[0] ?? (await store.create('untitled')))
+	}
+	const toggleFiles = (): void => {
+		view.files = !view.files
+	}
+	const toggleSource = (): void => {
+		if (open) void show(open.page, open.source === null)
+	}
+
+	const create = (): void => {
+		ask = { kind: 'line', title: 'New page', value: 'untitled.md', done: (name) => void store.create(name).then((p) => show(p), failed) }
+	}
+	const rename = (): void => {
+		const page = open?.page
+		if (page) ask = { kind: 'line', title: 'Rename page', value: name, done: (to) => void store.rename(page.id, to).then(async () => (pages = await store.list()), failed) }
+	}
+	const remove = (): void => {
+		const page = open?.page
+		if (!page) return
+		const gone = async () => {
+			editor?.flush()
+			await store.remove(page.id)
+			open = null
+			editor = undefined
+			await first()
+		}
+		ask = { kind: 'list', title: `Delete ${name}? This can’t be undone`, commands: [{ label: 'Keep it', run: focus }, { label: 'Delete it', run: () => void gone().catch(failed) }] }
+	}
+	async function copy() {
+		editor?.flush()
+		try {
+			await navigator.clipboard.writeText(toText(latest))
+			status = 'Copied as Markdown'
+		} catch {
+			status = 'The browser didn’t allow the copy'
+		}
+	}
+	let picker: HTMLInputElement
+	async function bring(files: FileList | null) {
+		let last: PageInfo | undefined
+		try {
+			for (const file of files ?? []) last = await store.create(file.name.replace(/\.(markdown|txt)$/i, ''), await file.text())
+		} catch (e) {
+			failed(e)
+		}
+		picker.value = ''
+		if (last) await show(last)
+	}
+
+	const nextPhosphor = (): void => monitor.setPhosphor(PHOSPHORS[(PHOSPHORS.indexOf(monitor.phosphor) + 1) % PHOSPHORS.length])
+	const changeFace = (): void => {
+		view.face = view.face === 'vt323' ? '3270' : 'vt323'
+	}
+	const resize = (by: number): void => {
+		view.size = SIZES[Math.min(SIZES.length - 1, Math.max(0, SIZES.indexOf(view.size) + by))] ?? 24
+	}
+	const commands = (): Command[] => [
+		{ label: 'New page', hint: 'F3', run: create },
+		{ label: open?.source == null ? 'Show Markdown' : 'Show page', hint: 'F4', run: toggleSource },
+		{ label: view.files ? 'Hide pages' : 'Show pages', hint: 'F2', run: toggleFiles },
+		{ label: 'Rename page', run: rename },
+		{ label: 'Copy as Markdown', run: () => void copy() },
+		{ label: 'Open a Markdown file', run: () => picker.click() },
+		{ label: 'Delete page', run: remove },
+		{ label: 'Next phosphor', hint: 'F8', run: nextPhosphor },
+		...PHOSPHORS.map((p) => ({ label: `Phosphor: ${p}`, run: () => monitor.setPhosphor(p) })),
+		{ label: view.face === 'vt323' ? 'Typeface: IBM 3270' : 'Typeface: VT323', run: changeFace },
+		{ label: 'Larger text', run: () => resize(1) },
+		{ label: 'Smaller text', run: () => resize(-1) },
+		{ label: 'Reset the monitor’s knobs', run: () => monitor.reset() },
+		{ label: 'Power off', run: () => monitor.power() },
+		...pages.filter((p) => p.id !== open?.page.id).map((p): Command => ({ label: `Go to ${p.name}`, run: () => void show(p) })),
+	]
+	const palette = (): void => {
+		ask = { kind: 'list', title: 'Commands', commands: commands() }
+	}
+
+	const KEYS: { key: string; label: string; run: () => void }[] = [
+		{ key: 'F1', label: 'Commands', run: palette },
+		{ key: 'F2', label: 'Pages', run: toggleFiles },
+		{ key: 'F3', label: 'New', run: create },
+		{ key: 'F4', label: 'Markdown', run: toggleSource },
+		{ key: 'F8', label: 'Phosphor', run: nextPhosphor },
+	]
+	function key(e: KeyboardEvent) {
+		if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return
+		const found = KEYS.find((k) => k.key === e.key)
+		if (!found) return
+		e.preventDefault()
+		found.run()
+	}
+	function focus() {
+		// One command box can open another, which then has the keys.
+		void tick().then(() => ask || document.querySelector<HTMLElement>('.ProseMirror, .cm-content')?.focus())
+	}
+	const close = () => {
+		ask = null
+		focus()
+	}
+
+	onMount(() => {
+		void first().catch(failed)
+		const timer = setInterval(() => (time = clock()), 5000)
+		return () => clearInterval(timer)
+	})
+</script>
+
+<svelte:window onkeydowncapture={key} />
+
+<div class="screen">
+	<header>
+		<span class="name">{name}</span>
+		<span class="status" role="status">{status}</span>
+		{#if words}<span class="words">{words} {words === 1 ? 'word' : 'words'}</span>{/if}
+		<span>{time}</span>
+	</header>
+	<div class="middle">
+		{#if view.files}
+			<nav aria-label="Pages">
+				{#each pages as page (page.id)}
+					<button type="button" class:at={page.id === open?.page.id} aria-current={page.id === open?.page.id ? 'page' : undefined} onclick={() => void show(page).then(focus)}>{page.name}</button>
+				{/each}
+				<button type="button" class="new" onclick={create}>+ New page</button>
+			</nav>
+		{/if}
+		<main data-scroller bind:this={scroller}>
+			{#if open}
+				{#key open.turn}
+					<div class="page">
+						{#if open.source === null}
+							<PageEditor
+								id={open.page.id}
+								initialDoc={open.doc}
+								label={name}
+								output="node"
+								placeholder="Write, or type / for blocks"
+								onchange={(doc, id) => void save(doc as Node | null, id)}
+								onexit={(doc, id) => void save(doc as Node | null, id)}
+								onready={(e) => {
+									editor = e
+									if (!ask) focus()
+								}}
+								onwords={(count) => (words = count.words)}
+								services={{ uploads: { upload: shrink } }}
+								find
+								footnotes
+								toggleHeadings
+								tableTools
+							/>
+						{:else}
+							<MarkdownSource value={open.source} label="{name}, Markdown" spellcheck={false} onchange={(text) => void save(toDoc(text), open!.page.id)} onready={(e) => e.focus()} />
+						{/if}
+					</div>
+				{/key}
+			{/if}
+		</main>
+	</div>
+	<footer>
+		{#each KEYS as { key, label, run } (key)}
+			<button type="button" onclick={run}><b>{key}</b><span>{label}</span></button>
+		{/each}
+	</footer>
+</div>
+<input class="picker" type="file" accept=".md,.markdown,.txt,text/markdown,text/plain" multiple tabindex="-1" aria-hidden="true" bind:this={picker} onchange={(e) => void bring(e.currentTarget.files)} />
+{#if ask}{#key ask}<Commands {ask} {close} />{/key}{/if}
+
+<style>
+	.screen {
+		height: 100%;
+		display: flex;
+		flex-direction: column;
+		/* Room for the glass's round corners. */
+		padding: 1rem 1.5rem 0.9rem;
+		box-sizing: border-box;
+		line-height: 1.2;
+	}
+	header {
+		display: flex;
+		gap: 1.2rem;
+		padding: 0 0.6rem;
+		color: #000;
+		background: var(--bar);
+		font-weight: 600;
+		white-space: nowrap;
+	}
+	.name {
+		overflow: hidden;
+	}
+	.status {
+		margin-right: auto;
+	}
+	.middle {
+		flex: 1;
+		min-height: 0;
+		display: flex;
+	}
+	nav {
+		width: 11.5rem;
+		flex: none;
+		overflow-y: auto;
+		padding: 0.8rem 0.8rem 0.5rem 0;
+		border-right: 2px solid #4a4a4a;
+	}
+	nav button {
+		display: block;
+		width: 100%;
+		padding: 0.05rem 0.6rem;
+		overflow: hidden;
+		text-align: left;
+		white-space: nowrap;
+		color: #a8a8a8;
+	}
+	nav button:hover {
+		background: #2e2e2e;
+	}
+	nav .at,
+	nav .at:hover {
+		color: #000;
+		background: var(--bar);
+		font-weight: 600;
+	}
+	nav .new {
+		color: #777;
+	}
+	main {
+		flex: 1;
+		min-width: 0;
+		overflow-y: auto;
+		scrollbar-gutter: stable;
+		padding: 1.2rem 0.6rem 0 2.4rem;
+	}
+	.page {
+		max-width: 36rem;
+		margin: 0 auto;
+		padding-bottom: 6rem;
+	}
+	footer {
+		display: flex;
+		gap: 1.1rem;
+		padding-top: 0.45rem;
+		overflow: hidden;
+		white-space: nowrap;
+	}
+	footer button {
+		display: flex;
+		gap: 0.35rem;
+	}
+	footer b {
+		padding: 0 0.3rem;
+		color: #000;
+		background: var(--bar);
+		font-weight: 600;
+	}
+	footer button:hover span {
+		color: #fff;
+		text-decoration: underline;
+	}
+	button {
+		border: 0;
+		background: transparent;
+		color: inherit;
+		font: inherit;
+		cursor: pointer;
+	}
+	.picker {
+		position: fixed;
+		width: 1px;
+		height: 1px;
+		opacity: 0;
+		pointer-events: none;
+	}
+	@media (max-width: 640px) {
+		.screen {
+			padding: 0.8rem 0.7rem 0.7rem;
+		}
+		nav,
+		.words {
+			display: none;
+		}
+		main {
+			padding-left: 1rem;
+		}
+		/* Taps, not keys: the pages are in Commands, and the phosphors are on the case. */
+		footer b,
+		footer button:is(:nth-child(2), :nth-child(5)) {
+			display: none;
+		}
+		footer {
+			justify-content: space-between;
+		}
+	}
+</style>

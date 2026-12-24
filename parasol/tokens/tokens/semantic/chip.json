@@ -1,0 +1,15 @@
+{
+	"$description": "The filter bar's chips (packages/views/styles/panel.css), filled with a tint of the primary color. A theme can replace the ink with its own semantic/chip.<id>.json.",
+	"chip": {
+		"$extensions": {
+			"com.parasolui": {
+				"css": "--parasol-chip"
+			}
+		},
+		"ink": {
+			"$type": "color",
+			"$value": "{text.foreground}",
+			"$description": "What a chip's text leans toward at rest, and is while it's pointed at or open: the theme's text color, as the primary's own color is too close to its tint in most themes."
+		}
+	}
+}

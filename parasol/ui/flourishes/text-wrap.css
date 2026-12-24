@@ -1,0 +1,25 @@
+/* text-wrap-style, not the text-wrap shorthand: the shorthand also sets text-wrap-mode to wrap,
+   which would undo `truncate` and `whitespace-nowrap` (white-space: nowrap) on any heading or
+   paragraph, since this layer comes after Tailwind's utilities. */
+/* Off where <html data-parasol-flourish-off> lists 'text-wrap' (setFlourishFlags). */
+:where(:root:not([data-parasol-flourish-off~='text-wrap'])) {
+	:is(
+		h1,
+		h2,
+		h3,
+		[data-slot='dialog-title'],
+		[role='dialog'] h2,
+		[data-slot='empty-title']
+	) {
+		text-wrap-style: balance;
+	}
+	:is(p, li, figcaption) {
+		text-wrap-style: pretty;
+	}
+	/* Not in the page editor's document, read-only and previews too: WebKit takes about ten times as
+	   long to lay out a paragraph with it, on every keystroke and resize of a long page, and a line
+	   being typed would change its breaks above the caret. */
+	:where(.pm-doc) :is(p, li, figcaption) {
+		text-wrap-style: auto;
+	}
+}

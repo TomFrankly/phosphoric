@@ -1,0 +1,17 @@
+{
+	"id": "text-scale",
+	"name": "Survives 200% text",
+	"number": 45,
+	"kind": "behaviour",
+	"from": "polish-gallery:a11y/text-scale",
+	"what": "At 150% and 200% text (Chrome's font size setting) rows grow instead of clipping. Line heights are rem (the --parasol-leading-* tokens were px, so wrapped lines ran into each other); DetailFields stacks each value under its label where the list is under 24em wide, SettingRow drops its control under the name when the two don't fit, ListRow (outside a ListPane) wraps its title and second line and drops the meta under the title when under 16em, and labels wrap instead of ending in an ellipsis. The ems grow with the text, so a list stacks sooner at larger text. apps/catalog/tests/text-200.spec.ts checks it.",
+	"applies": [
+		"DetailFields",
+		"SettingRow",
+		"ListRow",
+		"Toast"
+	],
+	"ios": "React Native scales Text with Dynamic Type by default; don't set allowFontScaling={false}.",
+	"default": true,
+	"code": "packages/tokens/tokens/semantic/type.json"
+}

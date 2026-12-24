@@ -1,0 +1,50 @@
+/* The fade lengths follow the scroller's own scroll timeline: the top fade grows over the first
+   32px scrolled, the bottom one shrinks over the last 32px. A list that can't scroll has no
+   timeline, so both stay 0px. The kit's scrollbar sits outside the viewport, so it stays solid. */
+@property --parasol-edge-fade-top {
+	syntax: '<length>';
+	inherits: false;
+	initial-value: 0px;
+}
+@property --parasol-edge-fade-bottom {
+	syntax: '<length>';
+	inherits: false;
+	initial-value: 0px;
+}
+@keyframes parasol-edge-fade-top {
+	from {
+		--parasol-edge-fade-top: 0px;
+	}
+	to {
+		--parasol-edge-fade-top: 24px;
+	}
+}
+@keyframes parasol-edge-fade-bottom {
+	from {
+		--parasol-edge-fade-bottom: 24px;
+	}
+	to {
+		--parasol-edge-fade-bottom: 0px;
+	}
+}
+/* Off where <html data-parasol-flourish-off> lists 'edge-fade' (setFlourishFlags). */
+@supports (animation-timeline: scroll()) {
+	:where(:root:not([data-parasol-flourish-off~='edge-fade'])) {
+		[data-slot='scroll-area-viewport'] {
+			mask-image: linear-gradient(
+				to bottom,
+				transparent,
+				CanvasText var(--parasol-edge-fade-top),
+				CanvasText calc(100% - var(--parasol-edge-fade-bottom)),
+				transparent
+			);
+			animation:
+				parasol-edge-fade-top linear both,
+				parasol-edge-fade-bottom linear both;
+			animation-timeline: scroll(self), scroll(self);
+			animation-range:
+				0 32px,
+				calc(100% - 32px) 100%;
+		}
+	}
+}

@@ -1,0 +1,14 @@
+{
+	"id": "button-states",
+	"name": "Button states",
+	"number": 20,
+	"kind": "behaviour",
+	"from": "polish-gallery:feedback/button-states",
+	"what": "Button's `status` prop: the button keeps its width while its label crossfades to a spinner (pending, after 300ms), a drawn check (done, `doneLabel`) or Retry with a small shake (error). Pending blocks clicks and sets aria-busy. Under reduced motion the labels crossfade with no rise, draw or shake.",
+	"code": "packages/ui/src/components/button/button.svelte",
+	"applies": [
+		"Button"
+	],
+	"ios": "Same component in RN: an Animated.View with fixed width, labels crossfaded with Reanimated FadeIn/FadeOut, Haptics.notificationAsync(Success | Error) on the end state…",
+	"default": true
+}

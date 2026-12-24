@@ -1,0 +1,301 @@
+{
+	"space": {
+		"legacy": {
+			"$type": "dimension",
+			"$description": "Older scale from src/styles/variables.css, kept so existing code renders the same. New code uses the space.* tokens.",
+			"xs": {
+				"$value": {
+					"value": 0.146,
+					"unit": "rem"
+				},
+				"$deprecated": "Use the space.* steps.",
+				"$extensions": {
+					"com.parasolui": {
+						"css": "--spacing_xs"
+					}
+				}
+			},
+			"s": {
+				"$value": {
+					"value": 0.236,
+					"unit": "rem"
+				},
+				"$deprecated": "Use the space.* steps.",
+				"$extensions": {
+					"com.parasolui": {
+						"css": "--spacing_s"
+					}
+				}
+			},
+			"m": {
+				"$value": {
+					"value": 0.382,
+					"unit": "rem"
+				},
+				"$deprecated": "Use the space.* steps.",
+				"$extensions": {
+					"com.parasolui": {
+						"css": "--spacing_m"
+					}
+				}
+			},
+			"l": {
+				"$value": {
+					"value": 0.618,
+					"unit": "rem"
+				},
+				"$deprecated": "Use the space.* steps.",
+				"$extensions": {
+					"com.parasolui": {
+						"css": "--spacing_l"
+					}
+				}
+			},
+			"xl": {
+				"$value": {
+					"value": 0.786,
+					"unit": "rem"
+				},
+				"$deprecated": "Use the space.* steps.",
+				"$extensions": {
+					"com.parasolui": {
+						"css": "--spacing_xl"
+					}
+				}
+			},
+			"xxl": {
+				"$value": {
+					"value": 1.68,
+					"unit": "rem"
+				},
+				"$deprecated": "Use the space.* steps.",
+				"$extensions": {
+					"com.parasolui": {
+						"css": "--spacing_xxl"
+					}
+				}
+			},
+			"xxxl": {
+				"$value": {
+					"value": 3.36,
+					"unit": "rem"
+				},
+				"$deprecated": "Use the space.* steps.",
+				"$extensions": {
+					"com.parasolui": {
+						"css": "--spacing_xxxl"
+					}
+				}
+			}
+		}
+	},
+	"size": {
+		"$type": "dimension",
+		"$description": "Sizes that change with density. Density-aware: the popup's compact value here, the desktop one in semantic/space.desktop.json (under .parasol-desktop / [data-parasol-density='desktop'], resolver.json's density modifier).",
+		"scrollbar": {
+			"$description": "Every scrollbar (design rule 13): a thumb a set distance in from the pane's edge, in a gutter that takes the pointer. The gutter is thumb + inset on each side.",
+			"thumb": {
+				"$value": { "value": 8, "unit": "px" },
+				"$description": "The thumb's width (its height, sideways). It widens by 2px under the pointer.",
+				"$extensions": { "com.parasolui": { "css": "--parasol-scrollbar-thumb" } }
+			},
+			"inset": {
+				"$value": { "value": 3, "unit": "px" },
+				"$description": "The gap between the thumb and the scroller's edge, the same in every pane, menu and dialog.",
+				"$extensions": { "com.parasolui": { "css": "--parasol-scrollbar-inset" } }
+			},
+			"gutter": {
+				"$value": { "value": 14, "unit": "px" },
+				"$description": "The scrollbar's whole width: thumb plus inset on each side. Lines other chrome up with a scroller's rows (rule 37).",
+				"$extensions": { "com.parasolui": { "css": "--parasol-scrollbar-gutter" } }
+			}
+		},
+		"footer": {
+			"$value": { "value": 2.125, "unit": "rem" },
+			"$description": "The bar at the foot of a pane, top border included: a table's summary row and a page's status bar, so a list beside a page lines up with it (34px, the compact row's height).",
+			"$extensions": { "com.parasolui": { "css": "--parasol-footer-h" } }
+		},
+		"control": {
+			"$description": "Control heights: buttons, inputs, selects, segmented controls: 20 / 28 / 32 / 36px at the compact and the desktop density alike (one scale since 2026-12-13, so a button and the icon buttons beside it share a height), a step up at large.",
+			"$extensions": {
+				"com.parasolui": {
+					"css": "--parasol-control-h"
+				}
+			},
+			"xs": {
+				"$value": "{space.5}"
+			},
+			"sm": {
+				"$value": "{space.7}",
+				"$description": "Small buttons and icon buttons: the height of --parasol-icon-button-md."
+			},
+			"md": {
+				"$value": "{space.8}",
+				"$description": "The default control."
+			},
+			"lg": {
+				"$value": "{space.9}"
+			}
+		},
+		"dialog": {
+			"$description": "Kit Dialog widths (look=\"surface\", component/modal.json). lg fills the card up to lg / lg-height: the popup's caps are bigger than any card, so there lg fills it; a desktop window caps it.",
+			"$extensions": {
+				"com.parasolui": {
+					"css": "--parasol-dialog"
+				}
+			},
+			"sm": {
+				"$value": {
+					"value": 20,
+					"unit": "rem"
+				},
+				"$description": "Confirms and alerts."
+			},
+			"md": {
+				"$value": {
+					"value": 24,
+					"unit": "rem"
+				},
+				"$description": "Short forms, the default."
+			},
+			"lg": {
+				"$value": {
+					"value": 64,
+					"unit": "rem"
+				}
+			},
+			"lg-height": {
+				"$value": {
+					"value": 64,
+					"unit": "rem"
+				}
+			}
+		},
+		"bar": {
+			"$description": "Bar heights, one unit for every horizontal band of a card: chrome bars (a card's header and footer) and tool bars (the toolbar under a header, a column's tool row, a bottom bar). Neighboring bars share them (design rule 51).",
+			"$extensions": {
+				"com.parasolui": {
+					"css": "--parasol-bar-h"
+				}
+			},
+			"chrome": {
+				"$value": "{space.12}",
+				"$description": "A card's header and footer."
+			},
+			"tool": {
+				"$value": "{space.10}",
+				"$description": "A toolbar under a header, a column's tool row, a bottom bar."
+			},
+			"status": {
+				"$value": "{space.8}",
+				"$description": "A status bar under a view, and any footer that sits beside one (a page's, another pane's), so they line up across panes."
+			}
+		},
+		"icon-button": {
+			"$description": "Icon-only buttons in bars: md in every bar, sm for dense rows (a property row's end, a card's header).",
+			"$extensions": {
+				"com.parasolui": {
+					"css": "--parasol-icon-button"
+				}
+			},
+			"md": {
+				"$value": "{space.7}"
+			},
+			"sm": {
+				"$value": "{space.6}"
+			}
+		},
+		"icon": {
+			"$description": "Icon glyph sizes (design rule 63): sm for an icon in a 24px button, a row, a menu, a tab or a chip; md for an icon in a 28px button and a row's leading object icon. Inline icons in text are 1em (rule 53).",
+			"$extensions": {
+				"com.parasolui": {
+					"css": "--parasol-icon"
+				}
+			},
+			"sm": {
+				"$value": "{space.3-5}"
+			},
+			"md": {
+				"$value": "{space.4}"
+			}
+		},
+		"field-row": {
+			"$value": {
+				"value": 2.75,
+				"unit": "rem"
+			},
+			"$description": "A label / value row in a form (the flow editor's properties): a 28px value cell with 8px above and below. Every row has it, whatever the type; only a value that wraps grows it.",
+			"$extensions": {
+				"com.parasolui": {
+					"css": "--parasol-field-row-h"
+				}
+			}
+		},
+		"row": {
+			"$value": "{space.8}",
+			"$description": "A list, table or nav row.",
+			"$extensions": {
+				"com.parasolui": {
+					"css": "--parasol-row-h"
+				}
+			}
+		},
+		"touch-target": {
+			"$value": {
+				"value": 2.75,
+				"unit": "rem"
+			},
+			"$description": "The least a control is tall (and wide, for an icon button) under a coarse pointer, a finger: Apple's 44pt. Menu and list rows, a sheet's Close, a page's Back. Only under (pointer: coarse), never by the window's width.",
+			"$extensions": {
+				"com.parasolui": {
+					"css": "--parasol-touch-target"
+				}
+			}
+		},
+		"inset": {
+			"$value": "{space.3}",
+			"$description": "Padding inside a panel, card or toolbar.",
+			"$extensions": {
+				"com.parasolui": {
+					"css": "--parasol-inset"
+				}
+			}
+		},
+		"gutter": {
+			"$value": "{space.3}",
+			"$description": "Space between a page's content and the window edge.",
+			"$extensions": {
+				"com.parasolui": {
+					"css": "--parasol-gutter"
+				}
+			}
+		},
+		"gap": {
+			"$value": "{space.2}",
+			"$description": "Space between related items in one group: cards in a grid, rows of fields, buttons in a cluster. Always smaller than --parasol-inset.",
+			"$extensions": {
+				"com.parasolui": {
+					"css": "--parasol-gap"
+				}
+			}
+		},
+		"section-gap": {
+			"$value": "{space.4}",
+			"$description": "Space between sections of a page or panel. At least --parasol-inset, at most --parasol-page-pad.",
+			"$extensions": {
+				"com.parasolui": {
+					"css": "--parasol-section-gap"
+				}
+			}
+		},
+		"page-pad": {
+			"$value": "{space.4}",
+			"$description": "Space between a page's content and the edge of its area. The largest step: never smaller than --parasol-section-gap.",
+			"$extensions": {
+				"com.parasolui": {
+					"css": "--parasol-page-pad"
+				}
+			}
+		}
+	}
+}

@@ -1,0 +1,37 @@
+{
+	"$description": "Aqua Light's shape (docs/pro-themes.md), the day (preset 4) of design/theme-ideas-gallery/aero.html: only the shape layer's tokens. Rounder corners (every kit step +6px, cards 18px), with buttons, chips and switchers as full capsules (shape.pill) and Nunito (metric-matched to Geist, styles/fonts.css). Its gel and bevel are in semantic/tact.aquaLight.json.",
+	"shape": {
+		"round": {
+			"$type": "dimension",
+			"$value": "6px",
+			"$extensions": {
+				"com.parasolui": {
+					"css": "--parasol-shape-round"
+				}
+			}
+		},
+		"pill": {
+			"$type": "number",
+			"$value": 1,
+			"$extensions": {
+				"com.parasolui": {
+					"css": "--parasol-shape-pill"
+				}
+			}
+		}
+	},
+	"font": {
+		"theme": {
+			"$type": "fontFamily",
+			"$value": [
+				"Parasol Nunito",
+				"{font.ui}"
+			],
+			"$extensions": {
+				"com.parasolui": {
+					"css": "--parasol-font-theme"
+				}
+			}
+		}
+	}
+}

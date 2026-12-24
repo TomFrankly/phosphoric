@@ -1,0 +1,16 @@
+{
+	"id": "ai-border",
+	"name": "Working border",
+	"number": 66,
+	"kind": "css",
+	"from": "polish-gallery:ai/ai-border",
+	"what": "While AI fills a property, a soft beam of colour travels around the field's edge, then fades out as the value lands.",
+	"applies": [
+		"Input",
+		"Textarea",
+		"Table"
+	],
+	"ios": "Skia: a RoundedRect stroked with a SweepGradient whose rotation is a Reanimated shared value; or the iOS 18+ Apple Intelligence-style glow via a Skia blur on the same…",
+	"default": false,
+	"proposed": true
+}

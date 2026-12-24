@@ -1,0 +1,14 @@
+{
+	"$description": "High Contrast Light's shape (docs/pro-themes.md): no highlight gradients, so a state is never a soft blend; depth shows as edges (design rule 6).",
+	"shape": {
+		"gloss": {
+			"$type": "number",
+			"$value": 0,
+			"$extensions": {
+				"com.parasolui": {
+					"css": "--parasol-shape-gloss"
+				}
+			}
+		}
+	}
+}

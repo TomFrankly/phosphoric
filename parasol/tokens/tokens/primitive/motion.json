@@ -1,0 +1,14 @@
+{
+	"duration": {
+		"$type": "duration",
+		"$description": "Raw durations. Use the motion.duration steps, not these.",
+		"0": { "$value": { "value": 0, "unit": "ms" } },
+		"100": { "$value": { "value": 100, "unit": "ms" } },
+		"120": { "$value": { "value": 120, "unit": "ms" } },
+		"150": { "$value": { "value": 150, "unit": "ms" } },
+		"200": { "$value": { "value": 200, "unit": "ms" } },
+		"220": { "$value": { "value": 220, "unit": "ms" } },
+		"300": { "$value": { "value": 300, "unit": "ms" } },
+		"320": { "$value": { "value": 320, "unit": "ms" } }
+	}
+}

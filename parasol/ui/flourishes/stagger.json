@@ -1,0 +1,16 @@
+{
+	"id": "stagger",
+	"name": "Capped stagger",
+	"number": 6,
+	"kind": "behaviour",
+	"from": "polish-gallery:motion/stagger",
+	"what": "A list's, board's or gallery's rows come in a few milliseconds apart on its first render, but the whole cascade is capped (150ms) so a long list never takes longer than a short one.",
+	"applies": [
+		"List",
+		"Board",
+		"Gallery"
+	],
+	"ios": "Reanimated entering={FadeInDown.delay(Math.min(i * 30, 150))} on FlatList rows, with itemLayoutAnimation off for long lists.",
+	"default": true,
+	"code": "packages/ui/src/motion/reorder.ts"
+}

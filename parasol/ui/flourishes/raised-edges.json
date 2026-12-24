@@ -1,0 +1,20 @@
+{
+	"id": "raised-edges",
+	"name": "Raised edges",
+	"number": 12,
+	"kind": "behaviour",
+	"from": "polish-gallery:materials/raised-edges",
+	"what": "The edge a raised surface draws, to pick from. <html data-parasol-raised-edge> sets it: Hairline puts a 1px line round dialogs, sheets and the command palette; Lit adds a lit line inside the top edge (menus, popovers and toasts too) and one beside the SettingsDialog's line between its panes; Rim adds a fainter lit line all the way round. <html data-parasol-well-edge> sinks wells (dialog-danger's list, an inset Dialog body) with an inner shadow or an inner glow. Every colour is a theme token. Off by default: with no attribute every surface keeps today's look.",
+	"applies": [
+		"Dialog",
+		"Sheet",
+		"SettingsDialog",
+		"CommandPalette",
+		"DropdownMenu",
+		"Popover",
+		"Toast"
+	],
+	"ios": "The window's own edge: a hairline and, in dark mode, a lit inner line (NSWindow, UISheetPresentationController); wells as a grouped inset background.",
+	"default": false,
+	"code": "packages/ui/styles/raised-edges.css"
+}

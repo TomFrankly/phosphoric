@@ -1,0 +1,14 @@
+{
+	"id": "stream-reveal",
+	"name": "Smooth streaming",
+	"number": 65,
+	"kind": "behaviour",
+	"from": "polish-gallery:ai/stream-reveal",
+	"what": "AI text arrives from the network in uneven bursts; ChatAnswer reveals it at a steady pace instead, never cutting a word or a Markdown mark in half.",
+	"applies": [
+		"ChatAnswer"
+	],
+	"ios": "Same queue in JS; render the settled text as one Text and only the last few words as Animated.Text with Reanimated FadeIn, so long outputs don't create thousands of…",
+	"default": true,
+	"code": "packages/ui/src/chat/stream-reveal.ts"
+}

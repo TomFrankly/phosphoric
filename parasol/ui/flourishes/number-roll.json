@@ -1,0 +1,18 @@
+{
+	"id": "number-roll",
+	"name": "Rolling numbers",
+	"number": 9,
+	"kind": "behaviour",
+	"from": "polish-gallery:motion/number-roll",
+	"what": "When a count changes (a sidebar row's, a group's, the toolbar's filter count), each digit rolls to its new value on its own and a new digit fades in, instead of the number swapping in one frame.",
+	"applies": [
+		"NumberRoll",
+		"SidebarItem",
+		"GroupHeader",
+		"PanelButton",
+		"Toolbar"
+	],
+	"ios": "SwiftUI Text(count, format: .number).contentTransition(.numericText(value:)) through expo-ui is the native look; in Reanimated, the same digit-strip trick with…",
+	"default": true,
+	"code": "packages/ui/src/components/number-roll/number-roll.svelte"
+}

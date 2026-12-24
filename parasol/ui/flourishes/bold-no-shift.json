@@ -1,0 +1,16 @@
+{
+	"id": "bold-no-shift",
+	"name": "Bold without the shift",
+	"number": 59,
+	"kind": "css",
+	"from": "polish-gallery:type/bold-no-shift",
+	"what": "When a tab or chip becomes selected and its label turns semibold, its neighbours don't move, because every label already reserves the width of its bold version.",
+	"applies": [
+		"Tabs",
+		"ToggleGroup",
+		"SegmentedControl"
+	],
+	"ios": "Same issue in RN: give the label a fixed width measured from the bold string (onTextLayout), or render the bold copy invisibly stacked under the regular one.",
+	"default": false,
+	"proposed": true
+}

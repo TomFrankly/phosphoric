@@ -1,0 +1,91 @@
+{
+	"$description": "Warm Studio Light: Warm Studio Dark's light half (2026-11-25). A warm paper page (#fbfaf7) over a sidebar a step darker (#f2efe9), warm hairlines and near-black ink with a brown cast. No color accent: primary buttons, checks and the focus ring are the ink, so color comes from the content.",
+	"id": "warmStudioLight",
+	"scheme": "light",
+	"colors": {
+		"background": "#fbfaf7",
+		"surface1": "#f2efe9",
+		"surface2": "#eeeae3",
+		"hover": "#ebe7e0",
+		"foreground": "#1a1815",
+		"accent": "#1a1815",
+		"danger": "#c4402f",
+		"warning": "#a86b00",
+		"success": "#2f8045",
+		"info": "#2f6aa8",
+		"hues": {
+			"red": "#d9573f",
+			"orange": "#d9772e",
+			"yellow": "#c99a2e",
+			"green": "#3f9a5a",
+			"cyan": "#2e9a9a",
+			"blue": "#3f7fc4",
+			"purple": "#8a62c4",
+			"pink": "#c4568a",
+			"brown": "#9a6a45",
+			"gray": "#8a8277"
+		}
+	},
+	"syntax": {
+		"keyword": "gray",
+		"string": "green",
+		"number": "orange",
+		"title": "orange",
+		"attr": "gray",
+		"comment": "gray"
+	},
+	"overrides": {
+		"focus.ring": {
+			"value": "#1a1815",
+			"why": "Ink focus ring: Warm Studio has no color accent."
+		},
+		"focus.field-ring": {
+			"value": "rgba(26, 24, 21, 0.12)",
+			"why": "A wash of the ink round a focused field, no hue."
+		},
+		"text.primary-text": {
+			"value": "#1a1815",
+			"why": "Links and primary text are the ink: there is no color accent."
+		},
+		"border.1": {
+			"value": "#e3ded5",
+			"why": "Warm hairlines rather than gray lines."
+		},
+		"border.2": {
+			"value": "#ece8e1",
+			"why": "The quieter warm hairline."
+		},
+		"fill.primary-solid-hover": {
+			"value": "#36322c",
+			"why": "An ink fill can only lighten: hover and pressed step up so the state shows."
+		},
+		"fill.primary-solid-pressed": {
+			"value": "#4a453d",
+			"why": "As fill.primary-solid-hover."
+		},
+		"accent.hover": {
+			"value": "#36322c",
+			"why": "As fill.primary-solid-hover."
+		},
+		"accent.pressed": {
+			"value": "#4a453d",
+			"why": "As fill.primary-solid-hover."
+		},
+		"text.foreground-strong": {
+			"value": "#1a1815",
+			"why": "The ink itself for names and titles."
+		},
+		"text.foreground": {
+			"value": "#38332d",
+			"why": "Warm body text at the solved gray's lightness."
+		},
+		"text.muted-foreground": {
+			"value": "#4f4943",
+			"why": "Warm muted text at the solved gray's lightness."
+		},
+		"text.subtle-foreground": {
+			"value": "#686158",
+			"why": "Warm subtle text at the solved gray's lightness."
+		}
+	}
+}

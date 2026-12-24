@@ -1,0 +1,26 @@
+{
+	"$description": "Aqua Light, the day half of the Aqua (Frutiger Aero) Pro theme (design/theme-ideas-gallery/aero.html, preset 4 · Aquarium): a pale water-tinted card, deep navy ink and a teal gel accent. The accent is the gel's darkest stop (#067a70), so white button text keeps 4.5:1 with tactility off; the gloss and bevel come from the kit's tactility slots, never from this theme. Hues are bright Aero candy colors; the generator darkens the ones that miss a floor.",
+	"id": "aquaLight",
+	"scheme": "light",
+	"colors": {
+		"background": "#eefafc",
+		"surface1": "#e6faf7",
+		"surface2": "#d1f5f1",
+		"foreground": "#062b44",
+		"accent": "#067a70",
+		"danger": "#e5484d",
+		"warning": "#f28c28",
+		"success": "#3fbf5f",
+		"info": "#1ea4e6",
+		"hues": {
+			"red": "#e5484d",
+			"orange": "#f28c28",
+			"yellow": "#f5c400",
+			"green": "#3fbf5f",
+			"cyan": "#17c3b2",
+			"blue": "#1ea4e6",
+			"purple": "#8a6cf0",
+			"pink": "#f05fb8"
+		}
+	}
+}

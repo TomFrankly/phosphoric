@@ -1,0 +1,19 @@
+{
+	"id": "text-wrap",
+	"name": "Balanced & pretty wrap",
+	"number": 58,
+	"kind": "css",
+	"from": "polish-gallery:type/text-wrap",
+	"what": "Headings, dialog titles and Empty's title balance their lines; paragraphs, list items and captions avoid a lone last word, except in the page editor's document, where it would slow long pages down in Safari.",
+	"css": "text-wrap.css",
+	"applies": [
+		"h1–h3",
+		"Dialog",
+		"Empty",
+		"p",
+		"li",
+		"figcaption"
+	],
+	"ios": "n/a: iOS wraps text its own way",
+	"default": true
+}

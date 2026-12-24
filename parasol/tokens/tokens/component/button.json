@@ -1,0 +1,80 @@
+{
+	"button": {
+		"$type": "dimension",
+		"$description": "Kit Button ([data-slot][data-parasol-button]).",
+		"height": {
+			"$extensions": {
+				"com.parasolui": {
+					"css": "--parasol-button-h"
+				}
+			},
+			"xs": {
+				"$value": "{space.5}",
+				"$description": "Default size. The kit rule in packages/ui/styles/kit.css scales it: --spacing × (steps + --parasol-control-steps − 8), with --spacing = 0.25rem × --parasol-density.",
+				"$extensions": {
+					"com.parasolui": {
+						"steps": 5,
+						"knobs": [
+							"density",
+							"controlSteps"
+						]
+					}
+				}
+			},
+			"sm": {
+				"$value": "{space.7}",
+				"$description": "Default size. The kit rule in packages/ui/styles/kit.css scales it: --spacing × (steps + --parasol-control-steps − 8), with --spacing = 0.25rem × --parasol-density. The icon-button size: below 100% popup scale it also divides by --parasol-ui-scale so it keeps 28px on screen.",
+				"$extensions": {
+					"com.parasolui": {
+						"steps": 7,
+						"knobs": [
+							"density",
+							"controlSteps"
+						]
+					}
+				}
+			},
+			"md": {
+				"$value": "{space.8}",
+				"$description": "Default size. The kit rule in packages/ui/styles/kit.css scales it: --spacing × (steps + --parasol-control-steps − 8), with --spacing = 0.25rem × --parasol-density.",
+				"$extensions": {
+					"com.parasolui": {
+						"steps": 8,
+						"knobs": [
+							"density",
+							"controlSteps"
+						]
+					}
+				}
+			},
+			"lg": {
+				"$value": "{space.9}",
+				"$description": "Default size. The kit rule in packages/ui/styles/kit.css scales it: --spacing × (steps + --parasol-control-steps − 8), with --spacing = 0.25rem × --parasol-density.",
+				"$extensions": {
+					"com.parasolui": {
+						"steps": 9,
+						"knobs": [
+							"density",
+							"controlSteps"
+						]
+					}
+				}
+			}
+		},
+		"border-width": {
+			"$value": {
+				"value": 1,
+				"unit": "px"
+			},
+			"$description": "The Border width knob (--parasol-border-width).",
+			"$extensions": {
+				"com.parasolui": {
+					"css": "--parasol-button-border-width",
+					"knobs": [
+						"borderWidth"
+					]
+				}
+			}
+		}
+	}
+}

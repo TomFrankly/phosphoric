@@ -1,0 +1,29 @@
+{
+	"$description": "Deep Sea Abyss: a Parasol UI original palette. Card #0a1f2d is the page (bg-0), the gallery's page color #04101a is bg-1. Abyssal navy with a bioluminescent teal accent; light is Shallows, sea-glass white with deep teal. Cool and moody without Synthwave's neon. Glow suits it.",
+	"id": "deepSeaDark",
+	"scheme": "dark",
+	"colors": {
+		"background": "#0a1f2d",
+		"surface1": "#04101a",
+		"foreground": "#d6ebf2",
+		"accent": "#2ec4b6",
+		"danger": "#ff7a7a",
+		"warning": "#f2d16b",
+		"success": "#5fd9a0",
+		"info": "#4fd8e8",
+		"hues": {
+			"red": "#ff7a7a",
+			"orange": "#ffa26b",
+			"yellow": "#f2d16b",
+			"green": "#5fd9a0",
+			"cyan": "#4fd8e8",
+			"blue": "#5aa9f0",
+			"purple": "#a58cf0",
+			"pink": "#f08cc0",
+			"gray": "#8fb4c2"
+		}
+	},
+	"overrides": {
+		"annotator.stage": { "value": "#182c3b", "why": "The seed's hover (#0b202f) is barely off the page (#0a1f2d, 1.01:1), so the annotator's toolbars melted into its stage. The page lifted by OKLCH L +0.055 gives 1.18:1, in line with the other dark themes (Dark 1.21:1, near-black 1.09 to 1.19:1)." }
+	}
+}

@@ -1,0 +1,31 @@
+{
+	"name": "@parasolui/uploads",
+	"version": "0.1.0",
+	"description": "One safe way in for files people drop, paste or pick: an allow-list of kinds, the real type read from the bytes, size and count limits, SVG cleaned with DOMPurify, and photo metadata (location, comments) stripped. No UI. Only SVG cleaning needs a DOM: the browser's, or one passed in (jsdom, linkedom) in Node and workers.",
+	"type": "module",
+	"sideEffects": false,
+	"exports": {
+		".": "./src/index.ts",
+		"./kinds": "./src/kinds.ts",
+		"./take": "./src/take.ts",
+		"./any": "./src/any.ts",
+		"./show": "./src/show.ts",
+		"./sniff": "./src/sniff.ts",
+		"./svg": "./src/svg.ts"
+	},
+	"dependencies": {
+		"dompurify": "3.5.0"
+	},
+	"license": "MIT",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/TomFrankly/parasolui.git",
+		"directory": "packages/uploads"
+	},
+	"homepage": "https://github.com/TomFrankly/parasolui/tree/main/packages/uploads#readme",
+	"bugs": "https://github.com/TomFrankly/parasolui/issues",
+	"publishConfig": {
+		"access": "public",
+		"provenance": true
+	}
+}

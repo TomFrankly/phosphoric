@@ -1,0 +1,25 @@
+{
+	"$description": "Aqua Dark, the night half of the Aqua (Frutiger Aero) Pro theme (design/theme-ideas-gallery/aero.html, preset 11 · Aquarium Night): a deep teal-black card, ice-blue ink and the same teal gel kept bright, like bioluminescence. The gloss and bevel come from the kit's tactility slots, never from this theme.",
+	"id": "aquaDark",
+	"scheme": "dark",
+	"colors": {
+		"background": "#062f38",
+		"surface1": "#05262d",
+		"foreground": "#effaff",
+		"accent": "#17c3b2",
+		"danger": "#ff6b70",
+		"warning": "#ffb347",
+		"success": "#5ee08a",
+		"info": "#5cc6f0",
+		"hues": {
+			"red": "#ff6b70",
+			"orange": "#ffb347",
+			"yellow": "#ffe066",
+			"green": "#5ee08a",
+			"cyan": "#4fd8c8",
+			"blue": "#5cc6f0",
+			"purple": "#b39dff",
+			"pink": "#ff8ad8"
+		}
+	}
+}

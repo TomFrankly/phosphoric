@@ -1,0 +1,39 @@
+{
+	"name": "@parasolui/tokens",
+	"version": "0.1.0",
+	"description": "Design tokens (DTCG JSON), every theme, and the generator that turns them into CSS, TS and a React Native theme.",
+	"type": "module",
+	"exports": {
+		".": "./generated/index.ts",
+		"./native": "./generated/native.ts",
+		"./themes": "./generated/themes.ts",
+		"./checks": "./build/theme/checks.ts",
+		"./color": "./build/theme/color.ts",
+		"./css": "./generated/tokens.css",
+		"./base.css": "./generated/base.css",
+		"./themes/*.css": "./generated/themes/*.css",
+		"./theme-sheets": "./generated/theme-sheets.ts",
+		"./theme-boot.json": "./generated/theme-boot.json",
+		"./shadcn": "./generated/shadcn.css",
+		"./effects": "./generated/effects.ts",
+		"./effects.css": "./generated/effects.css",
+		"./hues": "./generated/hues.ts",
+		"./hues.css": "./generated/hues.css",
+		"./viewport": "./generated/viewport.ts"
+	},
+	"sideEffects": [
+		"*.css"
+	],
+	"license": "MIT",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/TomFrankly/parasolui.git",
+		"directory": "packages/tokens"
+	},
+	"homepage": "https://github.com/TomFrankly/parasolui/tree/main/packages/tokens#readme",
+	"bugs": "https://github.com/TomFrankly/parasolui/issues",
+	"publishConfig": {
+		"access": "public",
+		"provenance": true
+	}
+}

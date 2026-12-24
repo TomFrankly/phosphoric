@@ -1,0 +1,13 @@
+{
+	"$type": "dimension",
+	"a": { "$value": "{b}" },
+	"b": { "$value": "{c}" },
+	"c": { "$value": "{d}" },
+	"d": { "$value": { "value": 4, "unit": "px" } },
+	"pad": {
+		"$type": "shadow",
+		"$value": { "color": "{ink}", "offsetX": "{a}", "offsetY": "{d}", "blur": "{c}", "spread": { "value": 0, "unit": "px" } }
+	},
+	"ink": { "$type": "color", "$value": "#000000" },
+	"typed-alias": { "$value": "{ink}" }
+}

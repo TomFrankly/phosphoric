@@ -1,0 +1,27 @@
+{
+	"$description": "Everforest Dark, medium contrast, from sainnhe's Everforest (MIT, github.com/sainnhe/everforest, palette.md): bg0 page, bg1 hover, fg ink, its eight accents as hues. Faithful contrast: body text is Everforest's own fg (7.4:1 on the page), so the medium page fits (the standard ladder needed the hard palette's darker bg0). Pink and brown aren't in the palette; the generator fills them.",
+	"id": "everforestDark",
+	"scheme": "dark",
+	"contrast": "faithful",
+	"colors": {
+		"background": "#2d353b",
+		"hover": "#343f44",
+		"foreground": "#d3c6aa",
+		"accent": "#a7c080",
+		"danger": "#e67e80",
+		"warning": "#dbbc7f",
+		"success": "#a7c080",
+		"info": "#7fbbb3",
+		"hues": {
+			"red": "#e67e80",
+			"orange": "#e69875",
+			"yellow": "#dbbc7f",
+			"green": "#a7c080",
+			"cyan": "#83c092",
+			"blue": "#7fbbb3",
+			"purple": "#d699b6",
+			"gray": "#859289"
+		}
+	},
+	"syntax": { "keyword": "red", "string": "green", "number": "purple", "title": "orange", "attr": "blue", "comment": "gray" }
+}

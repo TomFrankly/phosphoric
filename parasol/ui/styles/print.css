@@ -1,0 +1,99 @@
+/*
+ * Printing (flourish 107): a page prints the way a document would.
+ *
+ * - The light theme: paper is white, so a dark theme's colours would print as a block of ink.
+ *   The tokens live on the theme's root classes, which CSS can't take away, so ThemeState shows
+ *   light from `beforeprint` to `afterprint` (theme.svelte.ts); here the browser's own parts
+ *   (form controls, scrollbars) follow with `color-scheme`.
+ * - Table headers repeat at the top of every page, and a row, a list item or a picture is never
+ *   cut in two across a page break.
+ * - A link to another page prints its address after its text, since paper can't be clicked. Links
+ *   inside the app (`#…`, a path), links around a picture, and a link marked
+ *   `data-print-url="false"` (its text is already the address) print as they are.
+ * - Print / Save as PDF (`printPage` in src/print.ts): while it prints, the root has
+ *   `parasol-print-page` and the document's box `data-print-host`. Everything else is hidden (the
+ *   sidebar, the bars, other panes), and the boxes around the document stop scrolling and grow to
+ *   its length, so it flows onto as many sheets as it needs. Links in it are underlined, so they
+ *   read as links on paper without colour. `data-print="hide"` keeps a part of a page off paper.
+ */
+@media print {
+	:root {
+		color-scheme: light;
+	}
+	thead {
+		display: table-header-group;
+	}
+	tfoot {
+		display: table-footer-group;
+	}
+	tr,
+	[role='row'],
+	li,
+	figure,
+	img,
+	pre,
+	blockquote {
+		break-inside: avoid;
+	}
+	h1,
+	h2,
+	h3,
+	h4 {
+		break-after: avoid;
+	}
+	a[href^='http']:not(:has(img, svg, picture)):not([data-print-url='false'])::after {
+		content: ' (' attr(href) ')';
+		font-size: 0.85em;
+		overflow-wrap: anywhere;
+	}
+	[data-print='hide'] {
+		display: none !important;
+	}
+
+	/* printPage: the document alone. */
+	html.parasol-print-page body *:not([data-print-host], [data-print-host] *, :has([data-print-host])) {
+		display: none !important;
+	}
+	html.parasol-print-page,
+	html.parasol-print-page body,
+	html.parasol-print-page :has([data-print-host]) {
+		display: block !important;
+		position: static !important;
+		inset: auto !important;
+		width: auto !important;
+		max-width: none !important;
+		transform: none !important;
+		contain: none !important;
+	}
+	html.parasol-print-page,
+	html.parasol-print-page body,
+	html.parasol-print-page :has([data-print-host]) {
+		height: auto !important;
+		min-height: 0 !important;
+		max-height: none !important;
+		overflow: visible !important;
+		background: none !important;
+		margin: 0 !important;
+		padding: 0 !important;
+		border: 0 !important;
+		box-shadow: none !important;
+	}
+	html.parasol-print-page [data-print-host] {
+		height: auto !important;
+		max-height: none !important;
+		overflow: visible !important;
+	}
+	html.parasol-print-page [data-print-host] a[href] {
+		text-decoration-line: underline;
+	}
+	/* printPage's footer: `display: none` inline on screen, shown on paper. */
+	.parasol-print-footer {
+		display: block !important;
+		margin-top: 2em;
+		padding-top: 0.5em;
+		border-top: 1px solid var(--border);
+		color: var(--muted-foreground);
+		font-size: 0.8em;
+		break-inside: avoid;
+	}
+}

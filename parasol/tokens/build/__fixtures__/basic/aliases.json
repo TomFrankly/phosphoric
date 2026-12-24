@@ -1,0 +1,7 @@
+{
+	"$description": "Older names that keep working, mapped to tokens.",
+	"--color-parasol-text-2": "text.muted-foreground",
+	"--primary": "{fill.primary-solid}",
+	"--color-mode-text-2": { "token": "text.muted-foreground", "scope": "mode" },
+	"--color-mode-bg-0": { "token": "surface.bg-0", "scope": "mode" }
+}

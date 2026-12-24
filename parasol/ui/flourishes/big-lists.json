@@ -1,0 +1,17 @@
+{
+	"id": "big-lists",
+	"name": "Big lists",
+	"number": 101,
+	"kind": "behaviour",
+	"from": "polish-gallery:data/big-lists",
+	"what": "A list of thousands stays quick and readable: only the rows near the screen are drawn, group headings stay at the top while their rows scroll under them, and while it scrolls a popout beside the scrollbar's thumb says where you are (\"1,240 of 5,000\", under the group's name), as Google Sheets does while you drag its scrollbar. The popout fades a moment after the scrolling stops.",
+	"code": "packages/views/src/parts/ScrollPopout.svelte",
+	"applies": [
+		"Table",
+		"List",
+		"Gallery",
+		"ScrollPopout"
+	],
+	"ios": "FlashList (or SectionList) for the windowing; a fast-scroll indicator beside the scroll bar like Photos' date scrubber, shown while scrolling.",
+	"default": true
+}

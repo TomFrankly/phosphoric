@@ -1,0 +1,90 @@
+{
+	"font": {
+		"family": {
+			"$type": "fontFamily",
+			"$extensions": {
+				"com.parasolui": {
+					"css": "--parasol-font-family"
+				}
+			},
+			"geist": {
+				"$value": [
+					"Geist",
+					"sans-serif"
+				]
+			},
+			"space-mono": {
+				"$value": [
+					"Space Mono",
+					"monospace"
+				]
+			}
+		},
+		"size": {
+			"$type": "dimension",
+			"$description": "Type sizes in px steps (size.14 = 0.875rem).",
+			"$extensions": {
+				"com.parasolui": {
+					"css": "--parasol-font-size"
+				}
+			},
+			"12": {
+				"$value": {
+					"value": 0.75,
+					"unit": "rem"
+				}
+			},
+			"13": {
+				"$value": {
+					"value": 0.8125,
+					"unit": "rem"
+				}
+			},
+			"14": {
+				"$value": {
+					"value": 0.875,
+					"unit": "rem"
+				}
+			},
+			"16": {
+				"$value": {
+					"value": 1,
+					"unit": "rem"
+				}
+			},
+			"18": {
+				"$value": {
+					"value": 1.125,
+					"unit": "rem"
+				}
+			},
+			"20": {
+				"$value": {
+					"value": 1.25,
+					"unit": "rem"
+				}
+			}
+		},
+		"weight": {
+			"$type": "fontWeight",
+			"$description": "Font weights by the names Figma and macOS give them: Regular (body), Medium (labels, buttons, titles), Semi Bold (section headers, numbers that lead a tile), Bold. Write font-weight: var(--parasol-font-weight-semibold), never a bare 600.",
+			"$extensions": {
+				"com.parasolui": {
+					"css": "--parasol-font-weight"
+				}
+			},
+			"regular": {
+				"$value": 400
+			},
+			"medium": {
+				"$value": 500
+			},
+			"semibold": {
+				"$value": 600
+			},
+			"bold": {
+				"$value": 700
+			}
+		}
+	}
+}

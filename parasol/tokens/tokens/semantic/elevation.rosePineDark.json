@@ -1,0 +1,306 @@
+{
+	"$description": "Generated from tokens/themes/rosePineDark.json by the theme generator (packages/tokens/build/theme). Edit the seed, not this file: npm run tokens rewrites it. Elevation.",
+	"elevation": {
+		"edge": {
+			"$type": "color",
+			"hair": {
+				"$value": {
+					"colorSpace": "srgb",
+					"components": [
+						0.8784,
+						0.8706,
+						0.9569
+					],
+					"alpha": 0.11
+				},
+				"$description": "The hairline ring or border of a lifted surface.",
+				"$extensions": {
+					"com.parasolui": {
+						"css": "--parasol-edge-hair",
+						"native": "border"
+					}
+				}
+			},
+			"hi": {
+				"$value": {
+					"colorSpace": "srgb",
+					"components": [
+						0.8784,
+						0.8706,
+						0.9569
+					],
+					"alpha": 0.11
+				},
+				"$description": "The 1px highlight along the top edge.",
+				"$extensions": {
+					"com.parasolui": {
+						"css": "--parasol-edge-hi"
+					}
+				}
+			},
+			"shade": {
+				"$value": {
+					"colorSpace": "srgb",
+					"components": [
+						0,
+						0,
+						0
+					],
+					"alpha": 0.35
+				},
+				"$description": "The soft shade an edge casts over what passes under it: a table's frozen columns over the scrolled values.",
+				"$extensions": {
+					"com.parasolui": {
+						"css": "--parasol-edge-shade"
+					}
+				}
+			}
+		},
+		"alpha": {
+			"$type": "number",
+			"$description": "The shadow layers' alphas, separate so the UI Lab's Shadow knob (--parasol-shadow-strength) can scale them.",
+			"$extensions": {
+				"com.parasolui": {
+					"knobs": [
+						"shadowStrength"
+					]
+				}
+			},
+			"card": {
+				"a1": {
+					"$value": "{shadow.alpha.40}",
+					"$extensions": {
+						"com.parasolui": {
+							"css": "--parasol-card-a1"
+						}
+					}
+				},
+				"a2": {
+					"$value": "{shadow.alpha.35}",
+					"$extensions": {
+						"com.parasolui": {
+							"css": "--parasol-card-a2"
+						}
+					}
+				},
+				"a3": {
+					"$value": "{shadow.alpha.40}",
+					"$extensions": {
+						"com.parasolui": {
+							"css": "--parasol-card-a3"
+						}
+					}
+				},
+				"a4": {
+					"$value": "{shadow.alpha.65}",
+					"$extensions": {
+						"com.parasolui": {
+							"css": "--parasol-card-a4"
+						}
+					}
+				}
+			},
+			"popover": {
+				"a1": {
+					"$value": "{shadow.alpha.35}",
+					"$extensions": {
+						"com.parasolui": {
+							"css": "--parasol-popover-a1"
+						}
+					}
+				},
+				"a2": {
+					"$value": "{shadow.alpha.30}",
+					"$extensions": {
+						"com.parasolui": {
+							"css": "--parasol-popover-a2"
+						}
+					}
+				},
+				"a3": {
+					"$value": "{shadow.alpha.35}",
+					"$extensions": {
+						"com.parasolui": {
+							"css": "--parasol-popover-a3"
+						}
+					}
+				},
+				"a4": {
+					"$value": "{shadow.alpha.50}",
+					"$extensions": {
+						"com.parasolui": {
+							"css": "--parasol-popover-a4"
+						}
+					}
+				}
+			}
+		},
+		"fab": {
+			"$value": [
+				{
+					"color": {
+						"colorSpace": "srgb",
+						"components": [
+							0,
+							0,
+							0
+						],
+						"alpha": 0.4
+					},
+					"offsetX": {
+						"value": 0,
+						"unit": "px"
+					},
+					"offsetY": {
+						"value": 1,
+						"unit": "px"
+					},
+					"blur": {
+						"value": 1,
+						"unit": "px"
+					},
+					"spread": {
+						"value": 0,
+						"unit": "px"
+					}
+				},
+				{
+					"color": {
+						"colorSpace": "srgb",
+						"components": [
+							0,
+							0,
+							0
+						],
+						"alpha": 0.35
+					},
+					"offsetX": {
+						"value": 0,
+						"unit": "px"
+					},
+					"offsetY": {
+						"value": 2,
+						"unit": "px"
+					},
+					"blur": {
+						"value": 4,
+						"unit": "px"
+					},
+					"spread": {
+						"value": 0,
+						"unit": "px"
+					}
+				},
+				{
+					"color": {
+						"colorSpace": "srgb",
+						"components": [
+							0,
+							0,
+							0
+						],
+						"alpha": 0.5
+					},
+					"offsetX": {
+						"value": 0,
+						"unit": "px"
+					},
+					"offsetY": {
+						"value": 4,
+						"unit": "px"
+					},
+					"blur": {
+						"value": 8,
+						"unit": "px"
+					},
+					"spread": {
+						"value": -2,
+						"unit": "px"
+					}
+				}
+			],
+			"$type": "shadow",
+			"$description": "The minimized button: the card's layers at its size.",
+			"$extensions": {
+				"com.parasolui": {
+					"css": "--parasol-elevation-fab"
+				}
+			}
+		}
+	},
+	"shadow": {
+		"$type": "shadow",
+		"inset-top": {
+			"$value": {
+				"color": {
+					"colorSpace": "srgb",
+					"components": [
+						0,
+						0,
+						0
+					],
+					"alpha": 0.12
+				},
+				"offsetX": {
+					"value": 0,
+					"unit": "px"
+				},
+				"offsetY": {
+					"value": 4,
+					"unit": "px"
+				},
+				"blur": {
+					"value": 8,
+					"unit": "px"
+				},
+				"spread": {
+					"value": 0,
+					"unit": "px"
+				},
+				"inset": true
+			},
+			"$description": "Older name: --color-mode-inset-shadow-top.",
+			"$extensions": {
+				"com.parasolui": {
+					"css": "--shadow-parasol-inset-top"
+				}
+			}
+		},
+		"inset-bottom": {
+			"$value": {
+				"color": {
+					"colorSpace": "srgb",
+					"components": [
+						0,
+						0,
+						0
+					],
+					"alpha": 0.12
+				},
+				"offsetX": {
+					"value": 0,
+					"unit": "px"
+				},
+				"offsetY": {
+					"value": -4,
+					"unit": "px"
+				},
+				"blur": {
+					"value": 8,
+					"unit": "px"
+				},
+				"spread": {
+					"value": 0,
+					"unit": "px"
+				},
+				"inset": true
+			},
+			"$description": "Older name: --color-mode-inset-shadow-bottom.",
+			"$extensions": {
+				"com.parasolui": {
+					"css": "--shadow-parasol-inset-bottom"
+				}
+			}
+		}
+	}
+}

@@ -1,0 +1,69 @@
+{
+	"name": "@parasolui/editor",
+	"version": "0.1.0",
+	"description": "A page of rich text on ProseMirror: blocks, flat lists, media, a format bar and a slash menu. Its own package so the kit doesn't carry ProseMirror.",
+	"type": "module",
+	"sideEffects": [
+		"*.css",
+		"./src/extensions/media/paths.ts",
+		"./src/extensions/media/upload.ts"
+	],
+	"exports": {
+		".": "./src/index.ts",
+		"./page-editor": "./src/ui/PageEditor.svelte",
+		"./page-preview": "./src/ui/PagePreview.svelte",
+		"./styles/editor.css": "./styles/editor.css",
+		"./schema": "./src/compat/schema.ts",
+		"./markdown-paste": "./src/compat/markdown-paste.ts",
+		"./markdown": "./src/markdown/index.ts",
+		"./import": "./src/import/index.ts",
+		"./media": "./src/compat/media.ts",
+		"./merge": "./src/core/merge.ts",
+		"./mention-core": "./src/extensions/mention/core.ts",
+		"./keyboard": "./src/ui/keyboard.ts",
+		"./preview": "./src/ui/preview.ts",
+		"./preview-json": "./src/ui/preview-json.ts",
+		"./title-flow": "./src/ui/title-flow.ts",
+		"./bench": "./src/bench/index.ts",
+		"./source": "./src/source/index.ts"
+	},
+	"dependencies": {
+		"@codemirror/commands": "6.11.2",
+		"@codemirror/lang-markdown": "6.5.3",
+		"@codemirror/language": "6.13.1",
+		"@codemirror/search": "6.7.3",
+		"@codemirror/state": "6.7.6",
+		"@codemirror/view": "6.44.2",
+		"@lezer/highlight": "1.2.5",
+		"@parasolui/uploads": "*",
+		"chrono-node": "2.10.2",
+		"prosemirror-commands": "1.7.2",
+		"prosemirror-dropcursor": "1.8.4",
+		"prosemirror-gapcursor": "1.4.1",
+		"prosemirror-history": "1.5.1",
+		"prosemirror-inputrules": "1.5.1",
+		"prosemirror-keymap": "1.2.3",
+		"prosemirror-model": "1.25.13",
+		"prosemirror-state": "1.4.4",
+		"prosemirror-tables": "1.8.5",
+		"prosemirror-transform": "1.12.5",
+		"prosemirror-view": "1.42.9"
+	},
+	"peerDependencies": {
+		"@parasolui/tree": "*",
+		"@parasolui/ui": "*",
+		"svelte": "^5.33.0"
+	},
+	"license": "MIT",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/TomFrankly/parasolui.git",
+		"directory": "packages/editor"
+	},
+	"homepage": "https://github.com/TomFrankly/parasolui/tree/main/packages/editor#readme",
+	"bugs": "https://github.com/TomFrankly/parasolui/issues",
+	"publishConfig": {
+		"access": "public",
+		"provenance": true
+	}
+}

@@ -1,0 +1,6 @@
+/* A bubble draws its fill and edge from these two (Chat's question, ChatPanel.svelte); the theme's
+   own fill and no edge are the fallbacks. On: no fill, a 1px line in the border colour. */
+:root[data-parasol-fx-line-bubbles] {
+	--parasol-fx-bubble-bg: transparent;
+	--parasol-fx-bubble-edge: var(--control-border);
+}

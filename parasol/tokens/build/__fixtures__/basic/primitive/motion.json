@@ -1,0 +1,10 @@
+{
+	"duration": {
+		"$type": "duration",
+		"0": { "$value": { "value": 0, "unit": "ms" } },
+		"120": { "$value": { "value": 120, "unit": "ms" } },
+		"150": { "$value": { "value": 150, "unit": "ms" } },
+		"200": { "$value": { "value": 0.2, "unit": "s" } },
+		"300": { "$value": { "value": 300, "unit": "ms" } }
+	}
+}

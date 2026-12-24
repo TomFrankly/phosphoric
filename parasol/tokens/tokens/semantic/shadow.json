@@ -1,0 +1,883 @@
+{
+	"shadow": {
+		"$type": "shadow",
+		"sm": {
+			"$value": {
+				"color": {
+					"colorSpace": "srgb",
+					"components": [
+						0,
+						0,
+						0
+					],
+					"alpha": 0.1
+				},
+				"offsetX": {
+					"value": 0,
+					"unit": "px"
+				},
+				"offsetY": {
+					"value": 0.1875,
+					"unit": "rem"
+				},
+				"blur": {
+					"value": 2,
+					"unit": "rem"
+				},
+				"spread": {
+					"value": 0,
+					"unit": "px"
+				}
+			},
+			"$description": "shadow-parasol-sm. Older name: --color-mode-small-shadow.",
+			"$extensions": {
+				"com.parasolui": {
+					"css": "--shadow-parasol-sm"
+				}
+			}
+		},
+		"lg": {
+			"$value": {
+				"color": {
+					"colorSpace": "srgb",
+					"components": [
+						0,
+						0,
+						0
+					],
+					"alpha": 0.2
+				},
+				"offsetX": {
+					"value": 0,
+					"unit": "px"
+				},
+				"offsetY": {
+					"value": 0.1875,
+					"unit": "rem"
+				},
+				"blur": {
+					"value": 3,
+					"unit": "rem"
+				},
+				"spread": {
+					"value": 0,
+					"unit": "px"
+				}
+			},
+			"$description": "shadow-parasol-lg. Older name: --color-mode-large-shadow.",
+			"$extensions": {
+				"com.parasolui": {
+					"css": "--shadow-parasol-lg"
+				}
+			}
+		},
+		"legacy": {
+			"$description": "Older scale from src/styles/variables.css, kept so existing code renders the same. New code uses the elevation.* tokens.",
+			"1": {
+				"$value": {
+					"color": "#000000",
+					"offsetX": {
+						"value": 0,
+						"unit": "px"
+					},
+					"offsetY": {
+						"value": 0,
+						"unit": "px"
+					},
+					"blur": {
+						"value": 1,
+						"unit": "px"
+					},
+					"spread": {
+						"value": 0,
+						"unit": "px"
+					}
+				},
+				"$deprecated": "Use elevation.*.",
+				"$extensions": {
+					"com.parasolui": {
+						"css": "--shadow_1"
+					}
+				}
+			},
+			"2": {
+				"$value": [
+					{
+						"color": {
+							"colorSpace": "srgb",
+							"components": [
+								0.1059,
+								0.1059,
+								0.1059
+							],
+							"alpha": 0.2
+						},
+						"offsetX": {
+							"value": 0,
+							"unit": "px"
+						},
+						"offsetY": {
+							"value": 0.25,
+							"unit": "rem"
+						},
+						"blur": {
+							"value": 6,
+							"unit": "px"
+						},
+						"spread": {
+							"value": 0,
+							"unit": "px"
+						}
+					},
+					{
+						"color": {
+							"colorSpace": "srgb",
+							"components": [
+								0.1059,
+								0.1059,
+								0.1059
+							],
+							"alpha": 0.1
+						},
+						"offsetX": {
+							"value": 0,
+							"unit": "px"
+						},
+						"offsetY": {
+							"value": 2,
+							"unit": "px"
+						},
+						"blur": {
+							"value": 0.25,
+							"unit": "rem"
+						},
+						"spread": {
+							"value": 0,
+							"unit": "px"
+						}
+					},
+					{
+						"color": "#202020",
+						"offsetX": {
+							"value": 0,
+							"unit": "px"
+						},
+						"offsetY": {
+							"value": 0,
+							"unit": "px"
+						},
+						"blur": {
+							"value": 1,
+							"unit": "px"
+						},
+						"spread": {
+							"value": 0,
+							"unit": "px"
+						}
+					}
+				],
+				"$deprecated": "Use elevation.*.",
+				"$extensions": {
+					"com.parasolui": {
+						"css": "--shadow_2"
+					}
+				}
+			},
+			"3": {
+				"$value": [
+					{
+						"color": {
+							"colorSpace": "srgb",
+							"components": [
+								0.1059,
+								0.1059,
+								0.1059
+							],
+							"alpha": 0.2
+						},
+						"offsetX": {
+							"value": 0,
+							"unit": "px"
+						},
+						"offsetY": {
+							"value": 11,
+							"unit": "px"
+						},
+						"blur": {
+							"value": 15,
+							"unit": "px"
+						},
+						"spread": {
+							"value": -3,
+							"unit": "px"
+						}
+					},
+					{
+						"color": {
+							"colorSpace": "srgb",
+							"components": [
+								0.1059,
+								0.1059,
+								0.1059
+							],
+							"alpha": 0.2
+						},
+						"offsetX": {
+							"value": 0,
+							"unit": "px"
+						},
+						"offsetY": {
+							"value": 2,
+							"unit": "px"
+						},
+						"blur": {
+							"value": 6,
+							"unit": "px"
+						},
+						"spread": {
+							"value": 0,
+							"unit": "px"
+						}
+					},
+					{
+						"color": "#202020",
+						"offsetX": {
+							"value": 0,
+							"unit": "px"
+						},
+						"offsetY": {
+							"value": 0,
+							"unit": "px"
+						},
+						"blur": {
+							"value": 1,
+							"unit": "px"
+						},
+						"spread": {
+							"value": 0,
+							"unit": "px"
+						}
+					}
+				],
+				"$deprecated": "Use elevation.*.",
+				"$extensions": {
+					"com.parasolui": {
+						"css": "--shadow_3"
+					}
+				}
+			},
+			"4": {
+				"$value": [
+					{
+						"color": {
+							"colorSpace": "srgb",
+							"components": [
+								0.1059,
+								0.1059,
+								0.1059
+							],
+							"alpha": 0.2
+						},
+						"offsetX": {
+							"value": 0,
+							"unit": "px"
+						},
+						"offsetY": {
+							"value": 20,
+							"unit": "px"
+						},
+						"blur": {
+							"value": 25,
+							"unit": "px"
+						},
+						"spread": {
+							"value": 0,
+							"unit": "px"
+						}
+					},
+					{
+						"color": {
+							"colorSpace": "srgb",
+							"components": [
+								0.1059,
+								0.1059,
+								0.1059
+							],
+							"alpha": 0.2
+						},
+						"offsetX": {
+							"value": 0,
+							"unit": "px"
+						},
+						"offsetY": {
+							"value": 5,
+							"unit": "px"
+						},
+						"blur": {
+							"value": 11,
+							"unit": "px"
+						},
+						"spread": {
+							"value": 0,
+							"unit": "px"
+						}
+					},
+					{
+						"color": "#202020",
+						"offsetX": {
+							"value": 0,
+							"unit": "px"
+						},
+						"offsetY": {
+							"value": 0,
+							"unit": "px"
+						},
+						"blur": {
+							"value": 1,
+							"unit": "px"
+						},
+						"spread": {
+							"value": 0,
+							"unit": "px"
+						}
+					}
+				],
+				"$deprecated": "Use elevation.*.",
+				"$extensions": {
+					"com.parasolui": {
+						"css": "--shadow_4"
+					}
+				}
+			},
+			"5": {
+				"$value": [
+					{
+						"color": {
+							"colorSpace": "srgb",
+							"components": [
+								0.1059,
+								0.1059,
+								0.1059
+							],
+							"alpha": 0.35
+						},
+						"offsetX": {
+							"value": 0,
+							"unit": "px"
+						},
+						"offsetY": {
+							"value": 25,
+							"unit": "px"
+						},
+						"blur": {
+							"value": 50,
+							"unit": "px"
+						},
+						"spread": {
+							"value": 0,
+							"unit": "px"
+						}
+					},
+					{
+						"color": {
+							"colorSpace": "srgb",
+							"components": [
+								0.1059,
+								0.1059,
+								0.1059
+							],
+							"alpha": 0.1
+						},
+						"offsetX": {
+							"value": 0,
+							"unit": "px"
+						},
+						"offsetY": {
+							"value": 9,
+							"unit": "px"
+						},
+						"blur": {
+							"value": 1.5,
+							"unit": "rem"
+						},
+						"spread": {
+							"value": 0,
+							"unit": "px"
+						}
+					},
+					{
+						"color": "#202020",
+						"offsetX": {
+							"value": 0,
+							"unit": "px"
+						},
+						"offsetY": {
+							"value": 0,
+							"unit": "px"
+						},
+						"blur": {
+							"value": 1,
+							"unit": "px"
+						},
+						"spread": {
+							"value": 0,
+							"unit": "px"
+						}
+					}
+				],
+				"$deprecated": "Use elevation.*.",
+				"$extensions": {
+					"com.parasolui": {
+						"css": "--shadow_5"
+					}
+				}
+			}
+		}
+	},
+	"elevation": {
+		"$type": "shadow",
+		"edge": {
+			"lit": {
+				"$value": [
+					{
+						"color": "{elevation.edge.hair}",
+						"offsetX": {
+							"value": 0,
+							"unit": "px"
+						},
+						"offsetY": {
+							"value": 0,
+							"unit": "px"
+						},
+						"blur": {
+							"value": 0,
+							"unit": "px"
+						},
+						"spread": {
+							"value": 1,
+							"unit": "px"
+						},
+						"inset": true
+					},
+					{
+						"color": "{elevation.edge.hi}",
+						"offsetX": {
+							"value": 0,
+							"unit": "px"
+						},
+						"offsetY": {
+							"value": 2,
+							"unit": "px"
+						},
+						"blur": {
+							"value": 0,
+							"unit": "px"
+						},
+						"spread": {
+							"value": -1,
+							"unit": "px"
+						},
+						"inset": true
+					}
+				],
+				"$description": "The card's edge, drawn inside it: a hairline ring and a 1px highlight along the top.",
+				"$extensions": {
+					"com.parasolui": {
+						"css": "--parasol-edge-lit"
+					}
+				}
+			},
+			"top": {
+				"$value": {
+					"color": "{elevation.edge.hi}",
+					"offsetX": {
+						"value": 0,
+						"unit": "px"
+					},
+					"offsetY": {
+						"value": 1,
+						"unit": "px"
+					},
+					"blur": {
+						"value": 0,
+						"unit": "px"
+					},
+					"spread": {
+						"value": 0,
+						"unit": "px"
+					},
+					"inset": true
+				},
+				"$description": "A 1px highlight along the top, for a surface with a --parasol-edge-hair border.",
+				"$extensions": {
+					"com.parasolui": {
+						"css": "--parasol-edge-top"
+					}
+				}
+			}
+		},
+		"card": {
+			"$value": [
+				{
+					"color": "rgb(0 0 0 / var(--parasol-card-a1))",
+					"offsetX": {
+						"value": 0,
+						"unit": "px"
+					},
+					"offsetY": {
+						"value": 1,
+						"unit": "px"
+					},
+					"blur": {
+						"value": 1,
+						"unit": "px"
+					},
+					"spread": {
+						"value": 0,
+						"unit": "px"
+					}
+				},
+				{
+					"color": "rgb(0 0 0 / var(--parasol-card-a2))",
+					"offsetX": {
+						"value": 0,
+						"unit": "px"
+					},
+					"offsetY": {
+						"value": 2,
+						"unit": "px"
+					},
+					"blur": {
+						"value": 4,
+						"unit": "px"
+					},
+					"spread": {
+						"value": 0,
+						"unit": "px"
+					}
+				},
+				{
+					"color": "rgb(0 0 0 / var(--parasol-card-a3))",
+					"offsetX": {
+						"value": 0,
+						"unit": "px"
+					},
+					"offsetY": {
+						"value": 8,
+						"unit": "px"
+					},
+					"blur": {
+						"value": 16,
+						"unit": "px"
+					},
+					"spread": {
+						"value": -4,
+						"unit": "px"
+					}
+				},
+				{
+					"color": "rgb(0 0 0 / var(--parasol-card-a4))",
+					"offsetX": {
+						"value": 0,
+						"unit": "px"
+					},
+					"offsetY": {
+						"value": 24,
+						"unit": "px"
+					},
+					"blur": {
+						"value": 48,
+						"unit": "px"
+					},
+					"spread": {
+						"value": -12,
+						"unit": "px"
+					}
+				}
+			],
+			"$description": "The popup card: ambient + key shadow. Keep in step with any drop-shadow an app draws round an iframe popup.",
+			"$extensions": {
+				"com.parasolui": {
+					"css": "--parasol-elevation-card"
+				}
+			}
+		},
+		"popover": {
+			"$value": [
+				{
+					"color": "rgb(0 0 0 / var(--parasol-popover-a1))",
+					"offsetX": {
+						"value": 0,
+						"unit": "px"
+					},
+					"offsetY": {
+						"value": 1,
+						"unit": "px"
+					},
+					"blur": {
+						"value": 1,
+						"unit": "px"
+					},
+					"spread": {
+						"value": 0,
+						"unit": "px"
+					}
+				},
+				{
+					"color": "rgb(0 0 0 / var(--parasol-popover-a2))",
+					"offsetX": {
+						"value": 0,
+						"unit": "px"
+					},
+					"offsetY": {
+						"value": 2,
+						"unit": "px"
+					},
+					"blur": {
+						"value": 4,
+						"unit": "px"
+					},
+					"spread": {
+						"value": 0,
+						"unit": "px"
+					}
+				},
+				{
+					"color": "rgb(0 0 0 / var(--parasol-popover-a3))",
+					"offsetX": {
+						"value": 0,
+						"unit": "px"
+					},
+					"offsetY": {
+						"value": 6,
+						"unit": "px"
+					},
+					"blur": {
+						"value": 12,
+						"unit": "px"
+					},
+					"spread": {
+						"value": -3,
+						"unit": "px"
+					}
+				},
+				{
+					"color": "rgb(0 0 0 / var(--parasol-popover-a4))",
+					"offsetX": {
+						"value": 0,
+						"unit": "px"
+					},
+					"offsetY": {
+						"value": 12,
+						"unit": "px"
+					},
+					"blur": {
+						"value": 24,
+						"unit": "px"
+					},
+					"spread": {
+						"value": -6,
+						"unit": "px"
+					}
+				}
+			],
+			"$description": "Popovers, menus and dropdowns with a --parasol-edge-hair border.",
+			"$extensions": {
+				"com.parasolui": {
+					"css": "--parasol-elevation-popover"
+				}
+			}
+		},
+		"popover-ring": {
+			"$value": [
+				{
+					"color": "{elevation.edge.hair}",
+					"offsetX": {
+						"value": 0,
+						"unit": "px"
+					},
+					"offsetY": {
+						"value": 0,
+						"unit": "px"
+					},
+					"blur": {
+						"value": 0,
+						"unit": "px"
+					},
+					"spread": {
+						"value": 1,
+						"unit": "px"
+					}
+				},
+				{
+					"color": "rgb(0 0 0 / var(--parasol-popover-a1))",
+					"offsetX": {
+						"value": 0,
+						"unit": "px"
+					},
+					"offsetY": {
+						"value": 1,
+						"unit": "px"
+					},
+					"blur": {
+						"value": 1,
+						"unit": "px"
+					},
+					"spread": {
+						"value": 0,
+						"unit": "px"
+					}
+				},
+				{
+					"color": "rgb(0 0 0 / var(--parasol-popover-a2))",
+					"offsetX": {
+						"value": 0,
+						"unit": "px"
+					},
+					"offsetY": {
+						"value": 2,
+						"unit": "px"
+					},
+					"blur": {
+						"value": 4,
+						"unit": "px"
+					},
+					"spread": {
+						"value": 0,
+						"unit": "px"
+					}
+				},
+				{
+					"color": "rgb(0 0 0 / var(--parasol-popover-a3))",
+					"offsetX": {
+						"value": 0,
+						"unit": "px"
+					},
+					"offsetY": {
+						"value": 6,
+						"unit": "px"
+					},
+					"blur": {
+						"value": 12,
+						"unit": "px"
+					},
+					"spread": {
+						"value": -3,
+						"unit": "px"
+					}
+				},
+				{
+					"color": "rgb(0 0 0 / var(--parasol-popover-a4))",
+					"offsetX": {
+						"value": 0,
+						"unit": "px"
+					},
+					"offsetY": {
+						"value": 12,
+						"unit": "px"
+					},
+					"blur": {
+						"value": 24,
+						"unit": "px"
+					},
+					"spread": {
+						"value": -6,
+						"unit": "px"
+					}
+				}
+			],
+			"$description": "The popover shadow with the hairline as an outer ring, for a surface without a border.",
+			"$extensions": {
+				"com.parasolui": {
+					"css": "--parasol-elevation-popover-ring"
+				}
+			}
+		},
+		"dialog": {
+			"$value": [
+				{
+					"color": "rgb(0 0 0 / var(--parasol-card-a1))",
+					"offsetX": {
+						"value": 0,
+						"unit": "px"
+					},
+					"offsetY": {
+						"value": 1,
+						"unit": "px"
+					},
+					"blur": {
+						"value": 1,
+						"unit": "px"
+					},
+					"spread": {
+						"value": 0,
+						"unit": "px"
+					}
+				},
+				{
+					"color": "rgb(0 0 0 / var(--parasol-card-a2))",
+					"offsetX": {
+						"value": 0,
+						"unit": "px"
+					},
+					"offsetY": {
+						"value": 2,
+						"unit": "px"
+					},
+					"blur": {
+						"value": 4,
+						"unit": "px"
+					},
+					"spread": {
+						"value": 0,
+						"unit": "px"
+					}
+				},
+				{
+					"color": "rgb(0 0 0 / var(--parasol-card-a3))",
+					"offsetX": {
+						"value": 0,
+						"unit": "px"
+					},
+					"offsetY": {
+						"value": 8,
+						"unit": "px"
+					},
+					"blur": {
+						"value": 16,
+						"unit": "px"
+					},
+					"spread": {
+						"value": -4,
+						"unit": "px"
+					}
+				},
+				{
+					"color": "rgb(0 0 0 / var(--parasol-card-a4))",
+					"offsetX": {
+						"value": 0,
+						"unit": "px"
+					},
+					"offsetY": {
+						"value": 24,
+						"unit": "px"
+					},
+					"blur": {
+						"value": 48,
+						"unit": "px"
+					},
+					"spread": {
+						"value": -12,
+						"unit": "px"
+					}
+				}
+			],
+			"$description": "A dialog with its own --parasol-edge-hair border: the top highlight and the card shadow.",
+			"$extensions": {
+				"com.parasolui": {
+					"css": "--parasol-elevation-dialog"
+				}
+			}
+		}
+	}
+}

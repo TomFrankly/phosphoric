@@ -1,0 +1,10 @@
+/* The glow blooms in each letter's own colour (currentColor, resolved per element), so a tag
+   glows its tag colour and nothing rings a letter in a colour it isn't. It fades out for dark
+   text, lightness lit-from to lit-to (OKLCH): the dark label on a bright fill (Capture) gets no
+   bloom to smear it (--parasol-fx-lit, compose.css). effects-contrast.test.ts holds every fill's
+   label under lit-from. */
+:root[data-parasol-fx-glow] {
+	--parasol-fx-glow-color: oklch(from currentColor l c h / calc(var(--parasol-fx-glow-strength) * var(--parasol-fx-lit)));
+	--parasol-fx-glow-shadow: 0 0 var(--parasol-fx-glow-radius) var(--parasol-fx-glow-color);
+	--parasol-fx-glow-filter: drop-shadow(0 0 var(--parasol-fx-glow-icon-radius) var(--parasol-fx-glow-color));
+}

@@ -1,0 +1,16 @@
+{
+	"id": "prefetch-intent",
+	"name": "Instant on hover",
+	"number": 134,
+	"kind": "behaviour",
+	"from": "polish-gallery:loading/prefetch-intent",
+	"what": "A row or link starts loading what it opens when the pointer rests on it for 65ms, when it's pressed, or when the keyboard focuses it, so the page is there by the time the click lands. A pointer sweeping past loads nothing.",
+	"code": "packages/ui/src/hover-intent.ts",
+	"applies": [
+		"SidebarItem",
+		"ListRow",
+		"a"
+	],
+	"ios": "Prefetch on onPressIn (expo-router's Link prefetch, or the query client's prefetchQuery), since touch has no hover.",
+	"default": true
+}

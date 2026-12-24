@@ -1,0 +1,26 @@
+{
+	"$description": "Deep Sea Shallows: a Parasol UI original palette. Card #ebf6f8 is the page (bg-0), the gallery's page color #d6eaee is bg-1. Abyssal navy with a bioluminescent teal accent; light is Shallows, sea-glass white with deep teal. Cool and moody without Synthwave's neon. Glow suits it.",
+	"id": "deepSeaLight",
+	"scheme": "light",
+	"colors": {
+		"background": "#ebf6f8",
+		"surface1": "#d6eaee",
+		"foreground": "#0c2f3b",
+		"accent": "#0a7f8c",
+		"danger": "#c0392b",
+		"warning": "#8a6a00",
+		"success": "#1f7a4d",
+		"info": "#0a7f8c",
+		"hues": {
+			"red": "#c0392b",
+			"orange": "#b4560a",
+			"yellow": "#8a6a00",
+			"green": "#1f7a4d",
+			"cyan": "#0a7f8c",
+			"blue": "#1f5fa8",
+			"purple": "#5b43b0",
+			"pink": "#a8386f",
+			"gray": "#3f6676"
+		}
+	}
+}

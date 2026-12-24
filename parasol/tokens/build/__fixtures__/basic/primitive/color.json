@@ -1,0 +1,15 @@
+{
+	"$type": "color",
+	"gray": {
+		"0": { "$value": "#FFFFFF" },
+		"300": { "$value": "#c4c4c4" },
+		"700": { "$value": "#4a4a4a" },
+		"800": { "$value": { "colorSpace": "srgb", "components": [0.1216, 0.1216, 0.1216], "hex": "#1f1f1f" } }
+	},
+	"blue": {
+		"600": { "$value": "#2a6bd1" }
+	},
+	"shade": {
+		"hair": { "$value": { "colorSpace": "srgb", "components": [0, 0, 0], "alpha": 0.11 } }
+	}
+}

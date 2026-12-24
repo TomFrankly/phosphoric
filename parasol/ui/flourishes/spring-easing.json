@@ -1,0 +1,19 @@
+{
+	"id": "spring-easing",
+	"name": "Spring easing",
+	"number": 1,
+	"kind": "css",
+	"from": "polish-gallery:motion/spring-easing",
+	"what": "Things that move settle with a little overshoot instead of a flat ease: the switch knob, and popovers, menus and dialogs as they open. They use the kit's own spring token (--parasol-spring-snappy, a linear() spring from stiffness 400 and damping 32) and its settle time.",
+	"css": "spring-easing.css",
+	"applies": [
+		"Switch",
+		"Popover",
+		"DropdownMenu",
+		"Select",
+		"Combobox",
+		"Dialog"
+	],
+	"ios": "same token: withSpring from motion.spring.snappy's stiffness and damping",
+	"default": true
+}

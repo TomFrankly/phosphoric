@@ -1,0 +1,14 @@
+{
+	"id": "copy-morph",
+	"name": "Copy → check",
+	"number": 19,
+	"kind": "behaviour",
+	"from": "polish-gallery:feedback/copy-morph",
+	"what": "CopyButton's copy icon shrinks away while a check draws itself in its place (a red x if the copy failed), the \"Copied\" confirmation shows above it and a screen reader hears it, then it turns back after 1.5s. Under reduced motion the icons crossfade.",
+	"code": "packages/ui/src/components/copy-button/copy-button.svelte",
+	"applies": [
+		"CopyButton"
+	],
+	"ios": "same morph with Reanimated (withTiming on the check's stroke offset through react-native-svg), plus Haptics.notificationAsync(Success)",
+	"default": true
+}

@@ -1,0 +1,37 @@
+{
+	"$description": "Synthwave, inspired by Robb Owen's Synthwave '84 for VS Code (MIT, github.com/robb0wen/synthwave-vscode): its purple night, neon pink accent and cyan, yellow, orange and green. The page is Synthwave '84's #262335 darker (same hue, L 0.28 → 0.22): Synthwave offers glow, and the strongest text keeps 12:1 under the glow's halo, 1.25× the body text, only on a page this dark. Blue and brown aren't in that palette; they're picked to sit with it.",
+	"id": "synthwave",
+	"scheme": "dark",
+	"colors": {
+		"background": "#1b1829",
+		"foreground": "#ffffff",
+		"accent": "#ff7edb",
+		"danger": "#fe4450",
+		"warning": "#fede5d",
+		"success": "#72f1b8",
+		"info": "#36f9f6",
+		"hues": {
+			"red": "#fe4450",
+			"orange": "#f97e72",
+			"yellow": "#fede5d",
+			"green": "#72f1b8",
+			"cyan": "#36f9f6",
+			"blue": "#6d9bff",
+			"purple": "#b893ce",
+			"pink": "#ff7edb",
+			"brown": "#c9895f",
+			"gray": "#848bbd"
+		}
+	},
+	"syntax": {
+		"keyword": "yellow",
+		"string": "orange",
+		"number": "red",
+		"title": "cyan",
+		"attr": "pink",
+		"comment": "gray"
+	},
+	"overrides": {
+		"annotator.stage": { "value": "#282537", "why": "The seed's hover (#1e1b2d) is barely off the page (#1b1829, 1.03:1), so the annotator's toolbars melted into its stage. The page lifted by OKLCH L +0.055 gives 1.17:1, in line with the other dark themes (Dark 1.21:1, near-black 1.09 to 1.19:1)." }
+	}
+}

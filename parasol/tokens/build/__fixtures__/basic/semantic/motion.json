@@ -1,0 +1,38 @@
+{
+	"motion": {
+		"duration": {
+			"$type": "duration",
+			"$extensions": { "com.parasolui": { "css": "--parasol-duration" } },
+			"instant": { "$value": "{duration.0}" },
+			"fast": { "$value": "{duration.120}" },
+			"base": { "$value": "{duration.150}" },
+			"slow": { "$value": "{duration.200}" },
+			"page": { "$value": "{duration.300}" },
+			"fade": {
+				"$value": "{duration.120}",
+				"$description": "Crossfades: stays under reduced motion.",
+				"$extensions": { "com.parasolui": { "reducedMotion": "keep" } }
+			}
+		},
+		"ease": {
+			"$type": "cubicBezier",
+			"$extensions": { "com.parasolui": { "css": "--parasol-ease" } },
+			"standard": { "$value": [0.4, 0, 0.2, 1] },
+			"enter": { "$value": [0.2, 0.8, 0.2, 1] },
+			"exit": { "$value": [0.4, 0, 1, 1] },
+			"linear": { "$value": [0, 0, 1, 1] }
+		},
+		"spring": {
+			"$type": "cubicBezier",
+			"$extensions": { "com.parasolui": { "css": "--parasol-spring" } },
+			"snappy": {
+				"$value": "{motion.ease.enter}",
+				"$extensions": { "com.parasolui": { "spring": { "stiffness": 400, "damping": 32 } } }
+			},
+			"gentle": {
+				"$value": "{motion.ease.enter}",
+				"$extensions": { "com.parasolui": { "spring": { "stiffness": 170, "damping": 26 } } }
+			}
+		}
+	}
+}

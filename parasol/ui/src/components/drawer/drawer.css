@@ -1,0 +1,85 @@
+/* Same layer order as dialog-surface.css (see there for why it is declared first). */
+@layer properties, theme, base, components, utilities, flourish;
+
+/*
+ * Parasol UI: the Drawer (drawer-content.svelte). The bottom Sheet's surface, motion and parts
+ * (dialog-surface.css), as a card floating inside the screen's edges:
+ *
+ *   Card      inset --parasol-drawer-inset from the sides and the bottom (plus the bottom safe
+ *             area), every corner rounded. Default snap: --parasol-drawer-height of the screen.
+ *             Expanded snap (data-snap="expanded"): all of it but --parasol-drawer-top.
+ *   Drag      drawer-drag.ts holds the height with data-drawer-hold ("tall" while a drag or a
+ *             snap runs, "short" to measure) and moves the card with translate and clip-path.
+ *   Handle    a pill at the top; it and Drawer.Header are drag areas ([data-drawer-drag]).
+ *   Motion    the Sheet's slide up and down, travelling past the bottom inset too; reduced motion
+ *             keeps the Sheet's crossfade.
+ */
+
+[data-slot='dialog-content'][data-parasol-surface][data-drawer] {
+	--parasol-drawer-inset: var(--parasol-space-2);
+	--parasol-drawer-height: 70%;
+	--parasol-drawer-top: calc(var(--parasol-space-8) + env(safe-area-inset-top, 0px));
+	--parasol-drawer-bottom: calc(var(--parasol-drawer-inset) + env(safe-area-inset-bottom, 0px));
+	--parasol-drawer-tall: calc(100% - var(--parasol-drawer-top) - var(--parasol-drawer-bottom));
+}
+
+/* The slide starts and ends clear of the bottom inset. Not under reduced motion: that keeps the
+   Sheet's crossfade in place (dialog-surface.css). */
+@media (prefers-reduced-motion: no-preference) {
+	:root:not([data-parasol-motion='reduced']) [data-slot='dialog-content'][data-parasol-surface][data-drawer] {
+		--parasol-modal-from-y: calc(100% + var(--parasol-drawer-bottom));
+	}
+}
+
+@layer components {
+	[data-slot='dialog-content'][data-parasol-surface][data-side='bottom'][data-drawer] {
+		width: calc(100% - 2 * var(--parasol-drawer-inset));
+		height: var(--parasol-drawer-height);
+		max-height: var(--parasol-drawer-tall);
+		margin: 0 var(--parasol-drawer-inset) var(--parasol-drawer-bottom);
+		border-radius: var(--parasol-modal-radius);
+		touch-action: pan-y;
+	}
+	[data-slot='dialog-content'][data-parasol-surface][data-drawer]:is(
+			[data-snap='expanded'],
+			[data-drawer-hold='tall']
+		) {
+		height: var(--parasol-drawer-tall);
+	}
+	[data-slot='dialog-content'][data-parasol-surface][data-drawer][data-drawer-hold='short'] {
+		height: var(--parasol-drawer-height);
+	}
+
+	/* Drag areas: the browser neither scrolls nor selects on them. */
+	[data-drawer] [data-drawer-drag] {
+		touch-action: none;
+		user-select: none;
+		-webkit-user-select: none;
+		cursor: grab;
+	}
+	[data-drawer] [data-drawer-drag]:active {
+		cursor: grabbing;
+	}
+
+	/* The handle: a strip across the top, as tall as the card's padding, with a pill in it. It sits
+	   over the header's top padding, so it adds no height. */
+	[data-drawer] > [data-slot='drawer-handle'] {
+		position: absolute;
+		inset: 0 0 auto;
+		height: var(--parasol-modal-padding);
+		display: flex;
+		align-items: center;
+		justify-content: center;
+	}
+	[data-drawer] > [data-slot='drawer-handle']::before {
+		content: '';
+		width: var(--parasol-space-9);
+		height: var(--parasol-space-1);
+		border-radius: var(--parasol-radius-full);
+		background: var(--parasol-resize-handle);
+	}
+	/* The header starts below the handle. */
+	[data-drawer] > [data-slot='dialog-header'][data-parasol-surface] {
+		padding-top: calc(var(--parasol-modal-padding) + var(--parasol-space-1));
+	}
+}

@@ -1,0 +1,54 @@
+{
+	"$description": "Glass (design rule 33): see-through fills that blur what is behind them, each with its Solid fallback (`solid`), which the build writes under prefers-reduced-transparency and forced colors: an opaque fill and no blur. A panel that uses these tokens gets its fallback for free, in every theme, bespoke ones included; theme:check's glass-fallback check verifies it. A theme can replace any of them with its own semantic/glass.<id>.json.",
+	"glass": {
+		"$extensions": { "com.parasolui": { "css": "--parasol-glass" } },
+		"scrim": {
+			"$type": "color",
+			"$value": "color-mix(in srgb, var(--parasol-media-black) 28%, transparent)",
+			"$description": "The dim behind a dialog that opens over the popup (CaptureDialog). Solid: the same dim mixed into the page color.",
+			"$extensions": { "com.parasolui": { "solid": "color-mix(in srgb, var(--parasol-media-black) 28%, var(--color-parasol-bg-0))" } }
+		},
+		"scrim-filter": {
+			"$type": "filter",
+			"$value": "blur(3px)",
+			"$description": "The scrim's backdrop blur while open.",
+			"$extensions": { "com.parasolui": { "solid": "none" } }
+		},
+		"media": {
+			"$type": "color",
+			"$value": "color-mix(in srgb, var(--parasol-media-black) 50%, transparent)",
+			"$description": "Dark glass for buttons over a photo (the cover's Icon, Cover and Preview buttons). White text reads on it over any image. Solid: near-black.",
+			"$extensions": { "com.parasolui": { "solid": "color-mix(in srgb, var(--parasol-media-black) 86%, var(--parasol-media-white))" } }
+		},
+		"media-hover": {
+			"$type": "color",
+			"$value": "color-mix(in srgb, var(--parasol-media-black) 66%, transparent)",
+			"$description": "media, hovered or on.",
+			"$extensions": { "com.parasolui": { "solid": "var(--parasol-media-black)" } }
+		},
+		"media-filter": {
+			"$type": "filter",
+			"$value": "blur(8px)",
+			"$description": "media's backdrop blur.",
+			"$extensions": { "com.parasolui": { "solid": "none" } }
+		},
+		"panel": {
+			"$type": "color",
+			"$value": "{menu.bg}",
+			"$description": "Floating panels (menus, select lists, popovers, tooltips) while tactility is on: their fill. The menu color by default; a glass theme makes it see-through (Aqua: bg-0 at 74%). Solid: the menu color.",
+			"$extensions": { "com.parasolui": { "solid": "var(--color-parasol-menu-bg)" } }
+		},
+		"popover": {
+			"$type": "color",
+			"$value": "var(--popover)",
+			"$description": "A popover's fill while tactility is on (the popover color by default; a glass theme matches its panel). Solid: the popover color.",
+			"$extensions": { "com.parasolui": { "solid": "var(--popover)" } }
+		},
+		"panel-filter": {
+			"$type": "filter",
+			"$value": "none",
+			"$description": "A floating panel's backdrop filter (Aqua: blur and saturate). none: no glass.",
+			"$extensions": { "com.parasolui": { "solid": "none" } }
+		}
+	}
+}

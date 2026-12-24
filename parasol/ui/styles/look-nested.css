@@ -1,0 +1,488 @@
+/*
+  Generated from look.css by `npm run looks` (packages/ui/scripts/nested-looks.mjs). Do not edit.
+
+  look.css for a page with looks inside it: an element with data-parasol-look or data-parasol-layout
+  is a look root, and every rule reaches from a look root down to the next one, so a shell takes its
+  nearest root's look whole, even a flush one. Menus, popovers and dialogs portaled to <body> take
+  <html>'s. An app gets it from parasol-nested-looks.css, in place of parasol.css. It is slower than
+  look.css in Safari on a long page (WebKit works out each element's scope), so an app whose only look
+  is on <html> has no use for it.
+*/
+/* applyLook reads this to tell that a look on part of the page can show. */
+:root {
+--parasol-nested-looks: on;
+}
+@scope (:root, [data-parasol-look], [data-parasol-layout]) to ([data-parasol-look], [data-parasol-layout]) {
+:where(:scope):root,
+:where(:scope)[data-parasol-look],
+:where(:scope)[data-parasol-layout] {
+--parasol-look-shadow: initial;
+--parasol-look-panel-keep: initial;
+--parasol-look-panel-filter: initial;
+--parasol-look-strength: initial;
+--parasol-look-dither: initial;
+--parasol-look-icons: initial;
+--parasol-look-c1: initial;
+--parasol-look-c2: initial;
+--parasol-look-c3: initial;
+--parasol-look-backdrop: initial;
+--parasol-look-grain: initial;
+}
+:where(:scope):root,
+:where(:scope)[data-parasol-look],
+:where(:scope)[data-parasol-layout] {
+--parasol-pane-gap: 0px;
+--parasol-pane-radius: 0px;
+--parasol-look-window: var(--sidebar);
+--parasol-look-edge: inset 0 0 0 1px var(--border-subtle);
+}
+:scope[data-parasol-layout='float'],
+:scope[data-parasol-layout='inset'],
+:scope[data-parasol-layout='islands'] {
+--parasol-pane-gap: 0.5rem;
+--parasol-pane-radius: var(--parasol-radius-12);
+}
+:scope[data-parasol-layout='islands']:not([data-parasol-tone-window]) {
+--parasol-look-window: var(--color-parasol-island-frame);
+}
+:scope[data-parasol-pane-shadow='soft'] {
+--parasol-look-shadow: var(--parasol-elevation-card);
+}
+:scope[data-parasol-pane-shadow='lifted'] {
+--parasol-look-shadow: var(--parasol-elevation-popover);
+}
+:scope[data-parasol-edges='lit'] {
+--parasol-look-edge: inset 0 1px 0 var(--parasol-edge-hi), inset 0 0 0 1px var(--border-subtle);
+}
+:scope[data-parasol-edges='rim'] {
+--parasol-look-edge: none;
+}
+:scope[data-parasol-panels='tint'] {
+--parasol-look-panel-keep: 90%;
+--parasol-look-panel-filter: none;
+}
+:scope[data-parasol-panels='glass'] {
+--parasol-look-panel-keep: 82%;
+--parasol-look-panel-filter: blur(18px) saturate(1.5);
+}
+:scope[data-parasol-panels='frost'] {
+--parasol-look-panel-keep: 68%;
+--parasol-look-panel-filter: blur(34px) saturate(1.8);
+}
+:scope.dark[data-parasol-panels='tint'] {
+--parasol-look-panel-keep: 94%;
+}
+:scope.dark[data-parasol-panels='glass'] {
+--parasol-look-panel-keep: 88%;
+}
+:scope.dark[data-parasol-panels='frost'] {
+--parasol-look-panel-keep: 76%;
+}
+:where(:scope):root,
+:where(:scope)[data-parasol-look],
+:where(:scope)[data-parasol-layout] {
+--parasol-look-dither-mask: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%274%27 height=%27128%27 shape-rendering=%27crispEdges%27%3E%3Cdefs%3E%3Cpattern id=%27p0%27 width=%274%27 height=%274%27 patternUnits=%27userSpaceOnUse%27%3E%3Crect x=%270%27 y=%270%27 width=%271%27 height=%271%27/%3E%3C/pattern%3E%3Cpattern id=%27p1%27 width=%274%27 height=%274%27 patternUnits=%27userSpaceOnUse%27%3E%3Crect x=%270%27 y=%270%27 width=%271%27 height=%271%27/%3E%3Crect x=%272%27 y=%272%27 width=%271%27 height=%271%27/%3E%3C/pattern%3E%3Cpattern id=%27p2%27 width=%274%27 height=%274%27 patternUnits=%27userSpaceOnUse%27%3E%3Crect x=%270%27 y=%270%27 width=%271%27 height=%271%27/%3E%3Crect x=%272%27 y=%270%27 width=%271%27 height=%271%27/%3E%3Crect x=%272%27 y=%272%27 width=%271%27 height=%271%27/%3E%3C/pattern%3E%3Cpattern id=%27p3%27 width=%274%27 height=%274%27 patternUnits=%27userSpaceOnUse%27%3E%3Crect x=%270%27 y=%270%27 width=%271%27 height=%271%27/%3E%3Crect x=%272%27 y=%270%27 width=%271%27 height=%271%27/%3E%3Crect x=%270%27 y=%272%27 width=%271%27 height=%271%27/%3E%3Crect x=%272%27 y=%272%27 width=%271%27 height=%271%27/%3E%3C/pattern%3E%3Cpattern id=%27p4%27 width=%274%27 height=%274%27 patternUnits=%27userSpaceOnUse%27%3E%3Crect x=%270%27 y=%270%27 width=%271%27 height=%271%27/%3E%3Crect x=%272%27 y=%270%27 width=%271%27 height=%271%27/%3E%3Crect x=%271%27 y=%271%27 width=%271%27 height=%271%27/%3E%3Crect x=%270%27 y=%272%27 width=%271%27 height=%271%27/%3E%3Crect x=%272%27 y=%272%27 width=%271%27 height=%271%27/%3E%3C/pattern%3E%3Cpattern id=%27p5%27 width=%274%27 height=%274%27 patternUnits=%27userSpaceOnUse%27%3E%3Crect x=%270%27 y=%270%27 width=%271%27 height=%271%27/%3E%3Crect x=%272%27 y=%270%27 width=%271%27 height=%271%27/%3E%3Crect x=%271%27 y=%271%27 width=%271%27 height=%271%27/%3E%3Crect x=%270%27 y=%272%27 width=%271%27 height=%271%27/%3E%3Crect x=%272%27 y=%272%27 width=%271%27 height=%271%27/%3E%3Crect x=%273%27 y=%273%27 width=%271%27 height=%271%27/%3E%3C/pattern%3E%3Cpattern id=%27p6%27 width=%274%27 height=%274%27 patternUnits=%27userSpaceOnUse%27%3E%3Crect x=%270%27 y=%270%27 width=%271%27 height=%271%27/%3E%3Crect x=%272%27 y=%270%27 width=%271%27 height=%271%27/%3E%3Crect x=%271%27 y=%271%27 width=%271%27 height=%271%27/%3E%3Crect x=%273%27 y=%271%27 width=%271%27 height=%271%27/%3E%3Crect x=%270%27 y=%272%27 width=%271%27 height=%271%27/%3E%3Crect x=%272%27 y=%272%27 width=%271%27 height=%271%27/%3E%3Crect x=%273%27 y=%273%27 width=%271%27 height=%271%27/%3E%3C/pattern%3E%3Cpattern id=%27p7%27 width=%274%27 height=%274%27 patternUnits=%27userSpaceOnUse%27%3E%3Crect x=%270%27 y=%270%27 width=%271%27 height=%271%27/%3E%3Crect x=%272%27 y=%270%27 width=%271%27 height=%271%27/%3E%3Crect x=%271%27 y=%271%27 width=%271%27 height=%271%27/%3E%3Crect x=%273%27 y=%271%27 width=%271%27 height=%271%27/%3E%3Crect x=%270%27 y=%272%27 width=%271%27 height=%271%27/%3E%3Crect x=%272%27 y=%272%27 width=%271%27 height=%271%27/%3E%3Crect x=%271%27 y=%273%27 width=%271%27 height=%271%27/%3E%3Crect x=%273%27 y=%273%27 width=%271%27 height=%271%27/%3E%3C/pattern%3E%3Cpattern id=%27p8%27 width=%274%27 height=%274%27 patternUnits=%27userSpaceOnUse%27%3E%3Crect x=%270%27 y=%270%27 width=%271%27 height=%271%27/%3E%3Crect x=%271%27 y=%270%27 width=%271%27 height=%271%27/%3E%3Crect x=%272%27 y=%270%27 width=%271%27 height=%271%27/%3E%3Crect x=%271%27 y=%271%27 width=%271%27 height=%271%27/%3E%3Crect x=%273%27 y=%271%27 width=%271%27 height=%271%27/%3E%3Crect x=%270%27 y=%272%27 width=%271%27 height=%271%27/%3E%3Crect x=%272%27 y=%272%27 width=%271%27 height=%271%27/%3E%3Crect x=%271%27 y=%273%27 width=%271%27 height=%271%27/%3E%3Crect x=%273%27 y=%273%27 width=%271%27 height=%271%27/%3E%3C/pattern%3E%3Cpattern id=%27p9%27 width=%274%27 height=%274%27 patternUnits=%27userSpaceOnUse%27%3E%3Crect x=%270%27 y=%270%27 width=%271%27 height=%271%27/%3E%3Crect x=%271%27 y=%270%27 width=%271%27 height=%271%27/%3E%3Crect x=%272%27 y=%270%27 width=%271%27 height=%271%27/%3E%3Crect x=%271%27 y=%271%27 width=%271%27 height=%271%27/%3E%3Crect x=%273%27 y=%271%27 width=%271%27 height=%271%27/%3E%3Crect x=%270%27 y=%272%27 width=%271%27 height=%271%27/%3E%3Crect x=%272%27 y=%272%27 width=%271%27 height=%271%27/%3E%3Crect x=%273%27 y=%272%27 width=%271%27 height=%271%27/%3E%3Crect x=%271%27 y=%273%27 width=%271%27 height=%271%27/%3E%3Crect x=%273%27 y=%273%27 width=%271%27 height=%271%27/%3E%3C/pattern%3E%3Cpattern id=%27p10%27 width=%274%27 height=%274%27 patternUnits=%27userSpaceOnUse%27%3E%3Crect x=%270%27 y=%270%27 width=%271%27 height=%271%27/%3E%3Crect x=%271%27 y=%270%27 width=%271%27 height=%271%27/%3E%3Crect x=%272%27 y=%270%27 width=%271%27 height=%271%27/%3E%3Crect x=%273%27 y=%270%27 width=%271%27 height=%271%27/%3E%3Crect x=%271%27 y=%271%27 width=%271%27 height=%271%27/%3E%3Crect x=%273%27 y=%271%27 width=%271%27 height=%271%27/%3E%3Crect x=%270%27 y=%272%27 width=%271%27 height=%271%27/%3E%3Crect x=%272%27 y=%272%27 width=%271%27 height=%271%27/%3E%3Crect x=%273%27 y=%272%27 width=%271%27 height=%271%27/%3E%3Crect x=%271%27 y=%273%27 width=%271%27 height=%271%27/%3E%3Crect x=%273%27 y=%273%27 width=%271%27 height=%271%27/%3E%3C/pattern%3E%3Cpattern id=%27p11%27 width=%274%27 height=%274%27 patternUnits=%27userSpaceOnUse%27%3E%3Crect x=%270%27 y=%270%27 width=%271%27 height=%271%27/%3E%3Crect x=%271%27 y=%270%27 width=%271%27 height=%271%27/%3E%3Crect x=%272%27 y=%270%27 width=%271%27 height=%271%27/%3E%3Crect x=%273%27 y=%270%27 width=%271%27 height=%271%27/%3E%3Crect x=%271%27 y=%271%27 width=%271%27 height=%271%27/%3E%3Crect x=%273%27 y=%271%27 width=%271%27 height=%271%27/%3E%3Crect x=%270%27 y=%272%27 width=%271%27 height=%271%27/%3E%3Crect x=%271%27 y=%272%27 width=%271%27 height=%271%27/%3E%3Crect x=%272%27 y=%272%27 width=%271%27 height=%271%27/%3E%3Crect x=%273%27 y=%272%27 width=%271%27 height=%271%27/%3E%3Crect x=%271%27 y=%273%27 width=%271%27 height=%271%27/%3E%3Crect x=%273%27 y=%273%27 width=%271%27 height=%271%27/%3E%3C/pattern%3E%3Cpattern id=%27p12%27 width=%274%27 height=%274%27 patternUnits=%27userSpaceOnUse%27%3E%3Crect x=%270%27 y=%270%27 width=%271%27 height=%271%27/%3E%3Crect x=%271%27 y=%270%27 width=%271%27 height=%271%27/%3E%3Crect x=%272%27 y=%270%27 width=%271%27 height=%271%27/%3E%3Crect x=%273%27 y=%270%27 width=%271%27 height=%271%27/%3E%3Crect x=%270%27 y=%271%27 width=%271%27 height=%271%27/%3E%3Crect x=%271%27 y=%271%27 width=%271%27 height=%271%27/%3E%3Crect x=%273%27 y=%271%27 width=%271%27 height=%271%27/%3E%3Crect x=%270%27 y=%272%27 width=%271%27 height=%271%27/%3E%3Crect x=%271%27 y=%272%27 width=%271%27 height=%271%27/%3E%3Crect x=%272%27 y=%272%27 width=%271%27 height=%271%27/%3E%3Crect x=%273%27 y=%272%27 width=%271%27 height=%271%27/%3E%3Crect x=%271%27 y=%273%27 width=%271%27 height=%271%27/%3E%3Crect x=%273%27 y=%273%27 width=%271%27 height=%271%27/%3E%3C/pattern%3E%3Cpattern id=%27p13%27 width=%274%27 height=%274%27 patternUnits=%27userSpaceOnUse%27%3E%3Crect x=%270%27 y=%270%27 width=%271%27 height=%271%27/%3E%3Crect x=%271%27 y=%270%27 width=%271%27 height=%271%27/%3E%3Crect x=%272%27 y=%270%27 width=%271%27 height=%271%27/%3E%3Crect x=%273%27 y=%270%27 width=%271%27 height=%271%27/%3E%3Crect x=%270%27 y=%271%27 width=%271%27 height=%271%27/%3E%3Crect x=%271%27 y=%271%27 width=%271%27 height=%271%27/%3E%3Crect x=%273%27 y=%271%27 width=%271%27 height=%271%27/%3E%3Crect x=%270%27 y=%272%27 width=%271%27 height=%271%27/%3E%3Crect x=%271%27 y=%272%27 width=%271%27 height=%271%27/%3E%3Crect x=%272%27 y=%272%27 width=%271%27 height=%271%27/%3E%3Crect x=%273%27 y=%272%27 width=%271%27 height=%271%27/%3E%3Crect x=%271%27 y=%273%27 width=%271%27 height=%271%27/%3E%3Crect x=%272%27 y=%273%27 width=%271%27 height=%271%27/%3E%3Crect x=%273%27 y=%273%27 width=%271%27 height=%271%27/%3E%3C/pattern%3E%3Cpattern id=%27p14%27 width=%274%27 height=%274%27 patternUnits=%27userSpaceOnUse%27%3E%3Crect x=%270%27 y=%270%27 width=%271%27 height=%271%27/%3E%3Crect x=%271%27 y=%270%27 width=%271%27 height=%271%27/%3E%3Crect x=%272%27 y=%270%27 width=%271%27 height=%271%27/%3E%3Crect x=%273%27 y=%270%27 width=%271%27 height=%271%27/%3E%3Crect x=%270%27 y=%271%27 width=%271%27 height=%271%27/%3E%3Crect x=%271%27 y=%271%27 width=%271%27 height=%271%27/%3E%3Crect x=%272%27 y=%271%27 width=%271%27 height=%271%27/%3E%3Crect x=%273%27 y=%271%27 width=%271%27 height=%271%27/%3E%3Crect x=%270%27 y=%272%27 width=%271%27 height=%271%27/%3E%3Crect x=%271%27 y=%272%27 width=%271%27 height=%271%27/%3E%3Crect x=%272%27 y=%272%27 width=%271%27 height=%271%27/%3E%3Crect x=%273%27 y=%272%27 width=%271%27 height=%271%27/%3E%3Crect x=%271%27 y=%273%27 width=%271%27 height=%271%27/%3E%3Crect x=%272%27 y=%273%27 width=%271%27 height=%271%27/%3E%3Crect x=%273%27 y=%273%27 width=%271%27 height=%271%27/%3E%3C/pattern%3E%3Cpattern id=%27p15%27 width=%274%27 height=%274%27 patternUnits=%27userSpaceOnUse%27%3E%3Crect x=%270%27 y=%270%27 width=%271%27 height=%271%27/%3E%3Crect x=%271%27 y=%270%27 width=%271%27 height=%271%27/%3E%3Crect x=%272%27 y=%270%27 width=%271%27 height=%271%27/%3E%3Crect x=%273%27 y=%270%27 width=%271%27 height=%271%27/%3E%3Crect x=%270%27 y=%271%27 width=%271%27 height=%271%27/%3E%3Crect x=%271%27 y=%271%27 width=%271%27 height=%271%27/%3E%3Crect x=%272%27 y=%271%27 width=%271%27 height=%271%27/%3E%3Crect x=%273%27 y=%271%27 width=%271%27 height=%271%27/%3E%3Crect x=%270%27 y=%272%27 width=%271%27 height=%271%27/%3E%3Crect x=%271%27 y=%272%27 width=%271%27 height=%271%27/%3E%3Crect x=%272%27 y=%272%27 width=%271%27 height=%271%27/%3E%3Crect x=%273%27 y=%272%27 width=%271%27 height=%271%27/%3E%3Crect x=%270%27 y=%273%27 width=%271%27 height=%271%27/%3E%3Crect x=%271%27 y=%273%27 width=%271%27 height=%271%27/%3E%3Crect x=%272%27 y=%273%27 width=%271%27 height=%271%27/%3E%3Crect x=%273%27 y=%273%27 width=%271%27 height=%271%27/%3E%3C/pattern%3E%3C/defs%3E%3Crect y=%270%27 width=%274%27 height=%278%27 fill=%27url(%23p0)%27/%3E%3Crect y=%278%27 width=%274%27 height=%278%27 fill=%27url(%23p1)%27/%3E%3Crect y=%2716%27 width=%274%27 height=%278%27 fill=%27url(%23p2)%27/%3E%3Crect y=%2724%27 width=%274%27 height=%278%27 fill=%27url(%23p3)%27/%3E%3Crect y=%2732%27 width=%274%27 height=%278%27 fill=%27url(%23p4)%27/%3E%3Crect y=%2740%27 width=%274%27 height=%278%27 fill=%27url(%23p5)%27/%3E%3Crect y=%2748%27 width=%274%27 height=%278%27 fill=%27url(%23p6)%27/%3E%3Crect y=%2756%27 width=%274%27 height=%278%27 fill=%27url(%23p7)%27/%3E%3Crect y=%2764%27 width=%274%27 height=%278%27 fill=%27url(%23p8)%27/%3E%3Crect y=%2772%27 width=%274%27 height=%278%27 fill=%27url(%23p9)%27/%3E%3Crect y=%2780%27 width=%274%27 height=%278%27 fill=%27url(%23p10)%27/%3E%3Crect y=%2788%27 width=%274%27 height=%278%27 fill=%27url(%23p11)%27/%3E%3Crect y=%2796%27 width=%274%27 height=%278%27 fill=%27url(%23p12)%27/%3E%3Crect y=%27104%27 width=%274%27 height=%278%27 fill=%27url(%23p13)%27/%3E%3Crect y=%27112%27 width=%274%27 height=%278%27 fill=%27url(%23p14)%27/%3E%3Crect y=%27120%27 width=%274%27 height=%278%27 fill=%27url(%23p15)%27/%3E%3C/svg%3E");
+}
+:scope[data-parasol-backdrop-strength='subtle'] {
+--parasol-look-strength: 12%;
+--parasol-look-dither: 18%;
+--parasol-look-icons: 8%;
+}
+:scope[data-parasol-backdrop-strength='medium'] {
+--parasol-look-strength: 24%;
+--parasol-look-dither: 30%;
+--parasol-look-icons: 12%;
+}
+:scope[data-parasol-backdrop-strength='bold'] {
+--parasol-look-strength: 42%;
+--parasol-look-dither: 42%;
+--parasol-look-icons: 18%;
+}
+:scope[data-parasol-backdrop-strength] {
+--parasol-look-c1: color-mix(in srgb, var(--primary) var(--parasol-look-strength, 12%), transparent);
+--parasol-look-c2: color-mix(in srgb, var(--parasol-hue-pink) var(--parasol-look-strength, 12%), transparent);
+--parasol-look-c3: color-mix(in srgb, var(--parasol-hue-sky) var(--parasol-look-strength, 12%), transparent);
+}
+:scope[data-parasol-backdrop='soft'],
+:scope[data-parasol-backdrop='soft'] .parasol-desktop-shell,
+:scope[data-parasol-backdrop='soft'] .parasol-sidebar,
+:scope[data-parasol-backdrop='soft'] [data-parasol-tone] {
+--parasol-look-backdrop: linear-gradient(160deg, var(--parasol-look-c1), transparent 55%), linear-gradient(340deg, var(--parasol-look-c3), transparent 55%);
+}
+:scope[data-parasol-backdrop='glow'],
+:scope[data-parasol-backdrop='glow'] .parasol-desktop-shell,
+:scope[data-parasol-backdrop='glow'] .parasol-sidebar,
+:scope[data-parasol-backdrop='glow'] [data-parasol-tone] {
+--parasol-look-backdrop: radial-gradient(120% 70% at 50% 0%, var(--parasol-look-c1), transparent 70%);
+}
+:scope[data-parasol-backdrop='mesh'],
+:scope[data-parasol-backdrop='mesh'] .parasol-desktop-shell,
+:scope[data-parasol-backdrop='mesh'] .parasol-sidebar,
+:scope[data-parasol-backdrop='mesh'] [data-parasol-tone] {
+--parasol-look-backdrop:
+radial-gradient(60% 60% at 0% 0%, var(--parasol-look-c1), transparent), radial-gradient(55% 60% at 100% 10%, var(--parasol-look-c2), transparent),
+radial-gradient(70% 55% at 60% 100%, var(--parasol-look-c3), transparent);
+}
+:scope[data-parasol-backdrop='aurora'],
+:scope[data-parasol-backdrop='aurora'] .parasol-desktop-shell,
+:scope[data-parasol-backdrop='aurora'] .parasol-sidebar,
+:scope[data-parasol-backdrop='aurora'] [data-parasol-tone] {
+--parasol-look-backdrop:
+radial-gradient(55% 45% at 18% 12%, var(--parasol-look-c1), transparent 70%), radial-gradient(45% 50% at 80% 35%, var(--parasol-look-c2), transparent 70%),
+radial-gradient(60% 40% at 40% 92%, var(--parasol-look-c3), transparent 70%);
+}
+:scope[data-parasol-tone-window='pale'] {
+--parasol-look-window: var(--parasol-tone-pale-bg);
+}
+:scope[data-parasol-tone-window='tinted'] {
+--parasol-look-window: var(--parasol-tone-tinted-bg);
+}
+:scope[data-parasol-tone-window='deep'] {
+--parasol-look-window: var(--parasol-tone-deep-bg);
+}
+:scope[data-parasol-tone-window='darker'] {
+--parasol-look-window: var(--parasol-tone-darker-bg);
+}
+:scope[data-parasol-tone-window='pale'] .parasol-desktop-shell,
+:scope[data-parasol-tone-sidebar='pale'] .parasol-desktop-shell > .parasol-sidebar,
+:scope[data-parasol-tone-main='pale'] .parasol-desktop-main,
+:scope[data-parasol-tone-main='pale'] [data-slot='dialog-content'],
+[data-parasol-tone='pale'] {
+--parasol-t-bg: var(--parasol-tone-pale-bg);
+--parasol-t-fg: var(--parasol-tone-pale-fg);
+--parasol-t-muted: var(--parasol-tone-pale-muted);
+--parasol-t-subtle: var(--parasol-tone-pale-subtle);
+--parasol-t-c1: var(--parasol-tone-pale-c1);
+--parasol-t-c2: var(--parasol-tone-pale-c2);
+--parasol-t-c3: var(--parasol-tone-pale-c3);
+}
+:scope[data-parasol-tone-window='tinted'] .parasol-desktop-shell,
+:scope[data-parasol-tone-sidebar='tinted'] .parasol-desktop-shell > .parasol-sidebar,
+[data-parasol-tone='tinted'] {
+--parasol-t-bg: var(--parasol-tone-tinted-bg);
+--parasol-t-fg: var(--parasol-tone-tinted-fg);
+--parasol-t-muted: var(--parasol-tone-tinted-muted);
+--parasol-t-subtle: var(--parasol-tone-tinted-subtle);
+--parasol-t-c1: var(--parasol-tone-tinted-c1);
+--parasol-t-c2: var(--parasol-tone-tinted-c2);
+--parasol-t-c3: var(--parasol-tone-tinted-c3);
+}
+:scope[data-parasol-tone-window='deep'] .parasol-desktop-shell,
+:scope[data-parasol-tone-sidebar='deep'] .parasol-desktop-shell > .parasol-sidebar,
+[data-parasol-tone='deep'] {
+--parasol-t-bg: var(--parasol-tone-deep-bg);
+--parasol-t-fg: var(--parasol-tone-deep-fg);
+--parasol-t-muted: var(--parasol-tone-deep-muted);
+--parasol-t-subtle: var(--parasol-tone-deep-subtle);
+--parasol-t-c1: var(--parasol-tone-deep-c1);
+--parasol-t-c2: var(--parasol-tone-deep-c2);
+--parasol-t-c3: var(--parasol-tone-deep-c3);
+}
+:scope[data-parasol-tone-window='darker'] .parasol-desktop-shell,
+:scope[data-parasol-tone-sidebar='darker'] .parasol-desktop-shell > .parasol-sidebar,
+[data-parasol-tone='darker'] {
+--parasol-t-bg: var(--parasol-tone-darker-bg);
+--parasol-t-fg: var(--parasol-tone-darker-fg);
+--parasol-t-muted: var(--parasol-tone-darker-muted);
+--parasol-t-subtle: var(--parasol-tone-darker-subtle);
+--parasol-t-c1: var(--parasol-tone-darker-c1);
+--parasol-t-c2: var(--parasol-tone-darker-c2);
+--parasol-t-c3: var(--parasol-tone-darker-c3);
+}
+:scope[data-parasol-backdrop-strength][data-parasol-tone-window] .parasol-desktop-shell,
+:scope[data-parasol-backdrop-strength][data-parasol-tone-sidebar] .parasol-desktop-shell > .parasol-sidebar,
+:scope[data-parasol-backdrop-strength] [data-parasol-tone]:not([data-parasol-tone='theme']) {
+--parasol-look-c1: color-mix(in srgb, var(--parasol-t-c1) var(--parasol-look-strength, 12%), transparent);
+--parasol-look-c2: color-mix(in srgb, var(--parasol-t-c2) var(--parasol-look-strength, 12%), transparent);
+--parasol-look-c3: color-mix(in srgb, var(--parasol-t-c3) var(--parasol-look-strength, 12%), transparent);
+}
+:scope[data-parasol-grain='on'] {
+--parasol-look-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+}
+@media screen and (forced-colors: none) {
+@scope (:root, [data-parasol-look], [data-parasol-layout]) to ([data-parasol-look], [data-parasol-layout]) {
+:scope:is([data-parasol-layout], [data-parasol-backdrop], [data-parasol-grain], [data-parasol-sidebar], [data-parasol-tone-window], [data-parasol-tone-sidebar], [data-parasol-tone-main], [data-parasol-effect-window], [data-parasol-effect-sidebar]) .parasol-desktop-shell {
+background-color: var(--parasol-look-window);
+background-image: var(--parasol-look-grain, none), var(--parasol-look-backdrop, none);
+background-size:
+160px 160px,
+100% 100%,
+100% 100%,
+100% 100%;
+}
+:scope:is([data-parasol-layout], [data-parasol-backdrop], [data-parasol-grain], [data-parasol-sidebar], [data-parasol-tone-window], [data-parasol-tone-sidebar], [data-parasol-tone-main], [data-parasol-effect-window], [data-parasol-effect-sidebar]) .parasol-desktop-main {
+background-color: var(--background);
+}
+:scope:is([data-parasol-layout='float'], [data-parasol-layout='inset'], [data-parasol-layout='islands']) .parasol-desktop-main {
+border-radius: var(--parasol-pane-radius);
+box-shadow: var(--parasol-look-shadow, none);
+overflow: clip;
+}
+:scope:is([data-parasol-layout='float'], [data-parasol-layout='islands']) .parasol-desktop-main {
+margin: var(--parasol-pane-gap);
+}
+:scope[data-parasol-layout='inset'] .parasol-desktop-main {
+margin: var(--parasol-pane-gap) 0 0;
+margin-inline-start: var(--parasol-pane-gap);
+border-start-end-radius: 0;
+border-end-start-radius: 0;
+border-end-end-radius: 0;
+}
+:scope:is([data-parasol-layout='float'], [data-parasol-layout='inset']) .parasol-desktop-shell > .parasol-sidebar {
+box-shadow: none;
+}
+:scope:is([data-parasol-layout='float'], [data-parasol-layout='inset']) .parasol-desktop-shell > .parasol-sidebar:not([data-mode='hidden'], [data-sidebar-ghost]) ~ .parasol-desktop-main {
+margin-inline-start: 0;
+}
+:scope:is([data-parasol-layout='float'], [data-parasol-layout='inset']) .parasol-desktop-shell:not([data-stack]) > .parasol-sidebar:not([data-mode='hidden']) {
+padding-block-start: var(--parasol-pane-gap);
+}
+:scope[data-parasol-layout='islands'] .parasol-desktop-shell > .parasol-sidebar:not([data-mode='hidden']) {
+margin: var(--parasol-pane-gap) 0 var(--parasol-pane-gap) var(--parasol-pane-gap);
+border-radius: var(--parasol-pane-radius);
+box-shadow: var(--parasol-look-edge);
+overflow: clip;
+}
+:scope[data-parasol-layout='islands'][data-parasol-edges='rim'] .parasol-desktop-shell > .parasol-sidebar:not([data-mode='hidden']) {
+box-shadow: none;
+}
+:scope[data-parasol-layout='islands'] .parasol-desktop-main:has(.parasol-dock[data-docked]),
+:scope[data-parasol-layout='islands'] .parasol-desktop-main :is([data-parasol-dock-row] > :not(.parasol-dock), [data-parasol-dock-row] > .parasol-dock[data-docked] > .parasol-dock-clip > .parasol-dock-body):has(.parasol-dock[data-docked]) {
+background-color: transparent;
+box-shadow: none;
+}
+:scope[data-parasol-layout='islands'] .parasol-desktop-main:has(.parasol-dock[data-docked])::after,
+:scope[data-parasol-layout='islands'] .parasol-desktop-main :is([data-parasol-dock-row] > :not(.parasol-dock), [data-parasol-dock-row] > .parasol-dock[data-docked] > .parasol-dock-clip > .parasol-dock-body):has(.parasol-dock[data-docked])::after {
+content: none;
+}
+:scope[data-parasol-layout='islands'] .parasol-desktop-main :is([data-parasol-dock-row] > :not(.parasol-dock), [data-parasol-dock-row] > .parasol-dock[data-docked] > .parasol-dock-clip > .parasol-dock-body) {
+position: relative;
+background-color: var(--background);
+border-radius: var(--parasol-pane-radius);
+overflow: clip;
+}
+:scope[data-parasol-layout='islands'] .parasol-desktop-main :is([data-parasol-dock-row] > :not(.parasol-dock), [data-parasol-dock-row] > .parasol-dock[data-docked] > .parasol-dock-clip > .parasol-dock-body)::after {
+content: '';
+position: absolute;
+inset: 0;
+z-index: 10;
+border-radius: var(--parasol-pane-radius);
+box-shadow: var(--parasol-look-edge);
+pointer-events: none;
+}
+:scope[data-parasol-layout='islands'][data-parasol-edges='rim'] .parasol-desktop-main :is([data-parasol-dock-row] > :not(.parasol-dock), [data-parasol-dock-row] > .parasol-dock[data-docked] > .parasol-dock-clip > .parasol-dock-body)::after {
+padding: 1px;
+background: linear-gradient(135deg, var(--primary), var(--parasol-hue-pink) 50%, var(--parasol-hue-sky));
+mask:
+linear-gradient(#000 0 0) content-box exclude,
+linear-gradient(#000 0 0);
+opacity: 0.7;
+}
+:scope[data-parasol-layout='islands'] .parasol-desktop-main .parasol-dock[data-docked] > .parasol-dock-clip > .parasol-dock-body {
+--s: var(--parasol-pane-gap);
+--r: var(--parasol-pane-radius);
+background-clip: padding-box;
+}
+:scope[data-parasol-layout='islands'] .parasol-desktop-main .parasol-dock[data-side='end'][data-docked] > .parasol-dock-clip > .parasol-dock-body {
+border-inline-start: var(--s) solid transparent;
+border-start-start-radius: calc(var(--r) + var(--s)) var(--r);
+border-end-start-radius: calc(var(--r) + var(--s)) var(--r);
+}
+:scope[data-parasol-layout='islands'] .parasol-desktop-main .parasol-dock[data-side='start'][data-docked] > .parasol-dock-clip > .parasol-dock-body {
+border-inline-end: var(--s) solid transparent;
+border-start-end-radius: calc(var(--r) + var(--s)) var(--r);
+border-end-end-radius: calc(var(--r) + var(--s)) var(--r);
+}
+:scope:is([data-parasol-layout='float'], [data-parasol-layout='inset'], [data-parasol-layout='islands']) .parasol-desktop-main::after {
+content: '';
+position: absolute;
+inset: 0;
+z-index: 10;
+border-radius: inherit;
+box-shadow: var(--parasol-look-edge);
+pointer-events: none;
+}
+:scope[data-parasol-layout='inset'] .parasol-desktop-main::after {
+inset-inline-end: -1px;
+inset-block-end: -1px;
+}
+:scope:is([data-parasol-layout='float'], [data-parasol-layout='inset'], [data-parasol-layout='islands'])[data-parasol-edges='rim'] .parasol-desktop-main::after {
+padding: 1px;
+background: linear-gradient(135deg, var(--primary), var(--parasol-hue-pink) 50%, var(--parasol-hue-sky));
+mask:
+linear-gradient(#000 0 0) content-box exclude,
+linear-gradient(#000 0 0);
+opacity: 0.7;
+}
+:scope:is([data-parasol-layout='float'], [data-parasol-layout='inset'], [data-parasol-layout='islands']) .parasol-desktop-shell[data-stack] > .parasol-desktop-main,
+:scope:is([data-parasol-layout='float'], [data-parasol-layout='inset'], [data-parasol-layout='islands']) .parasol-desktop-shell[data-stack] > .parasol-sidebar:not([data-mode='hidden']) {
+margin: 0;
+border-radius: 0;
+}
+:scope:is([data-parasol-layout='float'], [data-parasol-layout='inset'], [data-parasol-layout='islands']) .parasol-desktop-shell[data-stack] > .parasol-desktop-main::after {
+content: none;
+}
+:scope[data-parasol-layout][data-parasol-edges] .parasol-palette::after,
+:scope[data-parasol-layout][data-parasol-edges] [data-slot='dialog-content']::after {
+content: '';
+position: absolute;
+inset: 0;
+z-index: 10;
+border-radius: inherit;
+box-shadow: var(--parasol-look-edge);
+pointer-events: none;
+}
+:scope[data-parasol-layout][data-parasol-edges='rim'] .parasol-palette::after,
+:scope[data-parasol-layout][data-parasol-edges='rim'] [data-slot='dialog-content']::after {
+padding: 1px;
+background: linear-gradient(135deg, var(--primary), var(--parasol-hue-pink) 50%, var(--parasol-hue-sky));
+mask:
+linear-gradient(#000 0 0) content-box exclude,
+linear-gradient(#000 0 0);
+opacity: 0.7;
+}
+:scope[data-parasol-sidebar='window'] .parasol-desktop-shell > .parasol-sidebar {
+background: none;
+backdrop-filter: none;
+}
+:scope[data-parasol-sidebar='window']:is([data-parasol-layout='float'], [data-parasol-layout='inset'], [data-parasol-layout='islands']) .parasol-desktop-shell > .parasol-sidebar {
+box-shadow: none;
+}
+:scope[data-parasol-tone-sidebar] .parasol-desktop-shell > .parasol-sidebar,
+:scope[data-parasol-tone-main] .parasol-desktop-main,
+:scope[data-parasol-tone-main] [data-slot='dialog-content'],
+[data-parasol-tone]:not([data-parasol-tone='theme']) {
+--sidebar: var(--parasol-t-bg);
+--background: var(--parasol-t-bg);
+--sidebar-foreground: var(--parasol-t-fg);
+--foreground: var(--parasol-t-fg);
+--foreground-strong: var(--parasol-t-fg);
+--muted-foreground: color-mix(in srgb, var(--parasol-t-fg) var(--parasol-t-muted), var(--parasol-t-bg));
+--subtle-foreground: color-mix(in srgb, var(--parasol-t-fg) var(--parasol-t-subtle), var(--parasol-t-bg));
+--parasol-tint-hover: color-mix(in srgb, var(--parasol-t-fg) 8%, transparent);
+--parasol-tint-active: color-mix(in srgb, var(--parasol-t-fg) 14%, transparent);
+--parasol-icon-hover-bg: color-mix(in srgb, var(--parasol-t-fg) 8%, transparent);
+--border-subtle: color-mix(in srgb, var(--parasol-t-fg) 12%, transparent);
+--border: color-mix(in srgb, var(--parasol-t-fg) 18%, transparent);
+--sidebar-border: color-mix(in srgb, var(--parasol-t-fg) 12%, transparent);
+--parasol-glass-popover: var(--parasol-t-bg);
+--color-parasol-view-bg: var(--parasol-t-bg);
+color: var(--parasol-t-fg);
+}
+:scope[data-parasol-tone-sidebar]:not([data-parasol-sidebar]) .parasol-desktop-shell > .parasol-sidebar,
+[data-parasol-tone]:not([data-parasol-tone='theme']) {
+background-color: var(--parasol-t-bg);
+background-image: var(--parasol-look-backdrop, none);
+background-attachment: fixed;
+}
+:scope[data-parasol-effect-sidebar] .parasol-desktop-shell > .parasol-sidebar,
+[data-parasol-effect] {
+position: relative;
+isolation: isolate;
+}
+:scope[data-parasol-effect-window] .parasol-desktop-shell {
+isolation: isolate;
+}
+:scope[data-parasol-effect-window] .parasol-desktop-shell:not([data-stack])::before,
+:scope[data-parasol-effect-sidebar] .parasol-desktop-shell > .parasol-sidebar::before,
+[data-parasol-effect]::before {
+content: '';
+position: absolute;
+inset-inline: 0;
+inset-block-end: 0;
+block-size: 256px;
+z-index: -1;
+background-color: color-mix(in srgb, var(--parasol-look-ink-away) var(--parasol-look-dither, 30%), transparent);
+mask: var(--parasol-look-dither-mask) repeat-x left bottom / 8px 256px;
+pointer-events: none;
+}
+:scope[data-parasol-effect-window='icons'] .parasol-desktop-shell:not([data-stack])::before,
+:scope[data-parasol-effect-sidebar='icons'] .parasol-desktop-shell > .parasol-sidebar::before,
+[data-parasol-effect='icons']::before {
+background-color: color-mix(in srgb, var(--parasol-look-ink-away) var(--parasol-look-icons, 12%), transparent);
+mask:
+var(--parasol-look-icons-tile) left bottom / var(--parasol-look-icons-size),
+var(--parasol-look-dither-mask) repeat-x left bottom / 8px 256px;
+mask-composite: intersect;
+}
+:scope[data-parasol-effect-window]:not([data-parasol-tone-window], [data-parasol-sidebar]) .parasol-desktop-shell:not([data-stack])::before {
+background-color: var(--parasol-look-c1);
+}
+:scope[data-parasol-effect-window][data-parasol-tone-window] .parasol-desktop-shell:not([data-stack])::before {
+color: var(--parasol-t-fg);
+}
+:scope[data-parasol-panels]:not([data-parasol-panels-on='menus'], [data-parasol-sidebar='window'], [data-parasol-tone-sidebar]) .parasol-sidebar {
+background-color: color-mix(in srgb, var(--sidebar) var(--parasol-look-panel-keep), transparent);
+backdrop-filter: var(--parasol-look-panel-filter);
+}
+:scope[data-parasol-panels]:not([data-parasol-panels-on='sidebar']) [data-parasol-menu]:not([data-slot='destination-list']) {
+background-color: color-mix(in srgb, var(--parasol-glass-panel) var(--parasol-look-panel-keep), transparent);
+backdrop-filter: var(--parasol-look-panel-filter);
+}
+:scope[data-parasol-panels]:not([data-parasol-panels-on='sidebar']) [data-slot='popover-content'],
+:scope[data-parasol-panels]:not([data-parasol-panels-on='sidebar']) [data-parasol-toast-item] {
+background-color: color-mix(in srgb, var(--parasol-glass-popover) var(--parasol-look-panel-keep), transparent);
+backdrop-filter: var(--parasol-look-panel-filter);
+}
+:scope[data-parasol-panels]:not([data-parasol-panels-on='sidebar']) .parasol-palette,
+:scope[data-parasol-panels]:not([data-parasol-panels-on='sidebar']) [data-slot='dialog-content']:not([data-parasol-solid]),
+:scope[data-parasol-panels]:not([data-parasol-panels-on='sidebar']) [data-slot='popover-content'],
+:scope[data-parasol-panels]:not([data-parasol-panels-on='sidebar']) [data-parasol-menu] {
+--border-subtle: color-mix(in srgb, var(--foreground) 10%, transparent);
+}
+:scope[data-parasol-panels]:not([data-parasol-panels-on='sidebar']) .parasol-palette,
+:scope[data-parasol-panels]:not([data-parasol-panels-on='sidebar']) [data-slot='dialog-content']:not([data-parasol-surface]) {
+background-color: color-mix(in srgb, var(--parasol-glass-popover) var(--parasol-look-panel-keep), transparent);
+backdrop-filter: var(--parasol-look-panel-filter);
+}
+:scope[data-parasol-panels]:not([data-parasol-panels-on='sidebar']) [data-slot='dialog-content'][data-parasol-surface]:not([data-parasol-solid]) {
+background-color: color-mix(in srgb, var(--card) var(--parasol-look-panel-keep), transparent);
+backdrop-filter: var(--parasol-look-panel-filter);
+}
+:scope[data-parasol-tone-main] [data-slot='dialog-content'] {
+background-color: var(--parasol-t-bg);
+}
+:scope[data-parasol-panels][data-parasol-tone-main]:not([data-parasol-panels-on='sidebar']) [data-slot='dialog-content']:not([data-parasol-solid]) {
+background-color: color-mix(in srgb, var(--parasol-t-bg) var(--parasol-look-panel-keep), transparent);
+}
+:scope[data-parasol-panels]:not([data-parasol-panels-on='sidebar']) [data-slot='dialog-content'].parasol-settings-dialog:not([data-parasol-solid]) {
+background-color: color-mix(in srgb, var(--sidebar) var(--parasol-look-panel-keep), transparent);
+--color-parasol-view-bg: transparent;
+--parasol-sticky-fill: var(--sidebar);
+}
+:scope[data-parasol-panels]:not([data-parasol-panels-on='sidebar']) [data-slot='dialog-content'] .parasol-settings.split .parasol-settings-list {
+background-color: transparent;
+}
+:scope[data-parasol-panels]:not([data-parasol-panels-on='sidebar']) [data-parasol-pane='raised'] {
+--parasol-raised-fill: color-mix(in srgb, var(--parasol-glass-popover) var(--parasol-look-panel-keep), transparent);
+--parasol-raised-filter: var(--parasol-look-panel-filter);
+--parasol-pane-fill: transparent;
+--parasol-sticky-fill: var(--parasol-glass-popover);
+--parasol-cover-fill: var(--parasol-glass-popover);
+}
+:scope[data-parasol-panels][data-parasol-edges='lit']:not([data-parasol-panels-on='sidebar']) [data-parasol-menu],
+:scope[data-parasol-panels][data-parasol-edges='lit']:not([data-parasol-panels-on='sidebar']) [data-slot='popover-content'] {
+box-shadow: inset 0 1px 0 var(--parasol-edge-hi), var(--parasol-elevation-popover);
+}
+}
+}
+@media (prefers-reduced-transparency: reduce) {
+@scope (:root, [data-parasol-look], [data-parasol-layout]) to ([data-parasol-look], [data-parasol-layout]) {
+:scope[data-parasol-panels] {
+--parasol-look-panel-keep: 100%;
+--parasol-look-panel-filter: none;
+}
+}
+}
+@scope (:root, [data-parasol-look], [data-parasol-layout]) to ([data-parasol-look], [data-parasol-layout]) {
+:root:is(.parasol-highContrastLight, .parasol-highContrastDark) :scope[data-parasol-panels],
+:scope:is(.parasol-highContrastLight, .parasol-highContrastDark)[data-parasol-panels] {
+--parasol-look-panel-keep: 100%;
+--parasol-look-panel-filter: none;
+}
+:root:is(.parasol-highContrastLight, .parasol-highContrastDark) :scope[data-parasol-backdrop],
+:scope:is(.parasol-highContrastLight, .parasol-highContrastDark)[data-parasol-backdrop] {
+--parasol-look-backdrop: none;
+}
+}

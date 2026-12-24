@@ -1,0 +1,67 @@
+{
+	"$description": "Yang: black and white, Yin's light half (2026-11-04). A white page, near-black ink and a black accent: primary buttons and the focus ring are black; hover and pressed step up to dark gray. Raised surfaces are white on a light gray hairline. Status and tag hues are full-strength mid tones the solver darkens to their floors.",
+	"id": "yang",
+	"scheme": "light",
+	"colors": {
+		"background": "#ffffff",
+		"foreground": "#0a0a0a",
+		"accent": "#000000",
+		"danger": "#d93036",
+		"warning": "#c27400",
+		"success": "#1f8a4c",
+		"info": "#0068d6",
+		"hues": {
+			"red": "#e5484d",
+			"orange": "#f76b15",
+			"yellow": "#e2a336",
+			"green": "#30a46c",
+			"cyan": "#05a2c2",
+			"blue": "#0070f3",
+			"purple": "#8e4ec6",
+			"pink": "#d6409f",
+			"gray": "#8f8f8f"
+		}
+	},
+	"syntax": {
+		"keyword": "gray",
+		"string": "green",
+		"number": "blue",
+		"title": "purple",
+		"attr": "gray",
+		"comment": "gray"
+	},
+	"overrides": {
+		"focus.ring": {
+			"value": "#000000",
+			"why": "Black focus ring: Yang is monochrome, so its ring has no hue (2026-11-24)."
+		},
+		"focus.field-ring": {
+			"value": "rgba(10, 10, 10, 0.08)",
+			"why": "A gray wash of the ink round a focused field, the same as the generated halo but written out so the theme states it has no hue."
+		},
+		"text.foreground-strong": {
+			"value": "#000000",
+			"why": "Pure black ink, the mirror of Yin's pure white."
+		},
+		"text.primary-text": {
+			"value": "#000000",
+			"why": "Black, like the strongest text: Yang has no color accent."
+		},
+		"fill.primary-solid-hover": {
+			"value": "#2e2e2e",
+			"why": "A black fill can only lighten: hover and pressed step up to gray so the state shows."
+		},
+		"fill.primary-solid-pressed": {
+			"value": "#474747",
+			"why": "As fill.primary-solid-hover."
+		},
+		"accent.hover": {
+			"value": "#2e2e2e",
+			"why": "As fill.primary-solid-hover."
+		},
+		"accent.pressed": {
+			"value": "#474747",
+			"why": "As fill.primary-solid-hover."
+		}
+	}
+}

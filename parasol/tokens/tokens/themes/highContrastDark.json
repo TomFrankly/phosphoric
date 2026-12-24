@@ -1,0 +1,27 @@
+{
+	"$description": "High Contrast Dark: WCAG AAA. A near-black page and white ink, the kit's brand blue (#3a71ea) lightened to #7ea9ff so it keeps 7:1 as text, and Dark's tag hues (the generator solves their text to 7:1). Free for everyone.",
+	"id": "highContrastDark",
+	"scheme": "dark",
+	"contrast": "high",
+	"colors": {
+		"background": "#0a0a0a",
+		"foreground": "#ffffff",
+		"accent": "#7ea9ff",
+		"danger": "#ff7b72",
+		"warning": "#f0b45b",
+		"success": "#6fd08c",
+		"info": "#6cc4e8",
+		"hues": {
+			"red": "#d0988d",
+			"orange": "#cba27d",
+			"yellow": "#d8c283",
+			"green": "#8bb79d",
+			"cyan": "#86c3c4",
+			"blue": "#83abe1",
+			"purple": "#b49cc6",
+			"pink": "#c897ad",
+			"brown": "#bca290",
+			"gray": "#ada9a3"
+		}
+	}
+}

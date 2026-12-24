@@ -1,0 +1,19 @@
+{
+	"id": "tabular",
+	"name": "Tabular numbers",
+	"number": 60,
+	"kind": "css",
+	"from": "polish-gallery:type/tabular",
+	"what": "Counts, times and table figures use equal-width digits, so they don't jitter as they change and columns line up.",
+	"css": "tabular.css",
+	"applies": [
+		"time",
+		"[data-numeric]",
+		"td",
+		"th",
+		"Badge",
+		"kbd"
+	],
+	"ios": "same: .monospacedDigit()",
+	"default": true
+}

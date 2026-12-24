@@ -1,0 +1,46 @@
+/* Uses the scale property, so the kit's own press nudge (translate) still applies. The rest keep
+   the kit's own transition (Tailwind's `transition` at --parasol-duration-fast); scale gets a quick
+   dip and an overshooting return. */
+/* Off where <html data-parasol-flourish-off> lists 'press-scale' (setFlourishFlags). */
+:where(:root:not([data-parasol-flourish-off~='press-scale'])) {
+	@media (prefers-reduced-motion: no-preference) {
+		:is(
+			[data-slot='button'],
+			[data-slot='toggle'],
+			[data-slot='toggle-group-item']
+		) {
+			--parasol-press-colours:
+				color var(--parasol-duration-fast) var(--parasol-ease-standard),
+				background-color var(--parasol-duration-fast) var(--parasol-ease-standard),
+				border-color var(--parasol-duration-fast) var(--parasol-ease-standard),
+				outline-color var(--parasol-duration-fast) var(--parasol-ease-standard),
+				box-shadow var(--parasol-duration-fast) var(--parasol-ease-standard),
+				opacity var(--parasol-duration-fast) var(--parasol-ease-standard),
+				translate var(--parasol-duration-fast) var(--parasol-ease-standard);
+			transition:
+				scale 320ms cubic-bezier(0.34, 1.56, 0.64, 1),
+				var(--parasol-press-colours);
+		}
+		/* A toggle (aria-pressed, a Toggle, a switcher option) never dips: it changes state, it isn't
+		   pushed. Nor does a row or heading drawn as a button (data-parasol-row-button: a
+		   group's heading, a full-width New row): it isn't button-shaped, so it doesn't shrink. Nor
+		   does a button that opens a menu or popover (aria-haspopup): it opens on the press, and a
+		   trigger that shrinks while its menu opens looks like it moved away from the menu. */
+		[data-slot='button']:active:not(:disabled, [aria-disabled='true'], [aria-haspopup], [aria-pressed], [data-parasol-row-button]) {
+			scale: 0.97;
+			transition:
+				scale 80ms var(--parasol-ease-enter),
+				var(--parasol-press-colours);
+		}
+		/* Small icon buttons (24px, 28px) need a deeper dip to read. */
+		[data-slot='button']:is(.size-6, .size-7):active:not(
+				:disabled,
+				[aria-disabled='true'],
+				[aria-haspopup],
+				[aria-pressed],
+				[data-parasol-row-button]
+			) {
+			scale: 0.92;
+		}
+	}
+}

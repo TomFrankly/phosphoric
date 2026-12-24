@@ -1,0 +1,20 @@
+{
+	"id": "view-transition",
+	"name": "Shared-element morph",
+	"number": 5,
+	"kind": "behaviour",
+	"from": "polish-gallery:motion/view-transition",
+	"what": "swapLayout changes a layout between two arrangements as one motion with a view transition: parts named in both move and resize from their old box to the new one, the rest crossfades. A data-view row opening in the modal ItemDialog grows out of its row and shrinks back into it on close (packages/views/src/parts/open-morph.ts); a full page and a center peek open and close at once, a side peek keeps its own slide, and stepping between open rows doesn't morph.",
+	"applies": [
+		"List",
+		"Table",
+		"Board",
+		"Gallery",
+		"ItemPage",
+		"ItemDialog",
+		"ViewHost"
+	],
+	"ios": "Reanimated shared element transitions (sharedTransitionTag on both screens, still experimental), or a SwiftUI-backed screen with matchedGeometryEffect / iOS 18 zoom…",
+	"default": true,
+	"code": "packages/ui/src/motion/swap.ts"
+}

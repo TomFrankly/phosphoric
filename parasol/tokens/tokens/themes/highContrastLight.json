@@ -1,0 +1,27 @@
+{
+	"$description": "High Contrast Light: WCAG AAA. A white page and black ink, the kit's brand blue (#3a71ea) darkened to #0d3fb5 so it keeps 7:1 as text, and Light's tag hues (the generator solves their text to 7:1). Free for everyone.",
+	"id": "highContrastLight",
+	"scheme": "light",
+	"contrast": "high",
+	"colors": {
+		"background": "#ffffff",
+		"foreground": "#0a0a0a",
+		"accent": "#0d3fb5",
+		"danger": "#b3261e",
+		"warning": "#9a4f00",
+		"success": "#1e6b34",
+		"info": "#0b5f86",
+		"hues": {
+			"red": "#e56458",
+			"orange": "#d5803b",
+			"yellow": "#d8a32f",
+			"green": "#46a171",
+			"cyan": "#2a9d9f",
+			"blue": "#2783de",
+			"purple": "#b577d6",
+			"pink": "#db6999",
+			"brown": "#b68965",
+			"gray": "#8e8b86"
+		}
+	}
+}

@@ -1,0 +1,15 @@
+{
+	"settings": {
+		"$type": "dimension",
+		"$description": "Kit settings pages (SettingsDialog's column, WritingSettings, AppearanceSettings).",
+		"$extensions": {
+			"com.parasolui": {
+				"css": "--parasol-settings"
+			}
+		},
+		"section-gap": {
+			"$value": "{space.10}",
+			"$description": "The room above each section heading on a settings page (40px), so a section ends well before the next one's name starts."
+		}
+	}
+}

@@ -1,0 +1,16 @@
+{
+	"id": "hover-peek",
+	"name": "Hover peek preview",
+	"number": 57,
+	"kind": "behaviour",
+	"from": "polish-gallery:data/hover-peek",
+	"what": "Resting the pointer on a linked row or a mention for half a second shows a card of what it points at (its name, kind, a few values, the start of its text) without opening it. A pointer passing over shows nothing; the card never takes the focus.",
+	"code": "packages/ui/src/components/value/hover-peek.svelte",
+	"applies": [
+		"HoverPeek",
+		"RefChip",
+		"CellValue"
+	],
+	"ios": "A long press with a context menu preview (UIContextMenuInteraction's previewProvider, or react-native-ios-context-menu) shows the same card on touch.",
+	"default": true
+}

@@ -1,0 +1,28 @@
+{
+	"$description": "Everforest Light, medium contrast, from sainnhe's Everforest (MIT, github.com/sainnhe/everforest, palette.md): bg0 page, bg1 hover, bg2 wells, fg ink, its eight accents as hues. Faithful contrast: body text is Everforest's own fg (5.2:1 on the page); bg2 rather than a stepped well, so fg keeps AA on every surface. Pink and brown aren't in the palette; the generator fills them.",
+	"id": "everforestLight",
+	"scheme": "light",
+	"contrast": "faithful",
+	"colors": {
+		"background": "#fdf6e3",
+		"surface2": "#efebd4",
+		"hover": "#f4f0d9",
+		"foreground": "#5c6a72",
+		"accent": "#8da101",
+		"danger": "#f85552",
+		"warning": "#dfa000",
+		"success": "#8da101",
+		"info": "#3a94c5",
+		"hues": {
+			"red": "#f85552",
+			"orange": "#f57d26",
+			"yellow": "#dfa000",
+			"green": "#8da101",
+			"cyan": "#35a77c",
+			"blue": "#3a94c5",
+			"purple": "#df69ba",
+			"gray": "#829181"
+		}
+	},
+	"syntax": { "keyword": "red", "string": "green", "number": "purple", "title": "orange", "attr": "blue", "comment": "gray" }
+}

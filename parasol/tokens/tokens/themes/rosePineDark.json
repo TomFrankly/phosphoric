@@ -1,0 +1,26 @@
+{
+	"$description": "Rosé Pine Rosé Pine: from github.com/rose-pine/rose-pine-theme (MIT). Card #1f1d2e is the page (bg-0), the gallery's page color #191724 is bg-1. Rosé Pine and Dawn: dusky purples with a rose accent, \"soho vibes\". Loved by writers. Dawn's own rose (#d7827e) fails 3:1 on its card, so Dawn's accent here is its love (#b4637a). Dawn's muted text is darkened to reach 4.5:1. The palette has no green; success is derived.",
+	"id": "rosePineDark",
+	"scheme": "dark",
+	"colors": {
+		"background": "#1f1d2e",
+		"surface1": "#191724",
+		"foreground": "#e0def4",
+		"accent": "#ebbcba",
+		"danger": "#eb6f92",
+		"warning": "#f6c177",
+		"success": "#8bbf9f",
+		"info": "#9ccfd8",
+		"hues": {
+			"red": "#eb6f92",
+			"orange": "#ebbcba",
+			"yellow": "#f6c177",
+			"green": "#8bbf9f",
+			"cyan": "#9ccfd8",
+			"blue": "#3e8fb0",
+			"purple": "#c4a7e7",
+			"pink": "#ebbcba",
+			"gray": "#908caa"
+		}
+	}
+}

@@ -1,0 +1,17 @@
+{
+	"id": "print",
+	"name": "Print",
+	"number": 107,
+	"kind": "behaviour",
+	"from": "polish-gallery:data/print",
+	"what": "A page prints like a document: in the light theme whatever theme is shown (paper is white), table headers repeat on every page, rows, list items and pictures are never cut across a page break, headings stay with what follows, and a link to another page prints its address after its text.",
+	"code": "packages/ui/styles/print.css",
+	"applies": [
+		"ThemeState",
+		"ContentTable",
+		"table",
+		"a"
+	],
+	"ios": "Not applicable in the app; a shared PDF comes from UIPrintPageRenderer or react-native-html-to-pdf with its own light stylesheet.",
+	"default": true
+}

@@ -1,0 +1,60 @@
+{
+	"focus-ring": {
+		"$type": "dimension",
+		"$description": "Keyboard focus ring (preset 3, tuned in a focus gallery; docs/keyboard-a11y-audit.md pattern 1). One outline for every control, drawn on :focus-visible by the base rule and the .parasol-focus classes in packages/ui/styles/app.css. The colors are the theme's: focus.ring and focus.field-ring in each semantic/color.<theme>.json. An outline, not a box-shadow, so it survives forced colors and follows rounded corners.",
+		"$extensions": {
+			"com.parasolui": {
+				"css": "--parasol-focus-ring"
+			}
+		},
+		"width": {
+			"$value": {
+				"value": 2,
+				"unit": "px"
+			},
+			"$description": "Ring thickness. The design knob focusRing rewrites it (soft 3px, solid and offset 2px).",
+			"$extensions": {
+				"com.parasolui": {
+					"knobs": [
+						"focusRing"
+					]
+				}
+			}
+		},
+		"offset": {
+			"$value": {
+				"value": 2,
+				"unit": "px"
+			},
+			"$description": "Gap between the control and the ring: 2px of air, so the ring never touches the glyphs of a text toggle (critique 31). The design knob focusRing rewrites it (soft and solid 2px).",
+			"$extensions": {
+				"com.parasolui": {
+					"knobs": [
+						"focusRing"
+					]
+				}
+			}
+		},
+		"offset-inset": {
+			"$value": {
+				"value": -2,
+				"unit": "px"
+			},
+			"$description": "Offset for clipped places (menus, flush scroller rows, card edges, the segmented control): negative, so the ring is drawn inside the element. -2px is the ring width.",
+			"$extensions": {
+				"com.parasolui": {
+					"knobs": [
+						"focusRing"
+					]
+				}
+			}
+		},
+		"field-width": {
+			"$value": {
+				"value": 3,
+				"unit": "px"
+			},
+			"$description": "Width of the soft halo round a focused text field (design rule 8). Its color is the theme's focus.field-ring."
+		}
+	}
+}

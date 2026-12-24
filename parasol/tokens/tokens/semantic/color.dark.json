@@ -1,0 +1,978 @@
+{
+	"$type": "color",
+	"text": {
+		"$extensions": { "com.parasolui": { "css": "--" } },
+		"foreground-strong": {
+			"$value": "#fafafa",
+			"$extensions": {
+				"com.parasolui": {
+					"native": "foregroundStrong",
+					"contrast": { "min": 12, "on": "surfaces" }
+				}
+			}
+		},
+		"foreground": {
+			"$value": "#e0e0e0",
+			"$extensions": {
+				"com.parasolui": { "native": "foreground", "contrast": { "min": 10, "on": "surfaces" } }
+			}
+		},
+		"muted-foreground": {
+			"$value": "#c4c4c4",
+			"$extensions": {
+				"com.parasolui": { "native": "mutedForeground", "contrast": { "min": 7, "on": "surfaces" } }
+			}
+		},
+		"subtle-foreground": {
+			"$value": "#a2a2a2",
+			"$extensions": {
+				"com.parasolui": {
+					"native": "subtleForeground",
+					"contrast": { "min": 4.5, "on": "surfaces" }
+				}
+			}
+		},
+		"primary-text": {
+			"$value": "#7aa7ff",
+			"$extensions": {
+				"com.parasolui": { "native": "primaryText", "contrast": { "min": 4.5, "on": "surfaces" } }
+			}
+		},
+		"destructive-text": {
+			"$value": "#f97d7d",
+			"$extensions": {
+				"com.parasolui": {
+					"native": "destructiveText",
+					"contrast": { "min": 4.5, "on": "surfaces" }
+				}
+			}
+		},
+		"warning-text": {
+			"$value": "#e0a35a",
+			"$extensions": {
+				"com.parasolui": { "native": "warningText", "contrast": { "min": 4.5, "on": "surfaces" } }
+			}
+		},
+		"info-text": {
+			"$value": "#82aee2",
+			"$description": "Information text (notices, toasts, StatusBadge info): its own hue, apart from error, warning and success, not the accent.",
+			"$extensions": { "com.parasolui": { "contrast": { "min": 4.5, "on": "surfaces" } } }
+		},
+		"success-text": {
+			"$value": "#6cc070",
+			"$extensions": {
+				"com.parasolui": { "native": "successText", "contrast": { "min": 4.5, "on": "surfaces" } }
+			}
+		},
+		"disabled-foreground": {
+			"$value": "#7a7a7a",
+			"$extensions": {
+				"com.parasolui": {
+					"native": "disabledForeground",
+					"contrast": { "min": 3, "on": "surfaces" }
+				}
+			}
+		},
+		"light-fixed": {
+			"$value": "{gray.50}",
+			"$extensions": { "com.parasolui": { "css": "--color-parasol-text-light" } }
+		},
+		"error-bright": {
+			"$value": "#ef4444",
+			"$description": "Bright red for a form error line (Add connection).",
+			"$extensions": { "com.parasolui": { "css": "--parasol-text-error-bright" } }
+		},
+		"success-bright": {
+			"$value": "#16a34a",
+			"$description": "Bright green for a done mark in the Bulk editor.",
+			"$extensions": { "com.parasolui": { "css": "--parasol-text-success-bright" } }
+		},
+		"status-gray": {
+			"$value": "#6b6b6b",
+			"$description": "Neutral status text and the bar of a quiet callout in the block editor.",
+			"$extensions": { "com.parasolui": { "css": "--parasol-text-status-gray" } }
+		},
+		"alert-orange": {
+			"$value": "#c2410c",
+			"$description": "Orange text for a required or missing field hint.",
+			"$extensions": { "com.parasolui": { "css": "--parasol-text-alert-orange" } }
+		}
+	},
+	"fill": {
+		"$extensions": { "com.parasolui": { "css": "--" } },
+		"primary-solid": {
+			"$value": "#2a6bd1",
+			"$extensions": { "com.parasolui": { "native": "primarySolid", "contrast": { "min": 3, "on": "surface.bg-0" } } }
+		},
+		"primary-solid-hover": {
+			"$value": "#2560c0",
+			"$extensions": { "com.parasolui": { "native": "primarySolidHover" } }
+		},
+		"primary-solid-pressed": {
+			"$value": "#2056ad",
+			"$extensions": { "com.parasolui": { "native": "primarySolidPressed" } }
+		},
+		"primary-solid-foreground": {
+			"$value": "#ffffff",
+			"$extensions": {
+				"com.parasolui": {
+					"native": "primarySolidForeground",
+					"contrast": {
+						"min": 4.5,
+						"on": ["fill.primary-solid", "fill.primary-solid-hover", "fill.primary-solid-pressed"]
+					}
+				}
+			}
+		},
+		"destructive": {
+			"$value": "#d32f2f",
+			"$extensions": { "com.parasolui": { "native": "destructive" } }
+		},
+		"destructive-hover": {
+			"$value": "#c62828",
+			"$extensions": { "com.parasolui": { "native": "destructiveHover" } }
+		},
+		"destructive-pressed": {
+			"$value": "#b52424",
+			"$extensions": { "com.parasolui": { "native": "destructivePressed" } }
+		},
+		"destructive-foreground": {
+			"$value": "#ffffff",
+			"$extensions": {
+				"com.parasolui": {
+					"native": "destructiveForeground",
+					"contrast": {
+						"min": 4.5,
+						"on": ["fill.destructive", "fill.destructive-hover", "fill.destructive-pressed"]
+					}
+				}
+			}
+		}
+	},
+	"ring": {
+		"$value": "{text.foreground-strong}",
+		"$extensions": { "com.parasolui": { "native": "ring", "contrast": { "min": 12, "on": "surfaces" } } }
+	},
+	"focus": {
+		"$description": "The theme's focus rings (design rules 8 and 24). Every focus ring in the kit reads these: ring is the one keyboard ring on controls, rows and wrappers; field-ring is the soft halo round a focused text field. A monochrome theme (Yin, Yang) sets both without hue.",
+		"ring": {
+			"$value": "{text.primary-text}",
+			"$description": "The keyboard focus ring on every control (outline, rule 24): the brand tone by default.",
+			"$extensions": { "com.parasolui": { "css": "--parasol-focus-ring-color" } }
+		},
+		"field-ring": {
+			"$value": "{border.input-ring}",
+			"$description": "The halo round a focused text field (rule 8): a soft neutral wash of the ink by default, never the accent.",
+			"$extensions": { "com.parasolui": { "css": "--parasol-focus-field-ring" } }
+		}
+	},
+	"sidebar": {
+		"$description": "shadcn-svelte's sidebar-* set, for desktop tools built on shadcn. Product code doesn't read these.",
+		"$extensions": { "com.parasolui": { "css": "--sidebar" } },
+		"bg": { "$value": "{surface.bg-1}", "$extensions": { "com.parasolui": { "css": "--sidebar" } } },
+		"foreground": {
+			"$value": "{text.foreground}",
+			"$extensions": { "com.parasolui": { "contrast": { "min": 10, "on": ["sidebar.bg", "sidebar.accent"] } } }
+		},
+		"primary": { "$value": "{fill.primary-solid}" },
+		"primary-foreground": {
+			"$value": "{fill.primary-solid-foreground}",
+			"$extensions": { "com.parasolui": { "contrast": { "min": 4.5, "on": ["sidebar.primary"] } } }
+		},
+		"accent": { "$value": "{surface.hover}" },
+		"accent-foreground": {
+			"$value": "{text.foreground-strong}",
+			"$extensions": { "com.parasolui": { "contrast": { "min": 12, "on": ["sidebar.accent", "sidebar.bg"] } } }
+		},
+		"border": { "$value": "{border.1}" },
+		"ring": { "$value": "{ring}" }
+	},
+	"chart": {
+		"$description": "shadcn's chart-1..5 series colors, for desktop tools built on shadcn. Product code doesn't read these.",
+		"$extensions": { "com.parasolui": { "css": "--chart" } },
+		"1": {
+			"$value": "{swatch.dark.blue.circle}",
+			"$extensions": { "com.parasolui": { "contrast": { "min": 3, "on": "surfaces" } } }
+		},
+		"2": {
+			"$value": "{swatch.dark.green.circle}",
+			"$extensions": { "com.parasolui": { "contrast": { "min": 3, "on": "surfaces" } } }
+		},
+		"3": {
+			"$value": "{swatch.dark.orange.circle}",
+			"$extensions": { "com.parasolui": { "contrast": { "min": 3, "on": "surfaces" } } }
+		},
+		"4": {
+			"$value": "{swatch.dark.purple.circle}",
+			"$extensions": { "com.parasolui": { "contrast": { "min": 3, "on": "surfaces" } } }
+		},
+		"5": {
+			"$value": "{swatch.dark.pink.circle}",
+			"$extensions": { "com.parasolui": { "contrast": { "min": 3, "on": "surfaces" } } }
+		}
+	},
+	"border": {
+		"$extensions": { "com.parasolui": { "css": "--color-parasol-border" } },
+		"1": {
+			"$value": "#383838",
+			"$description": "The main line (1.41:1 on the page). A step over border.subtle (#353535, 1.35:1), which it was under at gray.700 (#333333, 1.31:1)."
+		},
+		"2": { "$value": "{gray.800}" },
+		"subtle": {
+			"$value": "#353535",
+			"$description": "Hairlines inside a data view: the rules between a table's cells and the edges of gallery and board cards. A step quieter than border.",
+			"$extensions": { "com.parasolui": { "css": "--border-subtle" } }
+		},
+		"control": {
+			"$value": "#7a7a7a",
+			"$extensions": {
+				"com.parasolui": {
+					"css": "--control-border",
+					"native": "controlBorder",
+					"contrast": { "min": 3, "on": "surfaces" }
+				}
+			}
+		},
+		"input-hover": {
+			"$value": "{gray.600}",
+			"$extensions": { "com.parasolui": { "css": "--color-parasol-input-border-hover" } }
+		},
+		"input-focus": {
+			"$value": "{border.control}",
+			"$extensions": { "com.parasolui": { "css": "--color-parasol-input-border-focus" } }
+		},
+		"input-ring": {
+			"$value": "color-mix(in srgb, var(--color-parasol-gray-50) 14%, transparent)",
+			"$extensions": { "com.parasolui": { "css": "--color-parasol-input-ring" } }
+		},
+		"picker-edge": {
+			"$value": "rgba(255, 255, 255, 0.1)",
+			"$description": "Border of the icon-picker container and its swatches.",
+			"$extensions": { "com.parasolui": { "css": "--parasol-border-picker-edge" } }
+		},
+		"select-edge": {
+			"$value": "rgba(255, 255, 255, 0.15)",
+			"$description": "Default border of a dropdown select.",
+			"$extensions": { "com.parasolui": { "css": "--parasol-border-select-edge" } }
+		}
+	},
+	"surface": {
+		"$extensions": { "com.parasolui": { "css": "--color-parasol" } },
+		"bg-0": { "$value": "{gray.800}", "$extensions": { "com.parasolui": { "native": "background" } } },
+		"bg-1": { "$value": "{gray.850}" },
+		"bg-2": { "$value": "{gray.900}" },
+		"drawer-well": { "$value": "{gray.750}" },
+		"raised-1": { "$value": "#262626", "$description": "One step above the page: dark themes' code blocks (Dark: #262626 on #1f1f1f, +0.029 OKLCH L). Light themes raise with a shadow, so theirs is the page." },
+		"field-bg": { "$value": "color-mix(in srgb, var(--color-parasol-text-1) 4%, transparent)", "$description": "A bounded text field's fill (Input, Textarea, Number, Time): a step above the surface it sits on. Dark themes lift with a faint wash of the text color, so it reads raised on any panel, menu or page." },
+		"view-bg": { "$value": "{surface.bg-0}", "$description": "The data views' own area: the main area's colour, with the sidebar a step below it (bg-1)." },
+		"hover": { "$value": "#2e2e2e" },
+		"selection": {
+			"$value": "#2f3d50",
+			"$description": "The text selection: 1.49:1 on the page, so selected body text (8.35:1) and links (4.62:1) keep their floor. #3a4a5e (1.83:1) left links at 3.79:1."
+		},
+		"tint-hover": {
+			"$value": "color-mix(in srgb, var(--color-parasol-text-1) 4.5%, transparent)",
+			"$extensions": { "com.parasolui": { "css": "--parasol-tint-hover" } }
+		},
+		"island-frame": {
+			"$value": "#101010",
+			"$description": "Islands' frame (look.css): a step below the sidebar, the darker of the two cards, so both read as cards sitting on it."
+		},
+		"backdrop": { "$value": "{surface.island-frame}", "$extensions": { "com.parasolui": { "native": "backdrop" } }, "$description": "What a page shows behind an app it presents (a landing page's demo window): the page in light, where the window's shadow lifts it; Islands' frame in dark, below every surface of the app." },
+		"tint-active": {
+			"$value": "color-mix(in srgb, var(--color-parasol-text-1) 8%, transparent)",
+			"$extensions": { "com.parasolui": { "css": "--parasol-tint-active" } }
+		},
+		"card-bg": {
+			"$value": "{gray.900}",
+			"$description": "Fill of a tools-list card.",
+			"$extensions": { "com.parasolui": { "css": "--color-parasol-card-bg" } }
+		},
+		"card": { "$value": "{surface.bg-0}", "$description": "A gallery or board card's fill (--card): the view's own colour, drawn by its hairline." }
+	},
+	"menu": {
+		"$extensions": { "com.parasolui": { "css": "--color-parasol-menu" } },
+		"bg": { "$value": "#2b2b2b", "$extensions": { "com.parasolui": { "native": "popover" } } },
+		"border": { "$value": "{elevation.edge.hair}" },
+		"raised-bg": { "$value": "{gray.750}", "$description": "Floating editing bars (format bar, selection bars) and their flyouts: one step above the base, as established apps do." },
+		"highlight": { "$value": "{surface.tint-hover}", "$description": "Menu row under the pointer or arrow keys: the hover tint (--parasol-tint-hover); an open submenu row takes tint-active." },
+		"separator": { "$value": "{border.1}", "$description": "Lines between menu groups; they must show on the menu surface." },
+		"danger": { "$value": "var(--color-red-400)" },
+		"panel-bg": {
+			"$value": "#2a2a2a",
+			"$description": "Fill of the launcher's action panel.",
+			"$extensions": { "com.parasolui": { "css": "--color-parasol-menu-panel-bg" } }
+		}
+	},
+	"dialog": {
+		"$extensions": { "com.parasolui": { "css": "--color-parasol-dialog" } },
+		"bg": { "$value": "#1d1d1d" },
+		"confirm-bg": { "$value": "{gray.900}" },
+		"border": { "$value": "{border.1}" },
+		"scrim": { "$value": { "colorSpace": "srgb", "components": [0, 0, 0], "alpha": 0.55 } },
+		"modal-bg": {
+			"$value": "#191919",
+			"$description": "Fill of the Modal shell (core/modal).",
+			"$extensions": { "com.parasolui": { "css": "--color-parasol-dialog-modal-bg" } }
+		}
+	},
+	"control": {
+		"$extensions": { "com.parasolui": { "css": "--color-parasol-control" } },
+		"thumb": { "$value": "#ffffff" },
+		"raised": { "$value": "{gray.600}" },
+		"track": { "$value": "{gray.700}", "$description": "A segmented switcher's track (Radio)." },
+		"track-hover": { "$value": "#3b3b3b", "$description": "An unpicked segment under the pointer (Radio): the hover wash (surface.tint-hover) painted solid over the track, so a theme can restyle the hover here." },
+		"track-edge": { "$value": "transparent", "$description": "A thin inset edge round the track." },
+		"placeholder": {
+			"$value": "{text.subtle-foreground}",
+			"$description": "Placeholder text on a control fill (a secondary select's Select...): the subtle text, or, where that is too quiet on the fill, moved until it keeps its floor there.",
+			"$extensions": { "com.parasolui": { "contrast": { "min": 4.5, "on": ["surfaces", "tone.button"] } } }
+		},
+		"value": {
+			"$value": "{text.muted-foreground}",
+			"$description": "A control's chosen value on its fill (a secondary select): the muted text, or, where that is too quiet, moved until it keeps its floor on the fill and a ladder step (1.25x) over the placeholder.",
+			"$extensions": { "com.parasolui": { "contrast": { "min": 4.5, "on": ["surfaces", "tone.button"] } } }
+		},
+		"track-foreground": {
+			"$value": "{text.muted-foreground}",
+			"$description": "An unpicked segment's label on the track (Radio): the muted text, or, where that is too quiet on the track, moved until it keeps its floor there.",
+			"$extensions": { "com.parasolui": { "contrast": { "min": 4.5, "on": ["surfaces", "control.track"] } } }
+		},
+		"raised-foreground": {
+			"$value": "{text.foreground-strong}",
+			"$description": "The chosen segment's label on its raised pill (Radio): the strong text, or, where that is too quiet on the pill, moved until it keeps its floor there.",
+			"$extensions": { "com.parasolui": { "contrast": { "min": 4.5, "on": ["surfaces", "control.raised"] } } }
+		},
+		"track-hover-foreground": {
+			"$value": "{text.foreground}",
+			"$description": "An unpicked segment's label under the pointer, on the track's hover fill (Radio): the body text, or, where that is too quiet on the hover fill, moved until it keeps its floor there.",
+			"$extensions": { "com.parasolui": { "contrast": { "min": 4.5, "on": ["surfaces", "control.track-hover"] } } }
+		}
+	},
+	"button": {
+		"$extensions": { "com.parasolui": { "css": "--color-parasol-btn" } },
+		"secondary": { "$value": "#333333" },
+		"secondary-hover": { "$value": "#3b3b3b" },
+		"secondary-pressed": { "$value": "#424242" },
+		"minimal-hover": { "$value": { "colorSpace": "srgb", "components": [1, 1, 1], "alpha": 0.1 } },
+		"ghost-hover": { "$value": { "colorSpace": "srgb", "components": [1, 1, 1], "alpha": 0.1 } },
+		"outline-hover": { "$value": { "colorSpace": "srgb", "components": [0, 0, 0], "alpha": 0.1 } },
+		"secondary-foreground": {
+			"$value": "#e2e2e2",
+			"$description": "A secondary button's label (and the kit's secondary Badge): the body text, or, where that is too quiet on the fill, moved until it keeps its floor there (design rule 72).",
+			"$extensions": { "com.parasolui": { "contrast": { "min": 4.5, "on": ["button.secondary"] } } }
+		},
+		"secondary-hover-foreground": {
+			"$value": "#ffffff",
+			"$description": "A secondary button's label under the pointer: the strong text, solved on the hover and pressed fills.",
+			"$extensions": { "com.parasolui": { "contrast": { "min": 4.5, "on": ["button.secondary-hover", "button.secondary-pressed"] } } }
+		}
+	},
+	"kbd": {
+		"$extensions": { "com.parasolui": { "css": "--color-parasol-kbd" } },
+		"foreground": {
+			"$value": "{text.muted-foreground}",
+			"$description": "A key chip's label (ShortcutKeys): the muted text, solved on every wash and fill a chip sits on (packages/tokens/build/theme/textOnFill.ts).",
+			"$extensions": { "com.parasolui": { "contrast": { "min": 4.5, "on": ["surfaces"] } } }
+		}
+	},
+	"status": {
+		"$extensions": { "com.parasolui": { "css": "--color-parasol-status" } },
+		"ok": {
+			"$value": "{text.success-text}",
+			"$description": "StatusBadge's success label (tone=\"ok\"), on a pill of itself at 12%: success-text, or, where that is too quiet on its pill on a hovered or selected row, moved until it keeps its floor there (design rule 72).",
+			"$extensions": { "com.parasolui": { "contrast": { "min": 4.5, "on": ["surfaces"] } } }
+		},
+		"warn": {
+			"$value": "{text.warning-text}",
+			"$description": "StatusBadge's warning label (tone=\"warn\"), on a pill of itself at 12%: warning-text, or, where that is too quiet on its pill on a hovered or selected row, moved until it keeps its floor there (design rule 72).",
+			"$extensions": { "com.parasolui": { "contrast": { "min": 4.5, "on": ["surfaces"] } } }
+		},
+		"error": {
+			"$value": "#ff9895",
+			"$description": "StatusBadge's error label (tone=\"error\"), on a pill of itself at 12%: destructive-text, or, where that is too quiet on its pill on a hovered or selected row, moved until it keeps its floor there (design rule 72).",
+			"$extensions": { "com.parasolui": { "contrast": { "min": 4.5, "on": ["surfaces"] } } }
+		},
+		"info": {
+			"$value": "{text.info-text}",
+			"$description": "StatusBadge's information label (tone=\"info\"), on a pill of itself at 12%: info-text, or, where that is too quiet on its pill on a hovered or selected row, moved until it keeps its floor there (design rule 72).",
+			"$extensions": { "com.parasolui": { "contrast": { "min": 4.5, "on": ["surfaces"] } } }
+		},
+		"neutral": {
+			"$value": "{text.muted-foreground}",
+			"$description": "StatusBadge's neutral label on its muted pill: the muted text, or, where that is too quiet there, moved until it keeps its floor (design rule 72).",
+			"$extensions": { "com.parasolui": { "contrast": { "min": 4.5, "on": ["surfaces"] } } }
+		}
+	},
+	"tooltip": {
+		"$extensions": { "com.parasolui": { "css": "--color-parasol-tooltip" } },
+		"bg": {
+			"$value": "{text.foreground}",
+			"$description": "The tooltip's fill, under the page color as text: the body text, moved away from the page only where the page color can't keep its floor on it or on a key chip inside it."
+		}
+	},
+	"accent": {
+		"$extensions": { "com.parasolui": { "css": "--color-parasol-accent" } },
+		"primary": { "$value": "#3a71ea" },
+		"hover": { "$value": "#5381df" },
+		"pressed": { "$value": "#395fac" },
+		"light": { "$value": "#252930" }
+	},
+	"tag": {
+		"$extensions": { "com.parasolui": { "css": "--color-parasol" } },
+		"option": {
+			"$extensions": { "com.parasolui": { "css": "--parasol-tag-option" } },
+			"default": {
+				"bg": { "$value": "{swatch.dark.default.bg}" },
+				"text": { "$value": "{swatch.dark.default.text}" },
+				"circle": { "$value": "{swatch.dark.default.circle}" }
+			},
+			"gray": {
+				"bg": { "$value": "{swatch.dark.gray.bg}" },
+				"text": { "$value": "{swatch.dark.gray.text}" },
+				"circle": { "$value": "{swatch.dark.gray.circle}" }
+			},
+			"brown": {
+				"bg": { "$value": "{swatch.dark.brown.bg}" },
+				"text": { "$value": "{swatch.dark.brown.text}" },
+				"circle": { "$value": "{swatch.dark.brown.circle}" }
+			},
+			"orange": {
+				"bg": { "$value": "{swatch.dark.orange.bg}" },
+				"text": { "$value": "{swatch.dark.orange.text}" },
+				"circle": { "$value": "{swatch.dark.orange.circle}" }
+			},
+			"yellow": {
+				"bg": { "$value": "{swatch.dark.yellow.bg}" },
+				"text": { "$value": "{swatch.dark.yellow.text}" },
+				"circle": { "$value": "{swatch.dark.yellow.circle}" }
+			},
+			"green": {
+				"bg": { "$value": "{swatch.dark.green.bg}" },
+				"text": { "$value": "{swatch.dark.green.text}" },
+				"circle": { "$value": "{swatch.dark.green.circle}" }
+			},
+			"blue": {
+				"bg": { "$value": "{swatch.dark.blue.bg}" },
+				"text": { "$value": "{swatch.dark.blue.text}" },
+				"circle": { "$value": "{swatch.dark.blue.circle}" }
+			},
+			"purple": {
+				"bg": { "$value": "{swatch.dark.purple.bg}" },
+				"text": { "$value": "{swatch.dark.purple.text}" },
+				"circle": { "$value": "{swatch.dark.purple.circle}" }
+			},
+			"pink": {
+				"bg": { "$value": "{swatch.dark.pink.bg}" },
+				"text": { "$value": "{swatch.dark.pink.text}" },
+				"circle": { "$value": "{swatch.dark.pink.circle}" }
+			},
+			"red": {
+				"bg": { "$value": "{swatch.dark.red.bg}" },
+				"text": { "$value": "{swatch.dark.red.text}" },
+				"circle": { "$value": "{swatch.dark.red.circle}" }
+			}
+		},
+		"red": { "2": { "$value": "#333235" } },
+		"brown": {
+			"1": {
+				"$value": "#f1c393",
+				"$extensions": {
+					"com.parasolui": { "contrast": { "min": 4.5, "on": ["surfaces", "tag.brown.2"] } }
+				}
+			},
+			"2": { "$value": "#323334" }
+		},
+		"yellow": {
+			"1": {
+				"$value": "#f1d393",
+				"$extensions": {
+					"com.parasolui": { "contrast": { "min": 4.5, "on": ["surfaces", "tag.yellow.2"] } }
+				}
+			},
+			"2": { "$value": "#323334" }
+		},
+		"blue": {
+			"1": {
+				"$value": "#a0c6f6",
+				"$extensions": {
+					"com.parasolui": { "contrast": { "min": 4.5, "on": ["surfaces", "tag.blue.2"] } }
+				}
+			},
+			"2": { "$value": "#2f3b46" }
+		},
+		"purple": {
+			"1": {
+				"$value": "#cfb8f2",
+				"$extensions": {
+					"com.parasolui": { "contrast": { "min": 4.5, "on": ["surfaces", "tag.purple.2"] } }
+				}
+			},
+			"2": { "$value": "#2d3136" }
+		},
+		"pink": {
+			"1": {
+				"$value": "#f1c3e3",
+				"$extensions": {
+					"com.parasolui": { "contrast": { "min": 4.5, "on": ["surfaces", "tag.pink.2"] } }
+				}
+			},
+			"2": { "$value": "#323334" }
+		},
+		"orange": { "2": { "$value": "#323334" } },
+		"green": { "2": { "$value": "#2d3637" } },
+		"highlight": {
+			"$extensions": { "com.parasolui": { "css": "--color-highlight" } },
+			"gray": { "$value": "#454545" },
+			"gray-border": { "$value": "#6b6b6b" },
+			"brown": { "$value": "#594a3a" },
+			"brown-border": { "$value": "#896d4c" },
+			"orange": { "$value": "#594733" },
+			"orange-border": { "$value": "#a87548" },
+			"yellow": { "$value": "#59563b" },
+			"yellow-border": { "$value": "#9e9249" },
+			"green": { "$value": "#35473f" },
+			"green-border": { "$value": "#548164" },
+			"blue": { "$value": "#364954" },
+			"blue-border": { "$value": "#487ca5" },
+			"purple": { "$value": "#443f57" },
+			"purple-border": { "$value": "#7a6ba8" },
+			"pink": { "$value": "#53384a" },
+			"pink-border": { "$value": "#986984" },
+			"red": { "$value": "#594141" },
+			"red-border": { "$value": "#976d6d" }
+		}
+	},
+	"code": {
+		"$extensions": { "com.parasolui": { "css": "--parasol-code" } },
+		"bg": {
+			"$value": "{surface.raised-1}",
+			"$description": "Code block fill. Dark themes: one step above the page (surface.raised-1), never below it; a near-black page (OKLCH L < 0.2) keeps the page color and shows the block by code.edge.",
+			"$extensions": { "com.parasolui": { "css": "--parasol-code-bg" } }
+		},
+		"fg": {
+			"$value": "#d4d4d4",
+			"$description": "Code block text.",
+			"$extensions": { "com.parasolui": { "css": "--parasol-code-fg" } }
+		},
+		"edge": {
+			"$value": "#3a3a3a",
+			"$description": "Code block border in dark, where the fill is too close to the page. Light has no border.",
+			"$extensions": { "com.parasolui": { "css": "--parasol-code-edge" } }
+		},
+		"inline-bg": {
+			"$value": "rgba(135, 131, 120, 0.35)",
+			"$description": "Inline code pill.",
+			"$extensions": { "com.parasolui": { "css": "--parasol-code-inline-bg" } }
+		},
+		"inline-fg": {
+			"$value": "#f97583",
+			"$description": "Inline code text.",
+			"$extensions": { "com.parasolui": { "css": "--parasol-code-inline-fg" } }
+		},
+		"well": {
+			"$value": "{code.bg}",
+			"$description": "Fill of code set into a reading surface: Reader code blocks, kbd and inline code, and inline code in a chat answer. Light: bg-1, a step below the page. Dark: code.bg, a step above it; a near-black page uses the page and draws code.well-edge and code.inline-edge.",
+			"$extensions": { "com.parasolui": { "css": "--parasol-code-well" } }
+		},
+		"well-edge": {
+			"$value": "{code.edge}",
+			"$description": "Border of a Reader code block (code.well). Light: tone.edge. Dark: code.edge, the hairline chat code blocks use; tone.edge barely shows on the raised fill.",
+			"$extensions": { "com.parasolui": { "css": "--parasol-code-well-edge" } }
+		},
+		"inline-edge": {
+			"$value": "transparent",
+			"$description": "Hairline round inline code in reading surfaces (Reader, chat answers). None where the fill sets it apart; a theme whose well is the page draws one.",
+			"$extensions": { "com.parasolui": { "css": "--parasol-code-inline-edge" } }
+		},
+		"syntax-keyword": {
+			"$value": "#ff8fa3",
+			"$description": "Syntax color: keywords in a code block.",
+			"$extensions": { "com.parasolui": { "css": "--parasol-code-syntax-keyword" } }
+		},
+		"syntax-string": {
+			"$value": "#9fdcae",
+			"$description": "Syntax color: strings.",
+			"$extensions": { "com.parasolui": { "css": "--parasol-code-syntax-string" } }
+		},
+		"syntax-number": {
+			"$value": "#8cc4ff",
+			"$description": "Syntax color: numbers.",
+			"$extensions": { "com.parasolui": { "css": "--parasol-code-syntax-number" } }
+		},
+		"syntax-comment": {
+			"$value": "#9a9a9a",
+			"$description": "Syntax color: comments.",
+			"$extensions": { "com.parasolui": { "css": "--parasol-code-syntax-comment" } }
+		},
+		"syntax-title": {
+			"$value": "#d3b5ff",
+			"$description": "Syntax color: titles, function and class names.",
+			"$extensions": { "com.parasolui": { "css": "--parasol-code-syntax-title" } }
+		},
+		"syntax-attr": {
+			"$value": "#ffb877",
+			"$description": "Syntax color: attributes.",
+			"$extensions": { "com.parasolui": { "css": "--parasol-code-syntax-attr" } }
+		}
+	},
+	"editor": {
+		"$extensions": { "com.parasolui": { "css": "--parasol-editor" } },
+		"rule": {
+			"$value": "#3a3a3a",
+			"$description": "Table lines, rules and the hairline of an autofill card in the block editor.",
+			"$extensions": { "com.parasolui": { "css": "--parasol-editor-rule" } }
+		},
+		"checkbox-edge": {
+			"$value": "#404040",
+			"$description": "Unchecked to-do box border.",
+			"$extensions": { "com.parasolui": { "css": "--parasol-editor-checkbox-edge" } }
+		},
+		"quote-edge": {
+			"$value": "#6e6e6e",
+			"$description": "Quote bar.",
+			"$extensions": { "com.parasolui": { "css": "--parasol-editor-quote-edge" } }
+		},
+		"well": {
+			"$value": "#242424",
+			"$description": "Fill of a deleted autofill block and a missing-data card.",
+			"$extensions": { "com.parasolui": { "css": "--parasol-editor-well" } }
+		},
+		"selected-edge": {
+			"$value": "#4a4a4a",
+			"$description": "Border of a selected missing-data card.",
+			"$extensions": { "com.parasolui": { "css": "--parasol-editor-selected-edge" } }
+		},
+		"table-head": {
+			"$value": "#2a2a2a",
+			"$description": "Table header cells.",
+			"$extensions": { "com.parasolui": { "css": "--parasol-editor-table-head" } }
+		},
+		"table-head-reader": {
+			"$value": "{tone.sunken}",
+			"$description": "Header cells of a table in a Reader article.",
+			"$extensions": { "com.parasolui": { "css": "--parasol-editor-table-head-reader" } }
+		},
+		"table-head-preview": {
+			"$value": "{surface.bg-1}",
+			"$description": "Header cells of a table in a read-only block preview (chat and Learn answers, AI blocks).",
+			"$extensions": { "com.parasolui": { "css": "--parasol-editor-table-head-preview" } }
+		},
+		"table-stripe": {
+			"$value": "{surface.bg-1}",
+			"$description": "Every other body row of a table in a Reader article. A theme with unstriped rows (Yin) uses the page; rows keep their borders.",
+			"$extensions": { "com.parasolui": { "css": "--parasol-editor-table-stripe" } }
+		},
+		"table-edge": {
+			"$value": "{border.1}",
+			"$description": "The edge of a content table and the rules between its columns: the same line as its rows (border), never a quieter one.",
+			"$extensions": { "com.parasolui": { "css": "--parasol-editor-table-edge" } }
+		},
+		"handle-hover": {
+			"$value": "#2f2f2f",
+			"$description": "Block grip on hover.",
+			"$extensions": { "com.parasolui": { "css": "--parasol-editor-handle-hover" } }
+		},
+		"list-select-edge": {
+			"$value": "#8cf",
+			"$description": "Outline of a selected list item. Same in every theme.",
+			"$extensions": { "com.parasolui": { "css": "--parasol-editor-list-select-edge" } }
+		},
+		"link-preview-edge": {
+			"$value": "#e5e5e5",
+			"$description": "Border and divider of the link hover card. The old name was never set, so it always showed its light fallback; the same in every theme.",
+			"$extensions": { "com.parasolui": { "css": "--parasol-editor-link-preview-edge" } }
+		},
+		"link-preview-bg": {
+			"$value": "#ffffff",
+			"$description": "Link hover card fill (always light, as before).",
+			"$extensions": { "com.parasolui": { "css": "--parasol-editor-link-preview-bg" } }
+		},
+		"link-preview-fg": {
+			"$value": "#222222",
+			"$description": "Link hover card button text on hover (always dark, as before).",
+			"$extensions": { "com.parasolui": { "css": "--parasol-editor-link-preview-fg" } }
+		},
+		"autofill-dot": {
+			"$value": "#5a8cef",
+			"$description": "The autofill marker beside a block.",
+			"$extensions": { "com.parasolui": { "css": "--parasol-editor-autofill-dot" } }
+		},
+		"link-hold-bg": {
+			"$value": "rgba(255, 255, 255, 0.2)",
+			"$description": "Background of a link while its format hold is open.",
+			"$extensions": { "com.parasolui": { "css": "--parasol-editor-link-hold-bg" } }
+		},
+		"mention-trigger-bg": {
+			"$value": "rgba(255, 255, 255, 0.07)",
+			"$description": "Box around the / and @ trigger and its Type to search hint.",
+			"$extensions": { "com.parasolui": { "css": "--parasol-editor-mention-trigger-bg" } }
+		},
+		"chip-hover-fill": {
+			"$value": "rgba(255, 255, 255, 0.08)",
+			"$description": "Hover fill of an inline mention, missing-data or formula chip.",
+			"$extensions": { "com.parasolui": { "css": "--parasol-editor-chip-hover-fill" } }
+		},
+		"drop-line": {
+			"$value": "#2563eb",
+			"$description": "The line that shows where a dragged block lands.",
+			"$extensions": { "com.parasolui": { "css": "--parasol-editor-drop-line" } }
+		},
+		"autofill-wash": {
+			"$value": "rgba(79, 125, 222, 0.18)",
+			"$description": "Blue wash behind an autofill token being edited.",
+			"$extensions": { "com.parasolui": { "css": "--parasol-editor-autofill-wash" } }
+		},
+		"autofill-grip": {
+			"$value": "#ffffff",
+			"$description": "The grip dots on an autofill block's handle, on the accent.",
+			"$extensions": { "com.parasolui": { "css": "--parasol-editor-autofill-grip" } }
+		}
+	},
+	"annotator": {
+		"stage": {
+			"$value": "{surface.hover}",
+			"$description": "The image annotator's stage, the area behind the image where the zoom bar floats. Its toolbar and Backdrop pane are the page, so the stage is the hover fill; on a near-black page it steps further up (OKLCH L +0.074 over the page) so the bars read against it.",
+			"$extensions": { "com.parasolui": { "css": "--parasol-annotator-stage" } }
+		}
+	},
+	"formula": {
+		"$description": "The formula editor: syntax colors, property chips and the type warning. Each is a role over an existing token.",
+		"$extensions": { "com.parasolui": { "css": "--parasol-formula" } },
+		"function": {
+			"$value": "{tag.purple.1}",
+			"$description": "Formula syntax: a built-in function name (upper, if).",
+			"$extensions": { "com.parasolui": { "css": "--parasol-formula-function" } }
+		},
+		"keyword": {
+			"$value": "{tag.blue.1}",
+			"$description": "Formula syntax: true, false, and, or, not.",
+			"$extensions": { "com.parasolui": { "css": "--parasol-formula-keyword" } }
+		},
+		"string": {
+			"$value": "{text.success-text}",
+			"$description": "Formula syntax: a quoted string.",
+			"$extensions": { "com.parasolui": { "css": "--parasol-formula-string" } }
+		},
+		"number": {
+			"$value": "{text.warning-text}",
+			"$description": "Formula syntax: a number.",
+			"$extensions": { "com.parasolui": { "css": "--parasol-formula-number" } }
+		},
+		"comment": {
+			"$value": "{text.subtle-foreground}",
+			"$description": "Formula syntax: a /* comment */.",
+			"$extensions": { "com.parasolui": { "css": "--parasol-formula-comment" } }
+		},
+		"operator": {
+			"$value": "{text.foreground-strong}",
+			"$description": "Formula syntax: operators, brackets and names, the formula text color.",
+			"$extensions": { "com.parasolui": { "css": "--parasol-formula-operator" } }
+		},
+		"error": {
+			"$value": "{text.destructive-text}",
+			"$description": "Formula syntax: the wavy underline under an error, and the error message.",
+			"$extensions": { "com.parasolui": { "css": "--parasol-formula-error" } }
+		},
+		"match": {
+			"$value": "{tag.blue.2}",
+			"$description": "The fill behind the bracket that pairs with the one at the caret.",
+			"$extensions": { "com.parasolui": { "css": "--parasol-formula-match" } }
+		},
+		"chip": {
+			"$value": "{surface.bg-2}",
+			"$description": "A property chip (a page data reference) in a formula, the docs and the reference list.",
+			"$extensions": { "com.parasolui": { "css": "--parasol-formula-chip" } }
+		},
+		"chip-text": {
+			"$value": "{text.foreground-strong}",
+			"$description": "Text on a property chip.",
+			"$extensions": { "com.parasolui": { "css": "--parasol-formula-chip-text" } }
+		},
+		"chip-selected": {
+			"$value": "color-mix(in srgb, Highlight 55%, transparent)",
+			"$description": "A property chip inside the text selection: the system selection color.",
+			"$extensions": { "com.parasolui": { "css": "--parasol-formula-chip-selected" } }
+		},
+		"chip-missing": {
+			"$value": "{tag.highlight.orange}",
+			"$description": "A chip whose property is gone: a step darker than the field so it shows.",
+			"$extensions": { "com.parasolui": { "css": "--parasol-formula-chip-missing" } }
+		},
+		"chip-missing-text": {
+			"$value": "{text.warning-text}",
+			"$description": "Text on a missing chip.",
+			"$extensions": { "com.parasolui": { "css": "--parasol-formula-chip-missing-text" } }
+		},
+		"chip-unreachable": {
+			"$value": "{tag.red.2}",
+			"$description": "A chip whose page can't be reached.",
+			"$extensions": { "com.parasolui": { "css": "--parasol-formula-chip-unreachable" } }
+		},
+		"chip-unreachable-text": {
+			"$value": "{text.destructive-text}",
+			"$description": "Text on an unreachable chip (struck through).",
+			"$extensions": { "com.parasolui": { "css": "--parasol-formula-chip-unreachable-text" } }
+		},
+		"type-warning": {
+			"$value": "{tag.orange.2}",
+			"$description": "The result-type pill when the type doesn't fit the property, and its info button's hover.",
+			"$extensions": { "com.parasolui": { "css": "--parasol-formula-type-warning" } }
+		},
+		"type-warning-text": {
+			"$value": "{text.warning-text}",
+			"$description": "Text and icon on the type warning.",
+			"$extensions": { "com.parasolui": { "css": "--parasol-formula-type-warning-text" } }
+		}
+	},
+	"ai": {
+		"$description": "AI surfaces: the AI block card, Ask AI and AI autofill.",
+		"$extensions": { "com.parasolui": { "css": "--parasol-ai" } },
+		"beam": {
+			"$value": "{accent.primary}",
+			"$description": "The beam that travels around an AI block card while it writes.",
+			"$extensions": { "com.parasolui": { "css": "--parasol-ai-beam" } }
+		},
+		"written": {
+			"$value": "color-mix(in srgb, var(--color-parasol-green-1) 12%, transparent)",
+			"$description": "The Written pill after Ask AI fills a formula.",
+			"$extensions": { "com.parasolui": { "css": "--parasol-ai-written" } }
+		},
+		"written-text": {
+			"$value": "{text.success-text}",
+			"$description": "Text on the Written pill.",
+			"$extensions": { "com.parasolui": { "css": "--parasol-ai-written-text" } }
+		},
+		"error": {
+			"$value": "color-mix(in srgb, var(--color-parasol-red-1) 10%, transparent)",
+			"$description": "The wash behind an AI autofill error.",
+			"$extensions": { "com.parasolui": { "css": "--parasol-ai-error" } }
+		},
+		"error-text": {
+			"$value": "{text.destructive-text}",
+			"$description": "Text on the AI error wash.",
+			"$extensions": { "com.parasolui": { "css": "--parasol-ai-error-text" } }
+		},
+		"bubble": {
+			"$value": "color-mix(in srgb, var(--muted) 55%, transparent)",
+			"$description": "A chat message's bubble: the hover surface at 55%, so it sits a step off whatever it is on.",
+			"$extensions": { "com.parasolui": { "css": "--parasol-ai-bubble" } }
+		}
+	},
+	"tone": {
+		"$extensions": { "com.parasolui": { "css": "--parasol-tone" } },
+		"sunken": {
+			"$value": "#131313",
+			"$description": "Quiet fill for wells, code, chips and raised rows. Older name: --color-mode-bg-2.",
+			"$extensions": { "com.parasolui": { "css": "--parasol-tone-sunken" } }
+		},
+		"edge": {
+			"$value": "#252424",
+			"$description": "The hairline border of cards, inputs and wells. Older name: --color-mode-border-1.",
+			"$extensions": { "com.parasolui": { "css": "--parasol-tone-edge" } }
+		},
+		"hover": {
+			"$value": "#252424",
+			"$description": "Row hover and menu highlight fill. Older name: --color-mode-hover-color.",
+			"$extensions": { "com.parasolui": { "css": "--parasol-tone-hover" } }
+		},
+		"button": {
+			"$value": "#303030",
+			"$description": "Secondary button fill. Older name: --color-mode-button-bg-secondary.",
+			"$extensions": { "com.parasolui": { "css": "--parasol-tone-button" } }
+		},
+		"button-hover": {
+			"$value": "#353536",
+			"$description": "Older name: --color-mode-button-bg-secondary-hover.",
+			"$extensions": { "com.parasolui": { "css": "--parasol-tone-button-hover" } }
+		},
+		"button-pressed": {
+			"$value": "#3e4042",
+			"$description": "Older name: --color-mode-button-bg-secondary-pressed.",
+			"$extensions": { "com.parasolui": { "css": "--parasol-tone-button-pressed" } }
+		},
+		"accent-hover": {
+			"$value": "#b5caf9",
+			"$description": "Accent text on hover. Older name: --color-mode-accent-color-hover.",
+			"$extensions": { "com.parasolui": { "css": "--parasol-tone-accent-hover" } }
+		},
+		"accent-wash": {
+			"$value": "#2d323c",
+			"$description": "Pale accent fill. Older name: --color-mode-accent-color-light.",
+			"$extensions": { "com.parasolui": { "css": "--parasol-tone-accent-wash" } }
+		},
+		"info": {
+			"$value": "{text.info-text}",
+			"$description": "Info text. Older name: --color-mode-blue-1.",
+			"$extensions": { "com.parasolui": { "css": "--parasol-tone-info" } }
+		},
+		"info-wash": {
+			"$value": "#303842",
+			"$description": "Pale information fill.",
+			"$extensions": { "com.parasolui": { "css": "--parasol-tone-info-wash" } }
+		},
+		"warning-wash": {
+			"$value": "#3d312b",
+			"$description": "Pale warning fill. Older name: --color-mode-orange-2.",
+			"$extensions": { "com.parasolui": { "css": "--parasol-tone-warning-wash" } }
+		},
+		"danger-wash": {
+			"$value": "#692020",
+			"$description": "Pale danger fill. Older names: --color-mode-red-2, --color-mode-danger-color-light.",
+			"$extensions": { "com.parasolui": { "css": "--parasol-tone-danger-wash" } }
+		},
+		"text-shadow": {
+			"$value": {"colorSpace": "srgb", "components": [0, 0, 0], "alpha": 0.15},
+			"$description": "Text shadow color on glassy surfaces. Older name: --color-mode-text-shadow.",
+			"$extensions": { "com.parasolui": { "css": "--parasol-tone-text-shadow" } }
+		},
+		"scrollbar-thumb": {
+			"$value": "rgba(255, 255, 255, 0.15)",
+			"$description": "Scrollbar thumb.",
+			"$extensions": { "com.parasolui": { "css": "--parasol-tone-scrollbar-thumb" } }
+		},
+		"scrollbar-thumb-hover": {
+			"$value": "rgba(255, 255, 255, 0.25)",
+			"$description": "Scrollbar thumb on hover.",
+			"$extensions": { "com.parasolui": { "css": "--parasol-tone-scrollbar-thumb-hover" } }
+		},
+		"text-select": {
+			"$value": "rgba(39, 87, 211, 0.35)",
+			"$description": "Background of selected text on the page.",
+			"$extensions": { "com.parasolui": { "css": "--parasol-tone-text-select" } }
+		},
+		"row-hover": {
+			"$value": "rgba(255, 255, 255, 0.1)",
+			"$description": "Hover and highlight fill of an icon-picker row.",
+			"$extensions": { "com.parasolui": { "css": "--parasol-tone-row-hover" } }
+		},
+		"row-current-edge": {
+			"$value": "rgba(255, 255, 255, 0.25)",
+			"$description": "Border of the current icon in the icon picker.",
+			"$extensions": { "com.parasolui": { "css": "--parasol-tone-row-current-edge" } }
+		},
+		"remove-hover": {
+			"$value": "rgba(255, 255, 255, 0.15)",
+			"$description": "Hover fill of the remove cross on a select chip.",
+			"$extensions": { "com.parasolui": { "css": "--parasol-tone-remove-hover" } }
+		},
+		"icon-button-hover": {
+			"$value": "rgba(255, 255, 255, 0.1)",
+			"$description": "Hover fill of the date picker's clear button.",
+			"$extensions": { "com.parasolui": { "css": "--parasol-tone-icon-button-hover" } }
+		}
+	},
+	"state": {
+		"$type": "number",
+		"opened-mix": {
+			"$value": "18%",
+			"$description": "How much accent the open item (its page showing) mixes into its background: a data view row, a record card. Solved per theme to its strength on the page (packages/tokens/build/theme/states.ts).",
+			"$extensions": { "com.parasolui": { "css": "--parasol-opened-mix" } }
+		},
+		"selected-mix": {
+			"$value": "27%",
+			"$description": "How much accent a selected item mixes into its background: data view rows, cards and calendar items, selected blocks in the editor. Solved per theme to its strength on the page (states.ts).",
+			"$extensions": { "com.parasolui": { "css": "--parasol-selected-mix" } }
+		}
+	}
+}

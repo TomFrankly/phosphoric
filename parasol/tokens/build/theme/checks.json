@@ -1,0 +1,50 @@
+[
+	{
+		"id": "floors",
+		"name": "Text roles keep their contrast floor",
+		"rules": [2, 60],
+		"about": "A token that declares a contrast floor keeps it on every background the floor names, at the theme's contrast level. The primary fill (a checked checkbox, the on switch) holds 3:1 on the page."
+	},
+	{
+		"id": "on-fill",
+		"name": "Text is readable on every fill it sits on",
+		"rules": [72],
+		"about": "Every pair in the text-on-fill map keeps its floor: rows, buttons, key chips, tooltips, controls, tags. Selected text (the body text and links) keeps its floor on the text selection."
+	},
+	{
+		"id": "code",
+		"name": "Dark code blocks sit above the page",
+		"rules": [71],
+		"about": "In a dark theme code is never darker than the page, and its edge shows on its fill."
+	},
+	{
+		"id": "states",
+		"name": "Hover, pressed, open and selected read in order",
+		"rules": [117],
+		"about": "Each row state (hover, pressed, open, selected) steps from the page toward the ink (lighter in a dark theme) and sits in its band on the page (states.ts) and a step above the one under it: pressed over hover, the open row over hover, selected over open. A solid hover fill (--muted) shows on the page without shouting. The secondary button sits in BUTTON_BAND, and its hover and pressed fills each step further from the page."
+	},
+	{
+		"id": "layers",
+		"name": "Layers sit above the page, and a scrim leaves it readable",
+		"rules": [117],
+		"about": "In a dark theme the menu, popover and toast fill is lighter than the page by at least DARK_LAYER_LIFT (OKLCH lightness): a shadow can't lift a layer off a dark page. The dialog scrim's opacity sits in SCRIM_BAND, so the page behind still reads as context."
+	},
+	{
+		"id": "tiers",
+		"name": "Text tiers stay apart",
+		"rules": [118],
+		"about": "Each rung of the text ladder (strong, body, muted, subtle, disabled) keeps at least TIER_STEP times the contrast of the one under it, so two tiers never paint the same gray. Placeholder text sits a tier under the muted text, and colored text (links, status) a tier under the body text and, in a dark theme, at most COLOR_TEXT_MAX."
+	},
+	{
+		"id": "status",
+		"name": "Status colors stay apart",
+		"rules": [118],
+		"about": "Error, warning, success and info text keep their hues at least STATUS_HUE_GAP degrees apart (OKLCH), so a notice's tone reads without its icon. A grey tone is told apart by its icon and isn't held to it."
+	},
+	{
+		"id": "lines",
+		"name": "Dividers and the text selection show",
+		"rules": [119],
+		"about": "A data view's hairline (border.subtle) is at least SUBTLE_LINE_MIN on the page and never stronger than the main line (border.1). The text selection is at least SELECTION_MIN on the page; the body text and links keep their floor on it (checked under on-fill), since selected text keeps its own color."
+	}
+]

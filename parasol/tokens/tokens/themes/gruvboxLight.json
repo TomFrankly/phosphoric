@@ -1,0 +1,26 @@
+{
+	"$description": "Gruvbox Light: from github.com/gruvbox-community/gruvbox (MIT/X11). Card #fbf1c7 is the page (bg-0), the gallery's page color #ebdbb2 is bg-1. Retro warm browns with orange and yellow. A cult favorite with developers; the closest to Sepia and Everforest, so it adds least on the light side.",
+	"id": "gruvboxLight",
+	"scheme": "light",
+	"colors": {
+		"background": "#fbf1c7",
+		"surface1": "#ebdbb2",
+		"foreground": "#3c3836",
+		"accent": "#af3a03",
+		"danger": "#9d0006",
+		"warning": "#b57614",
+		"success": "#79740e",
+		"info": "#427b58",
+		"hues": {
+			"red": "#9d0006",
+			"orange": "#af3a03",
+			"yellow": "#b57614",
+			"green": "#79740e",
+			"cyan": "#427b58",
+			"blue": "#076678",
+			"purple": "#8f3f71",
+			"pink": "#8f3f71",
+			"gray": "#665c54"
+		}
+	}
+}

@@ -1,0 +1,17 @@
+{
+	"id": "sliding-tabs",
+	"name": "Sliding tab pill",
+	"number": 36,
+	"kind": "behaviour",
+	"from": "polish-gallery:layout/sliding-tabs",
+	"what": "Every switcher (the kit ToggleGroup and Radio, the kit Tabs such as the editor's Properties / Content, and the desktop SegmentedControl) has one pill that slides from the old choice to the new one on a snappy spring, instead of the fill blinking across. It is placed without motion on first paint and on a resize, and under reduced motion it fades in at the new place. On by default since the designer critique (finding 19, 2026-10-24).",
+	"code": "packages/ui/src/components/toggle-group/slide.ts",
+	"applies": [
+		"ToggleGroup",
+		"RadioGroup",
+		"Tabs",
+		"SegmentedControl"
+	],
+	"ios": "@react-native-segmented-control/segmented-control (the native sliding thumb); custom tabs: a Reanimated shared value for the pill's x with withSpring",
+	"default": true
+}

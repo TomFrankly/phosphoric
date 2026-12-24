@@ -1,0 +1,66 @@
+{
+	"$description": "Neo-Brutal Dark (Ink), the dark half of Neo-Brutal (design/theme-ideas-gallery/pro.js, 'nb'): near-black ink surfaces, white text and outlines, a yellow accent, and hard shadows in the accent color (semantic/shape.neoBrutalDark.json).",
+	"id": "neoBrutalDark",
+	"scheme": "dark",
+	"colors": {
+		"background": "#1a1a1a",
+		"foreground": "#ffffff",
+		"accent": "#ffd23f",
+		"danger": "#ff5a5f",
+		"warning": "#ff9f1c",
+		"success": "#5ee08a",
+		"info": "#5ad8f0",
+		"hues": {
+			"red": "#ff5a5f",
+			"orange": "#ff9f1c",
+			"yellow": "#ffd23f",
+			"green": "#5ee08a",
+			"cyan": "#5ad8f0",
+			"blue": "#6ea8ff",
+			"purple": "#b388ff",
+			"pink": "#ff8ad8"
+		}
+	},
+	"overrides": {
+		"elevation.alpha.card.a1": {
+			"value": 0,
+			"why": "Neo-Brutal has no soft shadows: lifted surfaces get the shape layer's hard offset drop (semantic/shape.<id>.json) instead."
+		},
+		"elevation.alpha.card.a2": {
+			"value": 0,
+			"why": "Neo-Brutal has no soft shadows: lifted surfaces get the shape layer's hard offset drop (semantic/shape.<id>.json) instead."
+		},
+		"elevation.alpha.card.a3": {
+			"value": 0,
+			"why": "Neo-Brutal has no soft shadows: lifted surfaces get the shape layer's hard offset drop (semantic/shape.<id>.json) instead."
+		},
+		"elevation.alpha.card.a4": {
+			"value": 0,
+			"why": "Neo-Brutal has no soft shadows: lifted surfaces get the shape layer's hard offset drop (semantic/shape.<id>.json) instead."
+		},
+		"elevation.alpha.popover.a1": {
+			"value": 0,
+			"why": "Neo-Brutal has no soft shadows: lifted surfaces get the shape layer's hard offset drop (semantic/shape.<id>.json) instead."
+		},
+		"elevation.alpha.popover.a2": {
+			"value": 0,
+			"why": "Neo-Brutal has no soft shadows: lifted surfaces get the shape layer's hard offset drop (semantic/shape.<id>.json) instead."
+		},
+		"elevation.alpha.popover.a3": {
+			"value": 0,
+			"why": "Neo-Brutal has no soft shadows: lifted surfaces get the shape layer's hard offset drop (semantic/shape.<id>.json) instead."
+		},
+		"elevation.alpha.popover.a4": {
+			"value": 0,
+			"why": "Neo-Brutal has no soft shadows: lifted surfaces get the shape layer's hard offset drop (semantic/shape.<id>.json) instead."
+		},
+		"elevation.edge.hi": {
+			"value": "#ffffff00",
+			"why": "No top highlight: the shape layer's ink outline is the edge."
+		},
+		"button.secondary": {
+			"value": "{surface.hover}",
+			"why": "A flat fill from the theme's own surfaces, so the quiet text a secondary control carries (a dropdown's placeholder) keeps 4.5:1; the shape layer's outline sets the button apart."
+		}
+	}
+}
