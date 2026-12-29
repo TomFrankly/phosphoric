@@ -111,7 +111,8 @@ test('in Notion’s dev shell: the database’s rows, a token, and a save over t
 	expect(errors).toEqual([])
 })
 
-test('a page of every block, edited here and there, changes only where it was edited', async ({ page }) => {
+test('a page of every block, edited here and there, changes only where it was edited', async ({ page, context }) => {
+	await context.grantPermissions(['clipboard-write'])
 	const errors = watch(page)
 	const PAGE = readFileSync(new URL('../block/every-block.md', import.meta.url), 'utf8').trimEnd()
 	const texts = new Map<string, string>()
@@ -122,6 +123,8 @@ test('a page of every block, edited here and there, changes only where it was ed
 		const request = route.request()
 		const headers = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' }
 		if (request.method() === 'OPTIONS') return route.fulfill({ status: 204, headers })
+		// The YouTube video is the page's second.
+		if (request.url().includes('/children')) return route.fulfill({ headers, json: { results: ['first', 'second'].map((id) => ({ id, type: 'video' })), has_more: false, next_cursor: null } })
 		const id = new URL(request.url()).pathname.split('/')[3]
 		let markdown = texts.get(id) ?? PAGE
 		if (request.method() === 'PATCH') {
@@ -144,6 +147,9 @@ test('a page of every block, edited here and there, changes only where it was ed
 	await video.scrollIntoViewIfNeeded()
 	await expect.poll(() => video.locator('img').evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(480)
 	await expect(screen.getByRole('button', { name: 'Open in Notion', exact: true })).toHaveCount(15)
+	await expect(screen.getByRole('button', { name: 'Copy link', exact: true })).toHaveCount(15)
+	await video.getByRole('button', { name: 'Copy link', exact: true }).click()
+	await expect(screen.getByRole('status')).toHaveText('Link to the block copied')
 	// Opened and looked at, nothing is sent.
 	await page.waitForTimeout(2000)
 	expect(saves).toBe(0)

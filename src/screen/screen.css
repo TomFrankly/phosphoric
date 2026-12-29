@@ -268,17 +268,23 @@ body {
 }
 .kept-head {
 	display: flex;
-	justify-content: space-between;
-	gap: 1rem;
-}
-.kept-open {
-	flex: none;
+	gap: var(--cell);
 	margin-right: calc(-1 * var(--parasol-space-3));
+}
+.kept-head .pm-unsupported-name {
+	flex: 1;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.kept-button {
+	flex: none;
 	padding: 0 0.6rem;
 	color: #000;
 	background: var(--bar);
 }
-.kept-open:is(:hover, :focus-visible),
+.kept-button:is(:hover, :focus-visible),
 .kept-still:is(:hover, :focus-visible) .kept-play {
 	color: #000;
 	background: #fff;

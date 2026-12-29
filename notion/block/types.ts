@@ -4,6 +4,8 @@
  * the public API with a token. Each has a stand-in (stand-in.ts) for running outside Notion.
  */
 
+import type { Block } from './place'
+
 /** A page in the database. */
 export type Row = { id: string; title: string; /** When it last changed (ISO). */ edited: string | null }
 export type RowsState = { status: 'loading' | 'ready' | 'error'; rows: Row[]; /** There are more than Notion gives at once. */ more: boolean; error?: string }
@@ -32,6 +34,8 @@ export interface Bodies {
 	change(id: string, change: BodyChange): Promise<Body>
 	/** Sends a file, and answers what a page's text names it by. */
 	upload(file: File): Promise<string>
+	/** The blocks right under a page or a block, in order. */
+	children(id: string): Promise<Block[]>
 	trash(id: string): Promise<void>
 	/** A page that needn't be in the database. */
 	page(id: string): Promise<Row>

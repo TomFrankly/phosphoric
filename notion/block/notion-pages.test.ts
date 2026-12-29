@@ -2,6 +2,7 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import type { Ask, Tools } from '../../src/screen/pages'
 import { idIn, NotionPages, youtube } from './notion-pages'
 import { idOf, standIn } from './stand-in'
+import type { Rows } from './types'
 
 beforeEach(() => {
 	vi.stubGlobal('window', { addEventListener() {}, removeEventListener() {} })
@@ -70,21 +71,44 @@ test('asks for a token once, however much is waiting for it, and keeps it', asyn
 	expect(asked).toHaveLength(2)
 })
 
-test('a block that can’t be edited opens its page in Notion, and a YouTube video has its still', async () => {
-	const { tools } = start()
-	const shown = vi.spyOn((store as unknown as { notion: { open(id: string): Promise<void> } }).notion, 'open').mockResolvedValue()
+test('a block that can’t be edited opens its page in Notion and gives its own link, and a YouTube video has its still', async () => {
+	const { tools, made, asked } = start()
+	const { notion } = store as unknown as { notion: Rows }
+	const copied = vi.fn(async (_: string) => {})
+	vi.stubGlobal('navigator', { clipboard: { writeText: copied } })
+	const shown = vi.spyOn(notion, 'open').mockResolvedValue()
+	// The second video is in a list, under the first.
+	const tag = (id: string) => `<video source="https://youtu.be/${id}" />`
+	vi.spyOn(made, 'read').mockResolvedValue({ markdown: `${tag('aaaaaaaaaaa')}\n\n- One\n  ${tag('bbbbbbbbbbb')}\n- Two\n\n<unknown url="https://app.notion.com/p/${'1'.repeat(32)}#${'2'.repeat(32)}" alt="breadcrumb" />`, truncated: false, warnings: [] })
+	const children = vi.spyOn(made, 'children').mockImplementation(async (id) => (id === 'item' ? [{ id: 'in-side', type: 'video' }] : [{ id: 'out-side', type: 'video' }, { id: 'item', type: 'bulleted_list_item', has_children: true }, { id: 'two', type: 'bulleted_list_item' }, { id: 'crumb', type: 'breadcrumb' }]))
 	await store.list()
-	await store.read(idOf(1))
+	const doc = await store.read(idOf(1))
+	const page = `https://app.notion.com/p/${idOf(1).replaceAll('-', '')}`
+	const pressAll = () => doc.descendants((node, pos) => void (node.type.name === 'unsupported_block' && store.kept(node.attrs.json)!.buttons!.find((b) => b.label === 'Copy link')?.run(doc, pos)))
+	pressAll()
+	await vi.waitFor(() => expect(copied).toHaveBeenCalledTimes(3))
+	expect(copied.mock.calls.flat().sort()).toEqual([`${page}#${'2'.repeat(32)}`, `${page}#inside`, `${page}#outside`])
+	// Something was added in Notion meanwhile: better the page than another block.
+	copied.mockClear()
+	children.mockResolvedValue([])
+	pressAll()
+	await vi.waitFor(() => expect(copied).toHaveBeenCalledTimes(3))
+	expect(copied.mock.calls.flat().filter((url) => url === page)).toHaveLength(2)
+	// Where the browser won't copy, the link is shown.
+	copied.mockRejectedValueOnce(new Error('Not allowed'))
+	store.kept({ type: 'notion_video' })!.buttons![1].run(doc, 0)
+	await vi.waitFor(() => expect(asked.at(-1)).toMatchObject({ kind: 'line', value: page }))
+	tools.tell.mockClear()
 	const video = store.kept({ type: 'notion_video', text: 'A talk', notion: '<video source="https://www.youtube.com/watch?v=aqz-KE-bpKQ&amp;t=9">\nA talk\n</video>' })!
-	expect(video).toMatchObject({ name: 'YouTube', text: 'A talk', still: 'https://i.ytimg.com/vi/aqz-KE-bpKQ/hqdefault.jpg', open: { label: 'Open in Notion' } })
-	video.open!.run()
+	expect(video).toMatchObject({ name: 'YouTube', text: 'A talk', still: 'https://i.ytimg.com/vi/aqz-KE-bpKQ/hqdefault.jpg', buttons: [{ label: 'Open in Notion' }, { label: 'Copy link' }] })
+	video.buttons![0].run(doc, 0)
 	expect(shown).toHaveBeenCalledWith(idOf(1))
 	expect(store.kept({ type: 'notion_bookmark', text: '', notion: '<bookmark source="https://example.com" />' })).toMatchObject({ name: 'Bookmark', text: 'https://example.com', still: undefined })
 	expect(store.kept({ type: 'notion_unknown', text: '', notion: '<unknown url="https://example.com" alt="link_to_page" />' })).toMatchObject({ name: 'Link to page' })
 	expect(store.kept({ type: 'audio', attrs: { src: 'https://example.com/a.mp3', name: 'A song' } })).toMatchObject({ name: 'Audio', text: 'A song' })
 	expect(tools.tell).not.toHaveBeenCalled()
 	// A subpage opens here.
-	store.kept({ type: 'notion_page', text: 'Shift log', notion: `<page url="https://www.notion.so/${idOf(2).replaceAll('-', '')}">\nParts\n</page>` })!.open!.run()
+	store.kept({ type: 'notion_page', text: 'Shift log', notion: `<page url="https://www.notion.so/${idOf(2).replaceAll('-', '')}">\nParts\n</page>` })!.buttons![0].run(doc, 0)
 	await vi.waitFor(() => expect(tools.show).toHaveBeenCalledWith(expect.objectContaining({ name: 'Parts to order' })))
 	expect(shown).toHaveBeenCalledTimes(1)
 })

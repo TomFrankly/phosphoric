@@ -1,10 +1,12 @@
 /** The terminal's pages, kept in Notion: a database's, and any other the connection has been given. */
 import type { Node } from 'prosemirror-model'
+import { writeClipboard } from '@parasolui/editor'
 import type { Command, PageInfo, PageStore, Tools } from '../../src/screen/pages'
 import { toDoc } from '../../src/screen/pages'
 import { notionBodies } from './bodies'
 import type { Kept } from '../../src/screen/kept'
 import { keptOf, readNotion } from './notion-text'
+import { placeOf } from './place'
 import { documentOf, Texts } from './texts'
 import { ApiError, type Bodies, type Row, type Rows } from './types'
 
@@ -238,13 +240,32 @@ export class NotionPages implements PageStore {
 			)
 		}
 	}
-	/** A page here opens here; any other block is shown in Notion, on its page (the SDK can't go to a block). */
+	/** A page here opens here. Any other block's page opens in Notion, at its top: neither a side peek nor a link of ours can go to a block, so its link is there to copy. */
 	kept(block: unknown): Kept | null {
 		const { type = '', notion = '', attrs, text = String(attrs?.name ?? '') } = (block ?? {}) as { type?: string; text?: string; notion?: string; attrs?: { name?: string } }
-		if (/^<page\b/.test(notion)) return { name: 'Page', text, open: { label: 'Open', run: () => this.pressed(block) } }
+		if (/^<page\b/.test(notion)) return { name: 'Page', text, buttons: [{ label: 'Open', run: () => this.pressed(block) }] }
 		const { name, source } = keptOf(type, notion)
 		const tube = youtube(source)
-		return { name: tube ? 'YouTube' : name, text: text || source, still: tube && `https://i.ytimg.com/vi/${tube}/hqdefault.jpg`, open: { label: 'Open in Notion', run: () => this.#beside() } }
+		return {
+			name: tube ? 'YouTube' : name,
+			text: text || source,
+			still: tube && `https://i.ytimg.com/vi/${tube}/hqdefault.jpg`,
+			buttons: [
+				{ label: 'Open in Notion', run: () => this.#beside() },
+				{ label: 'Copy link', run: (doc, pos) => void this.#copyLink(type.replace('notion_', ''), source, doc, pos).catch(this.#failed) },
+			],
+		}
+	}
+	async #copyLink(name: string, source: string, doc: Node, pos: number) {
+		const page = this.#open
+		this.#tools.tell('Finding the block…')
+		// One Notion's text has no words for is given by its address.
+		const named = name === 'unknown' ? /#([0-9a-f]{32})$/.exec(source)?.[1] : undefined
+		const block = named ?? (await placeOf(doc, pos, page, (id) => this.#bodies.children(id)))
+		const link = `https://app.notion.com/p/${page.replaceAll('-', '')}${block ? `#${block.replaceAll('-', '')}` : ''}`
+		const copied = await writeClipboard({ text: link })
+		this.#tools.tell(!copied ? '' : block ? 'Link to the block copied' : 'Couldn’t tell which block it is: link to its page copied')
+		if (!copied) this.#tools.ask({ kind: 'line', title: 'Copy this link', value: link, done: () => {} })
 	}
 	#beside() {
 		const id = this.#open

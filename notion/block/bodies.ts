@@ -52,21 +52,24 @@ export function notionBodies(token: Token): Bodies {
 	const read = async (id: string): Promise<Body> => text(await ask(`/pages/${id}/markdown?markdown_version=v2`, 'GET'))
 
 	type Block = { id: string; type: string; has_children?: boolean; [type: string]: unknown }
+	async function* blocksIn(parent: string): AsyncGenerator<Block> {
+		for (let cursor: string | null = ''; cursor !== null; ) {
+			const got: { results: Block[]; has_more: boolean; next_cursor: string | null } = await ask(`/blocks/${parent}/children?page_size=100${cursor && `&start_cursor=${cursor}`}`, 'GET')
+			yield* got.results
+			cursor = got.has_more ? got.next_cursor : null
+		}
+	}
 	/** Gives the blocks that stand for an upload (see PENDING) the file itself, wherever they are in the page. */
 	async function attach(parent: string, left: Set<string>): Promise<void> {
-		for (let cursor = ''; left.size; ) {
-			const got = await ask<{ results: Block[]; has_more: boolean; next_cursor: string | null }>(`/blocks/${parent}/children?page_size=100${cursor && `&start_cursor=${cursor}`}`, 'GET')
-			for (const block of got.results) {
-				const url = (block[block.type] as { external?: { url?: string } } | undefined)?.external?.url ?? ''
-				if (url.startsWith(PENDING)) {
-					await ask(`/blocks/${block.id}`, 'PATCH', { [block.type]: { file_upload: { id: url.slice(PENDING.length) } } })
-					left.delete(url)
-				}
-				// A subpage's own blocks aren't this page's.
-				if (block.has_children && left.size && !/^child_/.test(block.type)) await attach(block.id, left)
+		for await (const block of blocksIn(parent)) {
+			const url = (block[block.type] as { external?: { url?: string } } | undefined)?.external?.url ?? ''
+			if (url.startsWith(PENDING)) {
+				await ask(`/blocks/${block.id}`, 'PATCH', { [block.type]: { file_upload: { id: url.slice(PENDING.length) } } })
+				left.delete(url)
 			}
-			if (!got.has_more || !got.next_cursor) return
-			cursor = got.next_cursor
+			// A subpage's own blocks aren't this page's.
+			if (block.has_children && left.size && !/^child_/.test(block.type)) await attach(block.id, left)
+			if (!left.size) return
 		}
 	}
 
@@ -89,6 +92,11 @@ export function notionBodies(token: Token): Bodies {
 			form.set('file', file)
 			await ask(`/file_uploads/${id}/send`, 'POST', form)
 			return PENDING + id
+		},
+		children: async (id) => {
+			const all: Block[] = []
+			for await (const block of blocksIn(id)) all.push(block)
+			return all
 		},
 		trash: async (id) => void (await ask(`/pages/${id}`, 'PATCH', { in_trash: true })),
 		page: async (id) => row(await ask<Titled>(`/pages/${id}`, 'GET')),

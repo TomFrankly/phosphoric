@@ -57,7 +57,7 @@ To update it later, get the newest code, then run `npm install` and `npm run not
 ## What it does with your pages
 
 - Only the blocks you change are sent, so the others keep their comments and links. What the editor has no block for (a synced block, an equation, a subpage) shows as a box and stays as it was.
-- **Open in Notion**, on such a box, opens the page beside the block. Notion doesn't let a block point at a place in the page, so it opens at the top. A YouTube video shows its thumbnail, and pressing play does the same.
+- **Open in Notion**, on such a box, opens the page beside the block, at its top. Notion doesn't let a block go to a place in a page, or open Notion in a new tab, so **Copy link** copies that very block's address to paste. A YouTube video shows its thumbnail, and pressing play does the same.
 - Videos uploaded to Notion play on the glass. Click one to play or pause it, or its bar to skip.
 - A subpage can't be deleted from here. If you delete its box, it comes back at the end of the page.
 - The open page is checked for changes made in Notion every 20 seconds, and when you come back to it. They join what you're writing. When both changed the same words, yours stay, and the other version is in Notion's page history.

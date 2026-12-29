@@ -65,6 +65,7 @@ export function standIn(): { rows: Rows; bodies: Bodies } {
 			files.set(ref, `data:${file.type};base64,${btoa(Array.from(new Uint8Array(await file.arrayBuffer()), (b) => String.fromCharCode(b)).join(''))}`)
 			return ref
 		},
+		children: async () => [],
 		trash: async (id) => {
 			await wait()
 			rows = rows.filter((r) => r.id !== id)
