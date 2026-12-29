@@ -43,7 +43,7 @@ Steps 2 and 4 are for a person: they sign in and handle a token. **Agents: stop 
 4. Make the connection that Phosphoric reads and saves pages' text with. By itself, a custom block only gets a page's name and properties.
    1. In Notion's [Developer portal](https://app.notion.com/developers/connections), select **New connection**, and let it read, update and insert content.
    2. In its **Content access** tab, give it the database, and any other pages you want to open in the terminal.
-   3. Open Phosphoric's page in Notion, approve `api.notion.com`, and paste the connection's token where the terminal asks for it.
+   3. Open Phosphoric's page in Notion, approve `api.notion.com` (and `i.ytimg.com`, for thumbnails of YouTube videos), and paste the connection's token where the terminal asks for it.
 
 To update it later, get the newest code, then run `npm install` and `npm run notion:deploy`.
 
@@ -57,6 +57,8 @@ To update it later, get the newest code, then run `npm install` and `npm run not
 ## What it does with your pages
 
 - Only the blocks you change are sent, so the others keep their comments and links. What the editor has no block for (a synced block, an equation, a subpage) shows as a box and stays as it was.
+- **Open in Notion**, on such a box, opens the page beside the block. Notion doesn't let a block point at a place in the page, so it opens at the top. A YouTube video shows its thumbnail, and pressing play does the same.
+- Videos uploaded to Notion play on the glass. Click one to play or pause it, or its bar to skip.
 - A subpage can't be deleted from here. If you delete its box, it comes back at the end of the page.
 - The open page is checked for changes made in Notion every 20 seconds, and when you come back to it. They join what you're writing. When both changed the same words, yours stay, and the other version is in Notion's page history.
 - A save that fails is tried again every five seconds while the block is open. The status bar says so.
@@ -72,4 +74,4 @@ Anyone who can open the block sees the list of pages with their own access to No
 - The list shows up to 999 pages. Opening by name finds the others.
 - Links to other sites open only if the block has been granted the site. Otherwise the link is copied.
 - Files up to 20 MB can be added. Notion's free plan has a lower limit.
-- Pictures that were already on a page show only if the server they're on allows it. Otherwise there's a frame with the picture's name.
+- Pictures and videos uploaded to Notion show. One from another site needs that site approved for the block, and the site has to allow it. Otherwise there's a frame that says it didn't load.

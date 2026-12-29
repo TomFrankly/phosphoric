@@ -3,7 +3,8 @@ import type { Node } from 'prosemirror-model'
 import type { Command, PageInfo, PageStore, Tools } from '../../src/screen/pages'
 import { toDoc } from '../../src/screen/pages'
 import { notionBodies } from './bodies'
-import { readNotion } from './notion-text'
+import type { Kept } from '../../src/screen/kept'
+import { keptOf, readNotion } from './notion-text'
 import { documentOf, Texts } from './texts'
 import { ApiError, type Bodies, type Row, type Rows } from './types'
 
@@ -22,6 +23,13 @@ export function idIn(link: string): string | null {
 	return id?.length === 32 ? id.replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/, '$1-$2-$3-$4-$5') : null
 }
 const isNotion = (url: string) => /^https:\/\/([\w-]+\.)*notion\.(so|com|site)\//i.test(url)
+/** The video a link to YouTube is of. */
+export function youtube(link: string): string | undefined {
+	const url = URL.parse(link)
+	const host = url?.hostname.replace(/^(www|m|music)\./, '')
+	const id = host === 'youtu.be' ? url!.pathname.split('/')[1] : /^youtube(-nocookie)?\.com$/.test(host ?? '') ? (url!.searchParams.get('v') ?? /^\/(?:embed|shorts|live)\/([^/]+)/.exec(url!.pathname)?.[1]) : undefined
+	return id && /^[\w-]{11}$/.test(id) ? id : undefined
+}
 const same = (a: string, b: string) => a.replaceAll('-', '') === b.replaceAll('-', '')
 
 export class NotionPages implements PageStore {
@@ -229,6 +237,20 @@ export class NotionPages implements PageStore {
 				() => this.#tools.tell('Notion won’t open that site from here'),
 			)
 		}
+	}
+	/** A page here opens here; any other block is shown in Notion, on its page (the SDK can't go to a block). */
+	kept(block: unknown): Kept | null {
+		const { type = '', notion = '', attrs, text = String(attrs?.name ?? '') } = (block ?? {}) as { type?: string; text?: string; notion?: string; attrs?: { name?: string } }
+		if (/^<page\b/.test(notion)) return { name: 'Page', text, open: { label: 'Open', run: () => this.pressed(block) } }
+		const { name, source } = keptOf(type, notion)
+		const tube = youtube(source)
+		return { name: tube ? 'YouTube' : name, text: text || source, still: tube && `https://i.ytimg.com/vi/${tube}/hqdefault.jpg`, open: { label: 'Open in Notion', run: () => this.#beside() } }
+	}
+	#beside() {
+		const id = this.#open
+		// The SDK shows only what the block was given: the database's pages.
+		if (![...this.#rows, ...this.#extra.values()].some((r) => same(r.id, id) && !('linked' in r && r.linked))) return this.#tools.tell('Only this database’s pages can be shown in Notion from here')
+		void this.notion.open(id).catch(this.#failed)
 	}
 	/** A subpage, or a page named in the text, opens. */
 	pressed(block: unknown) {

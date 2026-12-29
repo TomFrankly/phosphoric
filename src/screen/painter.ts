@@ -6,6 +6,7 @@
  * It draws what this app's stylesheet uses, not all of CSS: no gradients, shadows or rounded corners.
  * Marks a stylesheet makes with ::before and ::after are drawn here by name (`marks`).
  */
+import { drawControls, watchControls } from './player'
 import type { Surface } from '../surface'
 
 type Box = { left: number; top: number; right: number; bottom: number }
@@ -21,19 +22,27 @@ const px = (value: string) => parseFloat(value) || 0
 
 /** From another site, whose leave a canvas needs. */
 const foreign = (src: string) => /^(https?:)?\/\//.test(src) && new URL(src, document.baseURI).origin !== location.origin
-/** Pictures whose site doesn't let a canvas have them. They still load, which gives the frame its shape. */
-const refused = new WeakSet<HTMLImageElement>()
+type Lent = HTMLImageElement | HTMLVideoElement
+const lent = (node: unknown): node is Lent => node instanceof HTMLImageElement || node instanceof HTMLVideoElement
+/** Pictures and videos whose site doesn't let a canvas have them. They still load, which gives the frame its shape. */
+const refused = new WeakSet<Lent>()
 /**
  * Has a picture ask its site's leave with its own first request. A second request would be too late: the
  * browser can answer it from its cache, with the first answer, which gives no leave as none was asked.
  */
 function borrow(node: Node) {
-	if (node instanceof HTMLImageElement && node.crossOrigin === null && !refused.has(node) && foreign(node.src)) node.crossOrigin = 'anonymous'
+	if (!lent(node) || node.crossOrigin !== null || refused.has(node) || !foreign(node.src)) return
+	node.crossOrigin = 'anonymous'
+	// A picture starts again by itself. A video doesn't, once it has started.
+	if (node instanceof HTMLVideoElement && node.networkState === HTMLMediaElement.NETWORK_LOADING) node.load()
 }
-function giveBack(img: EventTarget | null) {
-	if (!(img instanceof HTMLImageElement) || img.crossOrigin === null || !foreign(img.src)) return
-	refused.add(img)
-	img.removeAttribute('crossorigin')
+function giveBack(from: EventTarget | null) {
+	if (!lent(from)) return
+	// Not there at all, with leave or without: it has no shape of its own (screen.css).
+	if (from.crossOrigin === null || !foreign(from.src)) return from.setAttribute('data-missing', '')
+	refused.add(from)
+	from.removeAttribute('crossorigin')
+	if (from instanceof HTMLVideoElement) from.load()
 }
 
 export class Painter implements Surface {
@@ -64,15 +73,17 @@ export class Painter implements Surface {
 				if (type === 'attributes') borrow(target)
 				for (const node of addedNodes) {
 					borrow(node)
-					if (node instanceof Element) node.querySelectorAll('img').forEach(borrow)
+					if (node instanceof Element) node.querySelectorAll('img, video').forEach(borrow)
 				}
 			}
 			redraw()
 		}).observe(document.documentElement, { subtree: true, childList: true, characterData: true, attributes: true })
 		document.addEventListener('error', (e) => (giveBack(e.target), redraw()), { capture: true })
-		for (const kind of ['scroll', 'pointerover', 'pointerout', 'load', 'transitionend', 'toggle', 'loadeddata', 'seeked', 'play']) document.addEventListener(kind, redraw, { capture: true, passive: true })
+		for (const kind of ['scroll', 'pointerover', 'pointerout', 'load', 'transitionend', 'toggle', 'loadeddata', 'seeked', 'play', 'pause', 'timeupdate']) document.addEventListener(kind, redraw, { capture: true, passive: true })
 		for (const kind of ['selectionchange', 'input', 'keydown', 'focusin', 'focusout', 'pointerdown', 'pointerup']) document.addEventListener(kind, touch, { capture: true, passive: true })
 		document.addEventListener('scroll', () => (this.#scroll = true), { capture: true, passive: true })
+		document.addEventListener('load', (e) => e.target instanceof HTMLImageElement && e.target.removeAttribute('data-missing'), { capture: true })
+		watchControls()
 		window.addEventListener('resize', redraw)
 		window.addEventListener('blur', redraw)
 		document.fonts.addEventListener('loadingdone', () => {
@@ -472,20 +483,29 @@ export class Painter implements Surface {
 		if (img.complete && img.naturalWidth && (img.crossOrigin !== null || !foreign(img.currentSrc))) {
 			ctx.save()
 			ctx.imageSmoothingQuality = 'high'
-			ctx.drawImage(img, box.left, box.top, box.width, box.height)
+			const [w, h] = [img.naturalWidth, img.naturalHeight]
+			// `cover` fills the box and cuts off what doesn't fit.
+			const by = style.objectFit === 'cover' ? Math.max(box.width / w, box.height / h) : 0
+			if (by) ctx.drawImage(img, (w - box.width / by) / 2, (h - box.height / by) / 2, box.width / by, box.height / by, box.left, box.top, box.width, box.height)
+			else ctx.drawImage(img, box.left, box.top, box.width, box.height)
 			ctx.restore()
 			return
 		}
-		this.#framed(img.alt || 'picture', style, box)
+		this.#framed(img.hasAttribute('data-missing') ? 'image didn’t load' : img.alt || 'picture', style, box)
 	}
 
 	#video(video: HTMLVideoElement, style: CSSStyleDeclaration, box: DOMRect, clip: Box) {
 		if (box.bottom < clip.top || box.top > clip.bottom || box.width < 4) return
-		if (video.readyState < 2 || !video.videoWidth || (video.crossOrigin === null && foreign(video.currentSrc))) return this.#framed(video.title || 'video', style, box)
+		if (video.hasAttribute('data-missing')) return this.#framed('video didn’t load', style, box)
+		if (video.readyState < 2 || !video.videoWidth || (video.crossOrigin === null && foreign(video.currentSrc))) {
+			this.#framed(video.title || 'video', style, box)
+			return drawControls(this.#ctx, video, box, this.#font(style).up)
+		}
 		// It keeps its shape, in the middle of its box.
 		const by = Math.min(box.width / video.videoWidth, box.height / video.videoHeight)
 		const [w, h] = [video.videoWidth * by, video.videoHeight * by]
 		this.#ctx.drawImage(video, box.left + (box.width - w) / 2, box.top + (box.height - h) / 2, w, h)
+		drawControls(this.#ctx, video, box, this.#font(style).up)
 		// While it plays, the next frame is new too.
 		if (!video.paused && !video.ended) this.#dirty = true
 	}

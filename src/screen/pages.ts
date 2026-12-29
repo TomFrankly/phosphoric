@@ -6,6 +6,7 @@ import type { Node } from 'prosemirror-model'
 import { fromMarkdown, writeMarkdown } from '@parasolui/editor/markdown'
 import { pageSchemaWith } from '@parasolui/editor/schema'
 import type { Ask, Command } from './ask'
+import type { Kept } from './kept'
 import { SAMPLES } from './samples'
 
 export type { Ask, Command }
@@ -43,6 +44,8 @@ export interface PageStore {
 	trouble?(error: unknown): string
 	/** A block the editor can only show was double-clicked: its JSON. */
 	pressed?(block: unknown): void
+	/** What to show of a block the editor can only show, from its JSON. */
+	kept?(block: unknown): Kept | null
 	/** Commands of its own, for the page that's open. */
 	commands?(): Command[]
 	/** What the document names an added file by. Without it, pictures are made small and kept in the page. */

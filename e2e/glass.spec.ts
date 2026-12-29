@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { createServer } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { FACES } from '../src/screen/faces'
@@ -510,6 +511,50 @@ test('a video’s picture is drawn, and an embed and an audio player are framed 
 		expect(await middle(el)).toBeLessThan(60)
 	}
 	expect(errors).toEqual([])
+})
+
+test('a video from another site plays by a click, and stops when the monitor is switched off', async ({ page }) => {
+	const clip = readFileSync(new URL('./clip.webm', import.meta.url))
+	const site = createServer((request, response) => {
+		if (request.headers.origin) response.setHeader('access-control-allow-origin', '*')
+		if (request.url !== '/clip.webm') return void response.writeHead(404).end()
+		// A player only skips about in a file it can have in parts.
+		const from = Number(/bytes=(\d+)/.exec(request.headers.range ?? '')?.[1] ?? 0)
+		response.writeHead(206, { 'content-type': 'video/webm', 'accept-ranges': 'bytes', 'content-range': `bytes ${from}-${clip.length - 1}/${clip.length}` }).end(clip.subarray(from))
+	}).listen(0)
+	try {
+		const { port } = site.address() as AddressInfo
+		await page.addInitScript((from) => {
+			localStorage['phosphoric:monitor'] = JSON.stringify({ curve: 0, scene: 'none', room: 0, mirror: 0, glow: 0 })
+			localStorage['phosphoric:pages'] = JSON.stringify([{ id: 'one', name: 'one.md', edited: 1 }])
+			localStorage['phosphoric:page:one'] = `![video](${from}/clip.webm)\n\n![Gone](${from}/gone.png)\n\nThe end\n`
+		}, `http://localhost:${port}`)
+		const { screen, errors } = await open(page)
+		const video = screen.locator('video')
+		const state = () => video.evaluate((v: HTMLVideoElement) => ({ paused: v.paused, controls: v.controls, at: v.currentTime }))
+		await expect.poll(state, { timeout: 20_000 }).toMatchObject({ paused: true, controls: false })
+		const box = (await video.boundingBox())!
+		await expect.poll(() => brightest(page, { x: box.x + 30, y: box.y + 30, width: 40, height: 40 }), { timeout: 20_000 }).toBeGreaterThan(150)
+		await video.click({ position: { x: 60, y: 60 } })
+		await expect.poll(async () => (await state()).at).toBeGreaterThan(0)
+		await video.click({ position: { x: 60, y: 60 } })
+		expect((await state()).paused).toBe(true)
+		// Near the end of the bar.
+		await video.click({ position: { x: box.width - 30, y: box.height - 8 } })
+		await expect.poll(async () => (await state()).at).toBeGreaterThan(3)
+		await video.click({ position: { x: 60, y: 60 } })
+		await expect.poll(async () => (await state()).paused).toBe(false)
+		await page.locator('.power').click()
+		await expect.poll(async () => (await state()).paused).toBe(true)
+		// A picture that isn't there keeps room for saying so.
+		const gone = screen.locator('img[data-missing]')
+		await gone.scrollIntoViewIfNeeded()
+		expect(await gone.evaluate((el) => el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).getPropertyValue('--row-px')))).toBeCloseTo(3, 1)
+		expect(errors).toEqual([])
+	} finally {
+		site.closeAllConnections()
+		site.close()
+	}
 })
 
 test('switched off, nothing on the glass is lit', async ({ page }) => {

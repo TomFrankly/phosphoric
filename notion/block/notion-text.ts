@@ -459,6 +459,14 @@ function footnotes(blocks: Json[]): Json[] {
 	return notes.flatMap(refs)
 }
 
+/** What to call a block that's kept as it is, and the address it holds. */
+export function keptOf(type: string, notion: string): { name: string; source: string } {
+	const [, tag = '', rest = ''] = /^<([\w-]+)([^>]*)>/.exec(notion) ?? []
+	const at = attrsIn(rest)
+	const name = ((tag === 'unknown' && at.alt) || type.replace(/^notion_/, '')).replace(/[_-]+/g, ' ')
+	return { name: name === 'pdf' ? 'PDF' : name.charAt(0).toUpperCase() + name.slice(1), source: at.source ?? at.url ?? '' }
+}
+
 export type PageText = { doc: Json; pieces: Piece[] }
 export function readNotion(markdown: string): PageText {
 	const texts = piecesOf(markdown)

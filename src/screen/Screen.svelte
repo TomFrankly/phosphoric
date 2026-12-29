@@ -1,5 +1,6 @@
 <!-- The terminal: a status line, the pages, the page being written, and the function keys. -->
 <script lang="ts">
+	import { keptBlocks } from './kept'
 	import { onMount, tick } from 'svelte'
 	import type { Node } from 'prosemirror-model'
 	import { PageEditor, type PageEditorHandle } from '@parasolui/editor'
@@ -244,6 +245,7 @@
 	const room = new Ambiance()
 	/** Switched off, the monitor silences everything, the room's lights too. */
 	const hear = (): void => {
+		if (!monitor.on) for (const player of document.querySelectorAll('video')) player.pause()
 		const { lights, hum } = monitor.knobs
 		const heard = view.ambiance && monitor.on
 		room.set({ lights: heard ? lights : 0, monitor: heard ? hum : 0 })
@@ -443,6 +445,7 @@
 								}}
 								onwords={(count) => (words = count.words)}
 								services={{ uploads: { upload: (file) => (store.upload ?? shrink)(file) } }}
+								extensions={store.kept ? [keptBlocks((block) => store.kept!(block))] : []}
 								find
 								footnotes
 								toggleHeadings

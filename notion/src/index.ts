@@ -16,5 +16,7 @@ worker.customBlock('phosphoric', {
 		...['page.read', 'page.insert', 'page.update'].map((action) => ({ action, resource: 'data_source:pages' })),
 		// Pages' text: the SDK has no way to read or write it.
 		{ action: 'network.fetch', resource: 'https://api.notion.com' },
+		// Stills of YouTube videos.
+		{ action: 'network.fetch', resource: 'https://i.ytimg.com' },
 	],
 })

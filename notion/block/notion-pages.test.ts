@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import type { Ask, Tools } from '../../src/screen/pages'
-import { idIn, NotionPages } from './notion-pages'
+import { idIn, NotionPages, youtube } from './notion-pages'
 import { idOf, standIn } from './stand-in'
 
 beforeEach(() => {
@@ -68,4 +68,28 @@ test('asks for a token once, however much is waiting for it, and keeps it', asyn
 	expect((await reads).map((d) => d.textContent)).toEqual(['Hello', 'Hello'])
 	expect(kept.get('phosphoric:notion-token')).toBe('good')
 	expect(asked).toHaveLength(2)
+})
+
+test('a block that can’t be edited opens its page in Notion, and a YouTube video has its still', async () => {
+	const { tools } = start()
+	const shown = vi.spyOn((store as unknown as { notion: { open(id: string): Promise<void> } }).notion, 'open').mockResolvedValue()
+	await store.list()
+	await store.read(idOf(1))
+	const video = store.kept({ type: 'notion_video', text: 'A talk', notion: '<video source="https://www.youtube.com/watch?v=aqz-KE-bpKQ&amp;t=9">\nA talk\n</video>' })!
+	expect(video).toMatchObject({ name: 'YouTube', text: 'A talk', still: 'https://i.ytimg.com/vi/aqz-KE-bpKQ/hqdefault.jpg', open: { label: 'Open in Notion' } })
+	video.open!.run()
+	expect(shown).toHaveBeenCalledWith(idOf(1))
+	expect(store.kept({ type: 'notion_bookmark', text: '', notion: '<bookmark source="https://example.com" />' })).toMatchObject({ name: 'Bookmark', text: 'https://example.com', still: undefined })
+	expect(store.kept({ type: 'notion_unknown', text: '', notion: '<unknown url="https://example.com" alt="link_to_page" />' })).toMatchObject({ name: 'Link to page' })
+	expect(store.kept({ type: 'audio', attrs: { src: 'https://example.com/a.mp3', name: 'A song' } })).toMatchObject({ name: 'Audio', text: 'A song' })
+	expect(tools.tell).not.toHaveBeenCalled()
+	// A subpage opens here.
+	store.kept({ type: 'notion_page', text: 'Shift log', notion: `<page url="https://www.notion.so/${idOf(2).replaceAll('-', '')}">\nParts\n</page>` })!.open!.run()
+	await vi.waitFor(() => expect(tools.show).toHaveBeenCalledWith(expect.objectContaining({ name: 'Parts to order' })))
+	expect(shown).toHaveBeenCalledTimes(1)
+})
+
+test('finds the video in any link to YouTube', () => {
+	for (const link of ['https://youtu.be/aqz-KE-bpKQ?t=3', 'https://m.youtube.com/watch?app=x&v=aqz-KE-bpKQ', 'https://www.youtube.com/shorts/aqz-KE-bpKQ', 'https://www.youtube-nocookie.com/embed/aqz-KE-bpKQ']) expect(youtube(link), link).toBe('aqz-KE-bpKQ')
+	for (const link of ['', 'https://vimeo.com/1', 'https://www.youtube.com/@someone', 'https://notyoutube.com/watch?v=aqz-KE-bpKQ']) expect(youtube(link), link).toBeUndefined()
 })

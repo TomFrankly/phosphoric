@@ -117,6 +117,7 @@ test('a page of every block, edited here and there, changes only where it was ed
 	const texts = new Map<string, string>()
 	let saves = 0
 	await page.route('https://files.example/**', (route) => route.abort())
+	await page.route('https://i.ytimg.com/**', (route) => route.fulfill({ headers: { 'access-control-allow-origin': '*' }, contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="480" height="360"><rect width="480" height="360" fill="#fff"/></svg>' }))
 	await page.route('https://api.notion.com/**', async (route) => {
 		const request = route.request()
 		const headers = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' }
@@ -139,6 +140,10 @@ test('a page of every block, edited here and there, changes only where it was ed
 	await field.press('Enter')
 	const text = screen.locator('.ProseMirror')
 	await expect(text).toContainText('A paragraph after the subpage')
+	const video = screen.locator('.pm-unsupported', { hasText: 'YouTube video' })
+	await video.scrollIntoViewIfNeeded()
+	await expect.poll(() => video.locator('img').evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(480)
+	await expect(screen.getByRole('button', { name: 'Open in Notion', exact: true })).toHaveCount(15)
 	// Opened and looked at, nothing is sent.
 	await page.waitForTimeout(2000)
 	expect(saves).toBe(0)

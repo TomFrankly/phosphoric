@@ -248,3 +248,77 @@ body {
 [data-scroller] {
 	scrollbar-width: auto;
 }
+
+/* A block that can only be shown (kept.ts). */
+.pm-doc.pm-doc .pm-unsupported {
+	/* Its still is measured by it. */
+	container-type: inline-size;
+	gap: 0;
+	padding-block: 0;
+	border-block-width: 0;
+	outline: 1px solid var(--border);
+	outline-offset: -1px;
+	line-height: var(--row);
+	&.ProseMirror-selectednode {
+		outline: 2px solid var(--ring);
+	}
+}
+.pm-doc .pm-unsupported :is(.pm-unsupported-name, .pm-unsupported-text) {
+	font-size: 1rem;
+}
+.kept-head {
+	display: flex;
+	justify-content: space-between;
+	gap: 1rem;
+}
+.kept-open {
+	flex: none;
+	margin-right: calc(-1 * var(--parasol-space-3));
+	padding: 0 0.6rem;
+	color: #000;
+	background: var(--bar);
+}
+.kept-open:is(:hover, :focus-visible),
+.kept-still:is(:hover, :focus-visible) .kept-play {
+	color: #000;
+	background: #fff;
+}
+.kept-still {
+	position: relative;
+	display: block;
+	width: min(100%, calc(var(--row) * 21));
+	height: min(var(--row) * 12, round(100cqw * 9 / 16, var(--row)));
+	margin-inline: auto;
+}
+.kept-still img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+.kept-play {
+	position: absolute;
+	left: 50%;
+	top: 50%;
+	display: grid;
+	place-items: center;
+	width: calc(var(--row) * 2.8);
+	height: calc(var(--row) * 2);
+	transform: translate(-50%, -50%);
+	color: #fff;
+	background: #000;
+	border: 2px solid #fff;
+}
+.kept-play svg {
+	height: 60%;
+	fill: currentColor;
+	stroke: none;
+}
+/* What didn't load has no shape of its own. */
+.pm-doc.pm-doc .ref-picture:has([data-missing]) .ref-picture-box {
+	width: 100%;
+}
+.pm-doc.pm-doc .ref-image[data-missing] {
+	width: 100%;
+	height: calc(var(--row) * 3);
+}
