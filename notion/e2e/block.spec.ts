@@ -1,4 +1,6 @@
+import { readFileSync } from 'node:fs'
 import { expect, type Frame, type Page, test } from '@playwright/test'
+import { keyOf, readNotion } from '../block/notion-text'
 
 async function screenOf(page: Page): Promise<Frame> {
 	const found = async () => {
@@ -106,5 +108,59 @@ test('in Notion’s dev shell: the database’s rows, a token, and a save over t
 	await page.keyboard.press('Enter')
 	await expect(screen.locator('nav')).toContainText('Made here')
 	await page.screenshot({ path: test.info().outputPath('shell.png') })
+	expect(errors).toEqual([])
+})
+
+test('a page of every block, edited here and there, changes only where it was edited', async ({ page }) => {
+	const errors = watch(page)
+	const PAGE = readFileSync(new URL('../block/every-block.md', import.meta.url), 'utf8').trimEnd()
+	const texts = new Map<string, string>()
+	let saves = 0
+	await page.route('https://files.example/**', (route) => route.abort())
+	await page.route('https://api.notion.com/**', async (route) => {
+		const request = route.request()
+		const headers = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' }
+		if (request.method() === 'OPTIONS') return route.fulfill({ status: 204, headers })
+		const id = new URL(request.url()).pathname.split('/')[3]
+		let markdown = texts.get(id) ?? PAGE
+		if (request.method() === 'PATCH') {
+			saves++
+			const change = request.postDataJSON()
+			markdown = change.type === 'replace_content' ? change.replace_content.new_str : markdown
+			for (const { old_str, new_str } of change.update_content?.content_updates ?? []) markdown = markdown.replace(old_str, () => new_str)
+			texts.set(id, markdown)
+		}
+		return route.fulfill({ headers, json: { markdown, truncated: false } })
+	})
+	await page.goto('http://localhost:9880/')
+	const screen = await screenOf(page)
+	const field = screen.getByRole('textbox', { name: /token/ })
+	await field.fill('good')
+	await field.press('Enter')
+	const text = screen.locator('.ProseMirror')
+	await expect(text).toContainText('A paragraph after the subpage')
+	// Opened and looked at, nothing is sent.
+	await page.waitForTimeout(2000)
+	expect(saves).toBe(0)
+	const was = readNotion(PAGE).doc.content!
+	const EDITS = ['Picture under a bullet', 'Bullet after the picture', 'Paragraph two in', 'Next number, still 4', 'Short quote', 'Toggle heading 4', 'A paragraph after the subpage']
+	for (const words of EDITS) {
+		await text.getByText(words, { exact: true }).evaluate((el) => {
+			const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT)
+			let last = walk.nextNode()!
+			for (let n = walk.nextNode(); n; n = walk.nextNode()) last = n
+			;(el.closest('.ProseMirror') as HTMLElement).focus()
+			getSelection()!.collapse(last, last.textContent!.length)
+		})
+		const before = saves
+		await page.keyboard.type(' too')
+		await expect.poll(() => saves, words).toBeGreaterThan(before)
+		await expect(screen.getByRole('status')).toHaveText('Saved')
+	}
+	expect(texts.size).toBe(1)
+	const now = readNotion([...texts.values()][0]).doc.content!
+	expect(now).toHaveLength(was.length)
+	const want = was.map((b) => EDITS.reduce((key, words) => key.replace(`"text":"${words}"`, `"text":"${words} too"`), keyOf(b)))
+	expect(now.map(keyOf)).toEqual(want)
 	expect(errors).toEqual([])
 })

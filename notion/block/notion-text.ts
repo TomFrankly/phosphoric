@@ -37,7 +37,7 @@ const block = (type: string, attrs: Record<string, unknown>, content?: Json[]): 
 /** A block as text that is the same however its unset attributes were saved, and without its id. */
 export function keyOf(node: Json): string {
 	const plain = (n: Json): unknown => {
-		if (typeof n.notion === 'string') return { notion: n.notion }
+		if (typeof n.notion === 'string') return { notion: n.notion, ...(n.attrs?.depth ? { depth: n.attrs.depth } : {}) }
 		const attrs = Object.entries(n.attrs ?? {})
 			.filter(([k, v]) => k !== 'id' && k !== 'unread' && v !== null && v !== undefined && v !== '' && v !== 0 && v !== false && !(v === 1 && k !== 'depth') && !(k === 'kind' && v === 'bullet'))
 			.sort(([a], [b]) => (a < b ? -1 : 1))
@@ -246,7 +246,7 @@ export function piecesOf(markdown: string): string[] {
 	return out
 }
 
-const nested = (nodes: Json[], by: number): Json[] => (by ? nodes.map((n) => (n.notion !== undefined ? n : { ...n, attrs: { ...n.attrs, depth: Number(n.attrs?.depth ?? 0) + by } })) : nodes)
+const nested = (nodes: Json[], by: number): Json[] => (by ? nodes.map((n) => ({ ...n, attrs: { ...n.attrs, depth: Number(n.attrs?.depth ?? 0) + by } })) : nodes)
 const read = (markdown: string): Json[] => piecesOf(markdown).flatMap(readPiece)
 /** A tag's inside: its first piece is its own line of text, and the rest are the blocks in it. */
 function inside(body: string): { title: Json[]; children: Json[] } {
@@ -400,7 +400,7 @@ function readTag(piece: string, [open, name, rest, self]: RegExpExecArray): Json
 		}
 		case 'toggle': {
 			const { title, children } = inside(body)
-			return [block('toggle', { color }, [block('toggle_summary', { heading: Math.min(3, Number(at.heading?.[1] ?? 0)) }, title), ...children])]
+			return [block('toggle', { color }, [block('toggle_summary', { heading: Number(at.heading?.[1] ?? 0) }, title), ...children])]
 		}
 		case 'todo': {
 			const { title, children } = inside(body)
@@ -608,8 +608,10 @@ function writeBlock({ node, children }: Tree): string[] {
 	switch (node.type) {
 		case 'paragraph': {
 			const own = line(node)
-			if (!color && !children.length) return [own || '<p />']
-			return [wrap(tagOf('p', { color }), withInside(own, children))]
+			// Spaces it starts with only last inside a tag.
+			const [spaces] = own ? /^[ \t]*/.exec(String(node.content?.[0]?.text ?? ''))! : ['']
+			if (!color && !children.length && !spaces) return [own || '<p />']
+			return [wrap(tagOf('p', { color }), withInside(spaces + own, children))]
 		}
 		case 'heading': {
 			const level = Math.min(4, Number(a.level ?? 1))
@@ -628,7 +630,7 @@ function writeBlock({ node, children }: Tree): string[] {
 			const kind = KINDS[String(a.kind ?? '')]
 			const icon = a.icon as { type?: string; emoji?: string; src?: string } | string | null | undefined
 			const own = typeof icon === 'string' ? (icon.includes(':') ? '' : icon) : (icon?.emoji ?? (icon?.type === 'picture' ? icon.src : ''))
-			return [wrap(tagOf('callout', { icon: own || kind?.[0] || (icon ? 'ℹ️' : ''), color: color || kind?.[1] || 'gray_bg' }), split(node.content ?? [])), ...after()]
+			return [wrap(tagOf('callout', { icon: own || kind?.[0] || (icon ? 'ℹ️' : ''), color: color || kind?.[1] }), split(node.content ?? [])), ...after()]
 		}
 		case 'toggle': {
 			const [summary, ...kids] = node.content ?? []

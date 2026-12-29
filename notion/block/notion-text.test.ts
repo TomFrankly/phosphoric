@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { docJSON, readDoc } from '@parasolui/editor'
 import { answered, holds, keyOf, piecesOf, readNotion, writeNotion, type Json } from './notion-text'
@@ -189,6 +190,23 @@ describe('reading', () => {
 	it('is a page the editor can open, and saves as it was read', () => {
 		const d = readNotion(ALL).doc
 		expect(through(d).content!.map(keyOf)).toEqual(d.content!.map(keyOf))
+	})
+})
+
+describe('a page of every block, as Notion wrote it', () => {
+	const PAGE = readFileSync(new URL('./every-block.md', import.meta.url), 'utf8').trimEnd()
+
+	it('is given back word for word when nothing changed', () => {
+		const { doc: d, pieces } = readNotion(PAGE)
+		expect(writeNotion(through(d), pieces).map((x) => x.text).join('\n\n')).toBe(PAGE)
+	})
+
+	it('loses nothing when every block is written anew', () => {
+		const d = readNotion(PAGE).doc
+		// Notion drops spaces at the end of a block's text, so they aren't sent.
+		const ends = (n: Json): Json => ({ ...n, ...(n.content && { content: n.content.map((c, i) => (i === n.content!.length - 1 && c.type === 'text' && n.type !== 'code_block' ? { ...c, text: c.text!.trimEnd() } : ends(c))) }) })
+		const again = readNotion(writeNotion(through(d)).map((x) => x.text).join('\n\n')).doc
+		expect(again.content!.map(keyOf)).toEqual(d.content!.map(ends).map(keyOf))
 	})
 })
 
