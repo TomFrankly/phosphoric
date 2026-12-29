@@ -106,7 +106,7 @@ test('a page is made, renamed and deleted from the keyboard', async ({ page }) =
 
 const EVERY_BLOCK = `# One
 
-Text with \`code\`, a [link](https://example.com) and a note.[^1]
+Text with \`code\`, a [link](https://example.com) and a note—or two.[^1]
 
 ## Two
 
@@ -159,7 +159,8 @@ test('every block starts on a row, at every size of text and in every typeface',
 		await screen.evaluate(
 			async ({ size, family, scale }) => {
 				const { style } = document.documentElement
-				style.setProperty('--face', `"${family}", "IBM 3270", VT323, monospace`)
+				// With the em dash's own font first, as the app has it.
+				style.setProperty('--face', `"Em Dash 0", "${family}", "IBM 3270", VT323, monospace`)
 				style.setProperty('--text', `${size * scale}px`)
 				style.setProperty('--row-px', `${Math.round(size * 1.2)}px`)
 				await document.fonts.load(`20px "${family}"`)
@@ -175,6 +176,79 @@ test('every block starts on a row, at every size of text and in every typeface',
 		}, size)
 		expect(off, `${family}, ${size}px`).toEqual([])
 	}
+})
+
+test('an em dash is as wide as two letters, in every typeface', async ({ page }) => {
+	const { screen, errors } = await open(page)
+	await page.keyboard.press('Control+Home')
+	await page.keyboard.type('stuff\u2014the ')
+	await page.keyboard.press('F10')
+	const face = screen.getByRole('spinbutton', { name: 'Typeface', exact: true })
+	await face.focus()
+	for (const { label, id } of FACES) {
+		await expect(face).toHaveAttribute('aria-valuetext', label)
+		/** In the page, and as the painter's canvas measures it: the dash, and what's at each end of it, in letters. */
+		const wide = () =>
+			screen.evaluate(() => {
+				const text = document.createTreeWalker(document.querySelector('.ProseMirror')!, NodeFilter.SHOW_TEXT).nextNode() as Text
+				const at = (i: number) => {
+					const range = document.createRange()
+					range.setStart(text, i)
+					range.setEnd(text, i + 1)
+					return range.getBoundingClientRect().width
+				}
+				const i = text.data.indexOf('\u2014')
+				const { fontFamily, fontSize } = getComputedStyle(text.parentElement!)
+				const ctx = document.createElement('canvas').getContext('2d')!
+				ctx.font = `${fontSize} ${fontFamily}`
+				return [at(i) / at(i - 1), ctx.measureText('\u2014').width / ctx.measureText('f').width].map((n) => n.toFixed(1))
+			})
+		await expect.poll(wide, id).toEqual(['2.0', '2.0'])
+		await page.keyboard.press('ArrowRight')
+	}
+	expect(errors).toEqual([])
+})
+
+test('the page stays where it is scrolled to when the display changes', async ({ page }) => {
+	await page.addInitScript(() => {
+		localStorage['phosphoric:pages'] = JSON.stringify([{ id: 'one', name: 'one.md', edited: 1 }])
+		localStorage['phosphoric:page:one'] = Array.from({ length: 60 }, (_, i) => `Paragraph ${i}.`).join('\n\n')
+	})
+	const { screen, errors } = await open(page)
+	await expect(screen.locator('.ProseMirror')).toBeFocused()
+	/** The paragraph at the top of the page. */
+	const first = () =>
+		screen.evaluate(() => {
+			const { top } = document.querySelector('[data-scroller]')!.getBoundingClientRect()
+			return [...document.querySelectorAll('.ProseMirror p')].find((p) => p.getBoundingClientRect().bottom > top + 2)!.textContent
+		})
+	// The caret is at the start of the page, out of sight.
+	await screen.evaluate(() => (document.querySelector('[data-scroller]')!.scrollTop = 29 * 40))
+	await page.waitForTimeout(300)
+	const was = await first()
+	expect(was).not.toBe('Paragraph 0.')
+	const stays = async (what: string) => {
+		await page.waitForTimeout(300)
+		expect(await first(), what).toBe(was)
+	}
+	await page.getByRole('button', { name: 'Green phosphor' }).click()
+	await expect(screen.locator('.ProseMirror')).toBeFocused()
+	await stays('a phosphor button')
+	await page.keyboard.press('F8')
+	await stays('F8')
+	await page.getByRole('button', { name: 'Power' }).click()
+	await page.getByRole('button', { name: 'Power' }).click()
+	await stays('off and on')
+	await page.keyboard.press('F10')
+	for (const name of ['Phosphor', 'Typeface', 'Size', 'Curve']) {
+		await screen.getByRole('spinbutton', { name, exact: true }).focus()
+		await page.keyboard.press('ArrowLeft')
+		await stays(name)
+	}
+	await page.keyboard.press('Escape')
+	await expect(screen.locator('.ProseMirror')).toBeFocused()
+	await stays('closing Settings')
+	expect(errors).toEqual([])
 })
 
 test('the wheel scrolls by whole rows', async ({ page }) => {
@@ -230,6 +304,10 @@ test('the switch and the phosphor buttons are heard, until they’re turned down
 	expect(TAKES.button.map(([from]) => from)).toContain((await heard())[0])
 	await page.getByRole('button', { name: 'Power' }).click()
 	await expect.poll(heard).toEqual([expect.any(Number), TAKES.off[0][0], TAKES.cool[0][0]])
+	// Off, the switch is all that's heard.
+	await button.click()
+	await page.waitForTimeout(300)
+	expect(await heard()).toHaveLength(3)
 	await page.getByRole('button', { name: 'Power' }).click()
 	await expect.poll(async () => (await heard()).slice(3)).toEqual([TAKES.on[0][0], TAKES.warm[0][0]])
 	await page.evaluate(() => window.phosphoric!.set({ clicks: 0 }))
@@ -277,8 +355,15 @@ test('ambiance hums only while it’s on, and shows its volumes only then', asyn
 			if (this.loop) (window as unknown as { hums: number }).hums = ((window as unknown as { hums?: number }).hums ?? 0) + 1
 			return real.apply(this, a)
 		}
+		const aim = AudioParam.prototype.setTargetAtTime
+		AudioParam.prototype.setTargetAtTime = function (...a) {
+			;((window as unknown as { aims?: number[] }).aims ??= []).push(a[0])
+			return aim.apply(this, a)
+		}
 	})
 	const { screen, errors } = await open(page)
+	/** How loud the lights and the monitor were last set to be. */
+	const levels = () => screen.evaluate(() => ((window as unknown as { aims?: number[] }).aims ?? []).slice(-2))
 	const hums = () => screen.evaluate(() => (window as unknown as { hums?: number }).hums ?? 0)
 	await page.keyboard.press('F10')
 	const row = (name: string) => screen.getByRole('spinbutton', { name, exact: true })
@@ -290,6 +375,16 @@ test('ambiance hums only while it’s on, and shows its volumes only then', asyn
 	await expect(row('Light hum')).toBeVisible()
 	await expect(row('Monitor hum')).toBeVisible()
 	await expect.poll(hums).toBe(3)
+	await expect.poll(levels).toEqual([expect.any(Number), expect.any(Number)])
+	const loud = await levels()
+	expect(Math.min(...loud)).toBeGreaterThan(0)
+	// Switched off, the monitor takes the lights' hum with it.
+	const power = page.getByRole('button', { name: 'Power' })
+	await power.click()
+	await expect.poll(levels).toEqual([0, 0])
+	await power.click()
+	await expect.poll(levels).toEqual(loud)
+	await row('Ambiance').focus()
 	await page.keyboard.press('ArrowRight')
 	await expect(row('Light hum')).toHaveCount(0)
 	expect(errors).toEqual([])
@@ -359,6 +454,62 @@ test('a picture from another site is drawn if the site lets it be copied, and fr
 		site.closeAllConnections()
 		site.close()
 	}
+})
+
+test('what is behind its siblings is drawn first, wherever it comes among them', async ({ page }) => {
+	await page.addInitScript(() => (localStorage['phosphoric:monitor'] = JSON.stringify({ curve: 0, scene: 'none', room: 0, mirror: 0, glow: 0 })))
+	const { screen, errors } = await open(page)
+	// A white mark behind a black tab: first among its siblings on the left, last on the right.
+	const at = await screen.evaluate(() => {
+		const mark = '<div style="position:absolute;inset:0;z-index:-1;background:#fff"></div>'
+		const tab = '<div style="height:100%;background:#000"></div>'
+		const box = document.createElement('div')
+		box.style.cssText = 'position:fixed;left:200px;top:150px;width:400px;height:200px;z-index:9999;display:flex;background:#fff'
+		box.innerHTML = [mark + tab, tab + mark].map((html) => `<div style="position:relative;isolation:isolate;flex:1">${html}</div>`).join('') + '<div style="flex:1"></div>'
+		document.body.append(box)
+		const f = window.frameElement as HTMLElement
+		return [...box.children].map((el) => ((r) => ({ x: f.offsetLeft + r.x + r.width / 2 - 20, y: f.offsetTop + r.y + r.height / 2 - 20, width: 40, height: 40 }))(el.getBoundingClientRect()))
+	})
+	// The box itself is lit once it's drawn.
+	await expect.poll(() => brightest(page, at[2]), { timeout: 20_000 }).toBeGreaterThan(150)
+	expect(await brightest(page, at[0]), 'mark first').toBeLessThan(90)
+	expect(await brightest(page, at[1]), 'mark last').toBeLessThan(90)
+	expect(errors).toEqual([])
+})
+
+test('a video’s picture is drawn, and an embed and an audio player are framed with a name', async ({ page }) => {
+	await page.addInitScript(() => (localStorage['phosphoric:monitor'] = JSON.stringify({ curve: 0, scene: 'none', room: 0, mirror: 0, glow: 0 })))
+	const { screen, errors } = await open(page)
+	const at = await screen.evaluate(async () => {
+		const box = document.createElement('div')
+		box.style.cssText = 'position:fixed;left:150px;top:100px;width:600px;height:200px;z-index:9999;display:flex;background:#000'
+		const video = document.createElement('video')
+		const embed = Object.assign(document.createElement('iframe'), { title: 'MMMMMM' })
+		const audio = Object.assign(document.createElement('audio'), { controls: true })
+		for (const el of [video, embed, audio]) {
+			el.style.cssText = 'width:200px;height:200px;border:0'
+			box.append(el)
+		}
+		document.body.append(box)
+		const canvas = Object.assign(document.createElement('canvas'), { width: 100, height: 100 })
+		const ctx = canvas.getContext('2d')!
+		const fill = () => ((ctx.fillStyle = '#fff'), ctx.fillRect(0, 0, 100, 100))
+		fill()
+		setInterval(fill, 100)
+		video.muted = true
+		video.srcObject = canvas.captureStream()
+		await video.play()
+		const f = window.frameElement as HTMLElement
+		return [video, embed, audio].map((el) => ((r) => ({ x: f.offsetLeft + r.x, y: f.offsetTop + r.y }))(el.getBoundingClientRect()))
+	})
+	const middle = ({ x, y }: { x: number; y: number }) => brightest(page, { x: x + 80, y: y + 80, width: 40, height: 40 })
+	const name = ({ x, y }: { x: number; y: number }) => brightest(page, { x: x + 10, y: y + 8, width: 80, height: 28 })
+	await expect.poll(() => middle(at[0]), { timeout: 20_000 }).toBeGreaterThan(150)
+	for (const el of at.slice(1)) {
+		await expect.poll(() => name(el), { timeout: 20_000 }).toBeGreaterThan(90)
+		expect(await middle(el)).toBeLessThan(60)
+	}
+	expect(errors).toEqual([])
 })
 
 test('switched off, nothing on the glass is lit', async ({ page }) => {

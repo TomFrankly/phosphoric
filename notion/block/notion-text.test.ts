@@ -192,6 +192,35 @@ describe('reading', () => {
 	})
 })
 
+describe('blocks inside list items', () => {
+	const src = 'https://files.example/a.png?X-Amz-Date=1&X-Amz-Expires=3600'
+	const row = (words: string, depth = 0, more: Record<string, unknown> = {}): Json => ({ type: 'flat_list_item', attrs: { kind: 'bullet', ...(depth && { depth }), ...more }, content: [t(words)] })
+	const image = (depth: number, caption = ''): Json => ({ type: 'image', attrs: { src, ...(caption && { caption }), depth } })
+	const LIST = `- One:\n  <image source="${src}" />\n- Two\n  - Three\n    <image source="${src}">Cap</image>\n    - Four\n- Five`
+	const ROWS = [row('One:'), image(1), row('Two'), row('Three', 1), image(2, 'Cap'), row('Four', 2), row('Five')]
+
+	it('reads a picture under an item as a picture', () => expect(read(LIST).map(keyOf)).toEqual(ROWS.map(keyOf)))
+
+	it.each([`- One:\n  ![](${src})\n- Five`, `- One:\n\n  ![](${src})\n- Five`, `- One:\n\n  <image source="${src}" />\n\n- Five`])('reads it however it stands: %s', (md) => expect(read(md).map(keyOf)).toEqual([row('One:'), image(1), row('Five')].map(keyOf)))
+
+	it('writes the pictures as Notion does when a row beside them changes', () => {
+		const { doc: d, pieces } = readNotion(LIST)
+		d.content![6].content = [t('Six')]
+		const now = writeNotion(through(d), pieces).map((x) => x.text).join('\n\n')
+		expect(now).toBe(LIST.replace('Five', 'Six'))
+	})
+
+	it('reads lists in tags, code and paragraphs under an item', () => {
+		const md = '- One\n  <ul>\n  <li>\n  Two\n  </li>\n  <li>\n  Three\n\n  Under three\n  </li>\n  </ul>\n- Four\n\n  A paragraph\n\n  ```ts\n  - a\n\n  b\n  ```\n- Five'
+		const want = [row('One'), row('Two', 1), row('Three', 1), { ...p(t('Under three')), attrs: { depth: 2 } }, row('Four'), { ...p(t('A paragraph')), attrs: { depth: 1 } }, { type: 'code_block', attrs: { language: 'ts', depth: 1 }, content: [t('- a\n\nb')] }, row('Five')]
+		expect(read(md).map(keyOf)).toEqual(want.map(keyOf))
+		const d = doc(...read(md))
+		expect(read(writeNotion(d).map((x) => x.text).join('\n\n')).map(keyOf)).toEqual(want.map(keyOf))
+	})
+
+	it('still joins a wrapped line to its item', () => expect(read('- One\ngoes on\n- Two').map(keyOf)).toEqual([row('One goes on'), row('Two')].map(keyOf)))
+})
+
 describe('writing', () => {
 	it('gives back an untouched page word for word', () => {
 		const { doc: d, pieces } = readNotion(ALL)

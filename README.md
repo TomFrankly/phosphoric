@@ -14,7 +14,7 @@ A Markdown editor inside a CRT. The curved glass, glow, scan lines and fading ph
 
 - **Editing:** a slash menu, a formatting bar, drag handles, tables, footnotes, code blocks, find and replace, undo, and Markdown shortcuts and paste.
 - **Pages:** kept as Markdown in your browser's storage. Clearing your browsing data deletes them, so copy out what you want to keep.
-- **The monitor:** amber, green, blue, white and color phosphors, and knobs for brightness, glow, trail, scan lines, curve, room light and volume. It also switches off.
+- **The monitor:** amber, green, blue, white and color phosphors, and knobs for brightness, glow, trail, scan lines, curve, room light and volume. It also switches off, which silences everything.
 - **Effects:** a lit background, snow, jitter, flicker and a rolling band, each from none to too much.
 - **Reflections:** a window, blinds, an office ceiling, a lamp, or nothing, as strong as you like.
 - **Looks:** seven presets to start from, such as Green snow and Deep blue.

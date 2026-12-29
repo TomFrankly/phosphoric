@@ -9,6 +9,7 @@
 	import type { Ask, Command } from './ask'
 	import Commands from './Commands.svelte'
 	import { Ambiance } from './ambiance'
+	import { dashFor } from './dash'
 	import { FACES, faceOf, installed, stackOf } from './faces'
 	import { type PageInfo, type PageStore, toDoc, toText } from './pages'
 	import { type Board, BOARDS, KeySounds } from './keys'
@@ -29,7 +30,26 @@
 			return {}
 		}
 	}
+	/** Notes which block is at the top of the page, and how much of it is past. What it gives puts that back, unless the page has been scrolled since. */
+	function hold(): () => void {
+		const el = scroller
+		if (!el?.scrollTop) return () => {}
+		const { top } = el.getBoundingClientRect()
+		const block = [...el.querySelectorAll('.ProseMirror > *, .cm-line')].find((b) => b.getBoundingClientRect().bottom > top + 1)
+		if (!block) return () => {}
+		const was = block.getBoundingClientRect()
+		const past = (top - was.top) / was.height
+		let at = el.scrollTop
+		return () => {
+			if (!block.isConnected || Math.abs(el.scrollTop - at) > 1) return
+			const now = block.getBoundingClientRect()
+			// Between blocks, the gap is kept as it was; inside one, the share of it.
+			el.scrollTop += now.top - el.getBoundingClientRect().top + (past > 0 ? past * now.height : top - was.top)
+			at = el.scrollTop
+		}
+	}
 	$effect(() => {
+		const back = hold()
 		const face = faceOf(view.face, view.own)
 		const { style } = document.documentElement
 		style.setProperty('--face', stackOf(face))
@@ -41,13 +61,25 @@
 			style.setProperty('--cell', `${ctx.measureText('0').width}px`)
 		}
 		measure()
-		void document.fonts.load(font).then(measure, () => {})
-		document.documentElement.style.setProperty('--row-px', `${Math.round(view.size * 1.2)}px`)
+		style.setProperty('--row-px', `${Math.round(view.size * 1.2)}px`)
+		back()
+		let current = true
+		void document.fonts
+			.load(font)
+			.then(async () => {
+				const dash = await dashFor(face.family, stackOf(face)).catch(() => '')
+				if (!current) return
+				if (dash) style.setProperty('--face', `"${dash}", ${stackOf(face)}`)
+				measure()
+				back()
+			})
+			.catch(() => {})
 		try {
 			localStorage.setItem(VIEW, JSON.stringify(view))
 		} catch {
 			// The view just isn't remembered.
 		}
+		return () => (current = false)
 	})
 
 	let pages = $state.raw<PageInfo[]>([])
@@ -197,7 +229,7 @@
 	})
 	const keyboard = new KeySounds()
 	const strike = (code: string, down: boolean): void => {
-		if (view.sound) keyboard.play(view.board, monitor.knobs.volume, code, down)
+		if (view.sound && monitor.on) keyboard.play(view.board, monitor.knobs.volume, code, down)
 	}
 	$effect(() => {
 		if (view.sound) void keyboard.load(view.board)
@@ -210,10 +242,11 @@
 		view.rows = !view.rows
 	}
 	const room = new Ambiance()
-	/** The lights hum whenever they're there; the monitor only while it's on. */
+	/** Switched off, the monitor silences everything, the room's lights too. */
 	const hear = (): void => {
 		const { lights, hum } = monitor.knobs
-		room.set({ lights: view.ambiance ? lights : 0, monitor: view.ambiance && monitor.on ? hum : 0 })
+		const heard = view.ambiance && monitor.on
+		room.set({ lights: heard ? lights : 0, monitor: heard ? hum : 0 })
 	}
 	$effect(() => {
 		void turned
@@ -344,7 +377,7 @@
 	}
 	function focus() {
 		// One command box can open another, which then has the keys.
-		void tick().then(() => ask || setting || document.querySelector<HTMLElement>('.ProseMirror, .cm-content')?.focus())
+		void tick().then(() => ask || setting || document.querySelector<HTMLElement>('.ProseMirror, .cm-content')?.focus({ preventScroll: true }))
 	}
 	const close = () => {
 		ask = null

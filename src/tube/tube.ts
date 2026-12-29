@@ -149,7 +149,7 @@ export function start(script: string) {
 		power,
 	}
 	window.phosphoric = monitor
-	const panel = controls(knobs, { change, power, pressed: () => clicks.button(knobs.clicks), done: () => surface?.focus() })
+	const panel = controls(knobs, { change, power, pressed: () => on && clicks.button(knobs.clicks), done: () => surface?.focus() })
 	document.body.append(panel.element)
 	panel.element.addEventListener('pointerenter', () => void clicks.load(), { once: true })
 

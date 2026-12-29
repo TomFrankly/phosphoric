@@ -70,7 +70,7 @@ export class Painter implements Surface {
 			redraw()
 		}).observe(document.documentElement, { subtree: true, childList: true, characterData: true, attributes: true })
 		document.addEventListener('error', (e) => (giveBack(e.target), redraw()), { capture: true })
-		for (const kind of ['scroll', 'pointerover', 'pointerout', 'load', 'transitionend', 'toggle']) document.addEventListener(kind, redraw, { capture: true, passive: true })
+		for (const kind of ['scroll', 'pointerover', 'pointerout', 'load', 'transitionend', 'toggle', 'loadeddata', 'seeked', 'play']) document.addEventListener(kind, redraw, { capture: true, passive: true })
 		for (const kind of ['selectionchange', 'input', 'keydown', 'focusin', 'focusout', 'pointerdown', 'pointerup']) document.addEventListener(kind, touch, { capture: true, passive: true })
 		document.addEventListener('scroll', () => (this.#scroll = true), { capture: true, passive: true })
 		window.addEventListener('resize', redraw)
@@ -133,6 +133,10 @@ export class Painter implements Surface {
 			this.#box(el, style, box)
 			if (el instanceof SVGSVGElement) return this.#icon(el)
 			if (el instanceof HTMLImageElement) return this.#image(el, style, box, was.clip)
+			if (el instanceof HTMLVideoElement) return this.#video(el, style, box, was.clip)
+			// Another document, which can't be read: a YouTube player, say.
+			if (el instanceof HTMLIFrameElement) return this.#framed(el.title || 'embed', style, box)
+			if (el instanceof HTMLAudioElement) return this.#framed(el.title || 'audio', style, box)
 			if (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement) return this.#field(el, style, box, was.clip)
 			this.#marks(el, style, box)
 		}
@@ -146,16 +150,23 @@ export class Painter implements Surface {
 			ctx.rect(pass.clip.left, pass.clip.top, pass.clip.right - pass.clip.left, pass.clip.bottom - pass.clip.top)
 			ctx.clip()
 		}
-		// What is positioned goes over what isn't, by its z-index, as in the browser.
+		// What is positioned goes over what isn't, by its z-index, as in the browser. Below zero, it goes under.
+		const under: { el: Element; z: number }[] = []
+		const flow: (Text | Element)[] = []
 		const over: { el: Element; z: number }[] = []
 		for (const child of el.childNodes) {
-			if (child instanceof Text) {
-				if (seen) this.#text(child, style, pass)
-			} else if (child instanceof Element && !(child instanceof HTMLScriptElement || child instanceof HTMLStyleElement)) {
+			if (child instanceof Text) flow.push(child)
+			else if (child instanceof Element && !(child instanceof HTMLScriptElement || child instanceof HTMLStyleElement)) {
 				const s = getComputedStyle(child)
-				if (s.position === 'static' || (s.position === 'relative' && s.zIndex === 'auto')) this.#element(child, pass)
-				else over.push({ el: child, z: Number(s.zIndex) || 0 })
+				const z = Number(s.zIndex) || 0
+				if (s.position === 'static' || (s.position === 'relative' && s.zIndex === 'auto')) flow.push(child)
+				else (z < 0 ? under : over).push({ el: child, z })
 			}
+		}
+		for (const { el: child } of under.sort((a, b) => a.z - b.z)) this.#element(child, pass)
+		for (const child of flow) {
+			if (child instanceof Element) this.#element(child, pass)
+			else if (seen) this.#text(child, style, pass)
 		}
 		for (const { el: child } of over.sort((a, b) => a.z - b.z)) this.#element(child, pass)
 		if (clips) {
@@ -285,7 +296,7 @@ export class Painter implements Surface {
 		const ctx = this.#ctx
 		const { up } = this.#font(style)
 		const bold = Number(style.fontWeight) >= 600
-		const thin = style.fontFamily.startsWith('"Glass TTY')
+		const thin = /^("Em Dash \d+", )?"Glass TTY/.test(style.fontFamily)
 		const upper = style.textTransform === 'uppercase'
 		const size = px(style.fontSize)
 		ctx.globalAlpha = pass.alpha
@@ -465,12 +476,29 @@ export class Painter implements Surface {
 			ctx.restore()
 			return
 		}
+		this.#framed(img.alt || 'picture', style, box)
+	}
+
+	#video(video: HTMLVideoElement, style: CSSStyleDeclaration, box: DOMRect, clip: Box) {
+		if (box.bottom < clip.top || box.top > clip.bottom || box.width < 4) return
+		if (video.readyState < 2 || !video.videoWidth || (video.crossOrigin === null && foreign(video.currentSrc))) return this.#framed(video.title || 'video', style, box)
+		// It keeps its shape, in the middle of its box.
+		const by = Math.min(box.width / video.videoWidth, box.height / video.videoHeight)
+		const [w, h] = [video.videoWidth * by, video.videoHeight * by]
+		this.#ctx.drawImage(video, box.left + (box.width - w) / 2, box.top + (box.height - h) / 2, w, h)
+		// While it plays, the next frame is new too.
+		if (!video.paused && !video.ended) this.#dirty = true
+	}
+
+	/** What can't be drawn: a frame with its name. */
+	#framed(name: string, style: CSSStyleDeclaration, box: DOMRect) {
+		const ctx = this.#ctx
 		ctx.strokeStyle = '#888'
 		ctx.lineWidth = 1
 		ctx.strokeRect(box.left + 0.5, box.top + 0.5, box.width - 1, box.height - 1)
 		const { up } = this.#font(style)
 		ctx.fillStyle = '#aaa'
-		ctx.fillText(`[ ${img.alt || 'picture'} ]`, box.left + 12, box.top + 10 + up, box.width - 24)
+		ctx.fillText(`[ ${name} ]`, box.left + 12, box.top + 10 + up, box.width - 24)
 	}
 
 	#scrollbar(el: Element, style: CSSStyleDeclaration, box: DOMRect) {

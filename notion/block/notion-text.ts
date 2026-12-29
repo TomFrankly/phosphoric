@@ -289,12 +289,29 @@ function readPiece(piece: string): Json[] {
 function listRows(lines: string[]): Json[] {
 	const rows: Json[] = []
 	const indents: number[] = []
-	for (const line of lines) {
+	for (let i = 0; i < lines.length; i++) {
+		const line = lines[i]
 		const m = LIST.exec(line)
 		if (!m) {
+			if (!line.trim()) continue
+			const by = /^[ \t]*/.exec(line)![0]
+			if (width(by) > (indents[0] ?? 0)) {
+				// A block inside an item (a picture, say), as far in as the item's own text: with it go the lines after it that are as far in, up to the next item.
+				while (indents.length > 1 && indents.at(-1)! >= width(by)) indents.pop()
+				const [size] = piecesOf(lines.slice(i).map((l) => (l.startsWith(by) ? l.slice(by.length) : l.trim() ? '\0' : '')).join('\n').split('\0')[0]).map((p) => p.split('\n').length)
+				const own = lines.slice(i, i + size).map((l) => l.slice(by.length))
+				// Only wrapped text ends where an item starts; a fence or a tag has its own end.
+				const tag = OPEN.exec(own[0])
+				const whole = fenceOf(own[0]) || own[0].trim() === '$$' || (tag && !INLINE.has(tag[1]))
+				const next = whole ? -1 : own.findIndex((l) => LIST.test(l))
+				const taken = next > 0 ? own.slice(0, next) : own
+				rows.push(...nested(readPiece(taken.join('\n')), indents.length))
+				i += taken.length - 1
+				continue
+			}
 			// A line that goes on from the item above it.
-			const row = rows.at(-1)!
-			if (line.trim()) row.content = [...(row.content ?? []), text(' '), ...readInline(line.trim())]
+			const row = rows.findLast((r) => r.type === 'flat_list_item')!
+			row.content = [...(row.content ?? []), text(' '), ...readInline(line.trim())]
 			continue
 		}
 		const indent = width(m[1])
@@ -529,12 +546,23 @@ function treeOf(nodes: Json[]): Tree[] {
 	return out
 }
 const isRow = (t: Tree) => t.node.type === 'flat_list_item'
-/** Whether a row can be written with a dash: no color, and nothing but such rows inside it. */
-const plainRow = (t: Tree): boolean => isRow(t) && !t.node.attrs?.color && t.children.every(plainRow)
+const plainImage = (t: Tree): boolean => t.node.type === 'image' && !t.node.attrs?.color && !t.children.length
+/** Whether a row can be written with a dash: no color, and nothing but such rows and pictures inside it. */
+const plainRow = (t: Tree): boolean => isRow(t) && !t.node.attrs?.color && t.children.every((c) => plainRow(c) || plainImage(c))
+/** A picture in a list, as Notion writes it: its address as it is, but for quotes. */
+function imageLine({ attrs: a = {} }: Json): string {
+	const caption = escape(String(a.caption ?? a.alt ?? '')).replaceAll('\n', '<br />')
+	const open = `<image source="${String(a.src ?? '').replaceAll('"', '%22')}"`
+	return caption ? `${open}>${caption}</image>` : `${open} />`
+}
 
 function rowLines(rows: Tree[], indent = ''): string[] {
 	let n = 0
 	return rows.flatMap(({ node, children }) => {
+		if (node.type === 'image') {
+			n = 0
+			return [`${indent}${imageLine(node)}`]
+		}
 		const kind = node.attrs?.kind ?? 'bullet'
 		n = kind === 'ordered' ? (n ? n + 1 : Number(node.attrs?.start ?? 1)) : 0
 		const mark = kind === 'ordered' ? `${n}.` : '-'
