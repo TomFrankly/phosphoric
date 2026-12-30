@@ -2,13 +2,22 @@
 
 A Markdown editor inside a CRT. The curved glass, glow, scan lines and fading phosphor are drawn with WebGL, and behind them is a real rich-text editor: [Parasol UI](https://github.com/TomFrankly/parasolui)'s, built on ProseMirror.
 
-![Phosphoric with a page open on an amber screen](docs/amber.jpg)
+<p align="center"><img src="docs/amber.webp" width="760" alt="Phosphoric with a page open on an amber screen"></p>
 
-| Green snow | Deep blue |
-| --- | --- |
-| ![A green screen with static](docs/green.jpg) | ![A screen lit bright blue behind white text](docs/blue.jpg) |
-| **Color** | **Settings, with an office ceiling in the glass** |
-| ![The color tube](docs/color.jpg) | ![The settings over a page, with an office ceiling reflected](docs/settings.jpg) |
+<table>
+<tr>
+<td width="50%" align="center"><img src="docs/green.webp" alt="A green screen with static, the list of pages open beside the text"><br><b>Green snow</b></td>
+<td width="50%" align="center"><img src="docs/blue.webp" alt="A screen lit bright blue behind white text"><br><b>Deep blue</b></td>
+</tr>
+<tr>
+<td width="50%" align="center"><img src="docs/color.webp" alt="The color tube, showing a table and a code block"><br><b>Color</b></td>
+<td width="50%" align="center"><img src="docs/menu.webp" alt="A white screen with the menu of blocks open over a page"><br><b>The slash menu, with the list of pages open</b></td>
+</tr>
+<tr>
+<td width="50%" align="center"><img src="docs/source.webp" alt="A green screen showing a page as Markdown"><br><b>Night shift, showing Markdown source</b></td>
+<td width="50%" align="center"><img src="docs/settings.webp" alt="The settings over a page, with an office ceiling reflected"><br><b>Settings, with an office ceiling in the glass</b></td>
+</tr>
+</table>
 
 ## What it does
 
